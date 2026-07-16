@@ -156,6 +156,7 @@ function fillWeightedExercise(partial: DeepPartial<WeightedExerciseBlueprintJSON
     link: partial.link ?? emptyWeightedExercise.link,
     progression: fillProgression(partial.progression),
     resistance: partial.resistance ?? emptyWeightedExercise.resistance,
+    trackPower: partial.trackPower ?? emptyWeightedExercise.trackPower,
   };
 }
 

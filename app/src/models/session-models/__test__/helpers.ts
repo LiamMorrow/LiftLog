@@ -87,8 +87,13 @@ export function filledPotentialSet(
   time: OffsetDateTime,
   weight = new Weight(100, 'kilograms'),
   target: RepsTarget = { min: 10, max: 10 },
+  power?: number,
 ) {
-  return PotentialSet.of({ set: RecordedSet.of({ repsCompleted: reps, completionDateTime: time }), weight, target });
+  return PotentialSet.of({
+    set: RecordedSet.of({ repsCompleted: reps, completionDateTime: time, power }),
+    weight,
+    target,
+  });
 }
 
 /** A set loaded but not yet logged — the state every set starts a session in. */

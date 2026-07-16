@@ -71,6 +71,7 @@ exports[`export-plaintext-effects > addExportPlaintextEffects - JSON > JSON outp
             "minRest": "PT1M30S",
           },
           "supersetWithNext": false,
+          "trackPower": false,
           "type": "WeightedExerciseBlueprint",
         },
         "potentialSets": [
@@ -178,6 +179,7 @@ exports[`export-plaintext-effects > addExportPlaintextEffects - JSON > JSON outp
             "minRest": "PT1M30S",
           },
           "supersetWithNext": false,
+          "trackPower": false,
           "type": "WeightedExerciseBlueprint",
         },
         "potentialSets": [
