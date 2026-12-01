@@ -68,6 +68,24 @@ is taken from those headers.
 | Notes → exercise notes | Timed-only work (`Sets×Time` without weight sets) |
 | Body weight → session bodyweight | |
 
+### JEFIT-style CSV
+
+Export your account data CSV from JEFIT (the `*_jefitexport.csv` backup file).
+
+- Each workout session in JEFIT becomes a session in LiftLog; older logs without a session ID are
+  grouped by calendar day.
+- Weight units come from your JEFIT settings in the file when present; otherwise LiftLog uses your
+  app unit preference.
+- Sets with **0 reps** and cardio-only or timed-only exercises are skipped.
+
+| Imported | Not imported |
+|----------|----------------|
+| Date | Saved routines / plans |
+| Exercise name | Workout duration, rest time, calories, heart rate |
+| Set weight + reps | Cardio and timed/isometric holds |
+| Exercise notes → exercise notes | Body measurements other than weight |
+| Body weight → session bodyweight | |
+
 ## How it works (for contributors)
 
 The in-app **Read documentation** button opens this page; the sections above are
@@ -75,13 +93,13 @@ the user-facing guide.
 
 Rows are parsed, grouped into sessions (see each format), then turned into `BackupData` and merged
 with the same path as Restore (`importBackupData`). Session IDs are grouping-key derived: UUID v5
-over the FitNotes calendar date, or StrongLifts date + Workout id (A/B) - not Workout Name, and not
-sets or notes. Re-import skips IDs already in History (first import wins). Changing sets or comments
+over the FitNotes calendar date, StrongLifts date + Workout id (A/B), or JEFIT date + `belongsession`
+(from the `### EXERCISE LOGS ###` section) - not Workout Name, and not sets or notes. Re-import skips IDs already in History (first import wins). Changing sets or comments
 in the source app and exporting again does not create a second session for that day; delete the
 imported session and import again to refresh the session. Stats invalidation (`setStatsIsDirty`) runs on the
 external-import path only, not inside full backup restore.
 
-Internal format ids (UI dropdown / `importFromExternal`): `FitNotes` | `StrongLifts`. The format ids are
+Internal format ids (UI dropdown / `importFromExternal`): `FitNotes` | `StrongLifts` | `Jefit`. The format ids are
 unrelated to plaintext export’s own `CSV` value.
 
 ```text
@@ -96,10 +114,10 @@ importFromExternal({ format })
 ```
 
 - Package: `app/src/services/csv-import/`
-  - `external-import-formats.ts` - registry (`FitNotes` | `StrongLifts`)
-  - `fitnotes-csv.ts` / `stronglifts-csv.ts` - parse + normalize
+  - `external-import-formats.ts` - registry (`FitNotes` | `StrongLifts` | `Jefit`)
+  - `fitnotes-csv.ts` / `stronglifts-csv.ts` / `jefit-csv.ts` - parse + normalize
   - `csv-to-sessions.ts` - `sessionsFromNormalized`, `sessionIdFromCsvContent`
-  - `importers.ts` - `getImportForFitNotes` / `getImportForStrongLifts`
+  - `importers.ts` - `getImportForFitNotes` / `getImportForStrongLifts` / `getImportForJefit`
   - `csv-parse-utils.ts` - shared cell/number/Papa preamble helpers
 - Settings effect: `import-external-effects.ts` uses the registry; filters existing session IDs;
   dispatches `importBackupData` + `setStatsIsDirty` (or already-imported snackbar).
