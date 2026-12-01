@@ -1,9 +1,9 @@
 import { BackupData } from '@/models/backup';
 import { CsvImportOptions } from '@/services/csv-import/csv-to-sessions';
-import { getImportForFitNotes, getImportForStrongLifts } from '@/services/csv-import/importers';
+import { getImportForFitNotes, getImportForJefit, getImportForStrongLifts } from '@/services/csv-import/importers';
 import type { TranslationKey } from '@tolgee/web';
 
-export type ExternalImportFormat = 'FitNotes' | 'StrongLifts';
+export type ExternalImportFormat = 'FitNotes' | 'StrongLifts' | 'Jefit';
 
 export type ExternalImportFormatEntry = {
   id: ExternalImportFormat;
@@ -22,11 +22,17 @@ export const EXTERNAL_IMPORT_FORMATS: readonly ExternalImportFormatEntry[] = [
     labelKey: 'backup.import_from_other_apps.format.stronglifts',
     import: getImportForStrongLifts,
   },
+  {
+    id: 'Jefit',
+    labelKey: 'backup.import_from_other_apps.format.jefit',
+    import: getImportForJefit,
+  },
 ];
 
 const IMPORTERS: Record<ExternalImportFormat, (bytes: Uint8Array, opts?: CsvImportOptions) => BackupData> = {
   FitNotes: getImportForFitNotes,
   StrongLifts: getImportForStrongLifts,
+  Jefit: getImportForJefit,
 };
 
 export function getExternalImporter(

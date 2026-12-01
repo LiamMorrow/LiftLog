@@ -1,0 +1,130 @@
+
+### SETTING ##########################################
+
+row_id,USERID,TIMESTAMP,gender,currentRoutine,DOB,name,length,mass,dbversion,vibration,alarm,timer,sets,targetrep,age,zonedifference,location,use_location,screenon,auto_lock,lastlogs,preloadreps,exp_level,fit_goal,audio_reminder,audio_exercise_tips,audio_personal_tips,week_start
+100,42,"2026-08-20 12:00:00",M,1,1990-01-01,," inches"," lbs",,,,120,4,8,0,-7,"",0,1,0,0,0,2,0,0,0,0,7
+
+
+######################################################
+
+### PROFILE ##########################################
+
+row_id,USERID,TIMESTAMP,_id,mydate,weight,fatpercent,chest,arms,waist,calves,height,hips,thighs,shoulders,neck,forearms,logTime
+200,42,"2026-08-20 12:00:00",1,2026-08-18,185.4,14,0,0,0,0,70,0,0,0,0,0,1787011200
+201,42,"2026-08-20 12:00:00",2,2026-08-20,0,0,0,0,0,0,70,0,0,0,0,0,1787184000
+
+
+######################################################
+
+### ROUTINES #########################################
+
+row_id,USERID,TIMESTAMP,_id,name,difficulty,focus,dayaweek,description,daytype,tags,rdb_id,bannerCode,progression_flag
+300,42,"2026-08-01 12:00:00",1,"Upper Lower Split",2,0,4,"4-day strength split",0," ",0,,0
+
+row_id,USERID,TIMESTAMP,package,_id,name,day,dayIndex,interval_mode,rest_day,week,sort_order,day_completed_timestamp
+301,42,"2026-08-01 12:00:00",1,10,"Upper A",1,1,0,0,0,0,
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+310,42,"2026-08-18 13:00:00",1,0,2001,2,10,"Barbell Bench Press",3,120,"135x8,135x8,135x7",3,0,8,0,1787011500,0,sec,1,0,1
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+311,42,"2026-08-18 13:10:00",0,2002,2002,100001,10,"Bodyweight Dip",3,90,"0x8,0x8,0x6",3,1,8,0,1787012100,0,sec,1,0,0
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+312,42,"2026-08-18 13:20:00",1,2002,2003,631,10,"Plank",1,60,"0x0,0x0,0x0,0x0,0x60",0,2,1,0,1787012700,60,sec,1,1,0
+
+
+row_id,USERID,TIMESTAMP,package,_id,name,day,dayIndex,interval_mode,rest_day,week,sort_order,day_completed_timestamp
+302,42,"2026-08-01 12:00:00",1,11,"Lower A",2,2,0,0,0,1,
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+313,42,"2026-08-20 13:00:00",1,0,2004,12,11,"Barbell Squat",4,180,"225x5,225x5,225x5,225x5",8,0,5,0,1787184300,0,sec,1,0,1
+
+
+######################################################
+
+### WORKOUT SESSIONS #################################
+
+rowid,_id,USERID,edit_time,day_id,total_time,workout_time,rest_time,wasted_time,total_exercise,total_weight,recordbreak,starttime,endtime,workout_mode,TIMESTAMP,calories,avg_heart_rate
+400,501,42,1787014800,10,3600,1200,1800,600,3,3105,1,1787011200,1787014800,0,"2026-08-18 13:00:00",0,
+401,502,42,1787187600,11,3200,1100,1600,500,1,3375,0,1787184000,1787187600,0,"2026-08-20 13:00:00",0,
+
+
+######################################################
+
+### EXERCISE LOGS ####################################
+
+USERID,TIMESTAMP,belongSys,logs,_id,record,mydate,eid,ename,day_item_id,belongsession,logTime,interval_logs,auto_generated
+42,"2026-08-18 13:00:00",1,"135x8,135x8,135x7",1001,171,2026-08-18,2,"Barbell Bench Press",2001,501,1787011500,,No
+42,"2026-08-18 13:10:00",0,"0x8,0x8,0x6",1002,8,2026-08-18,100001,"Bodyweight Dip",2002,501,1787012100,,No
+42,"2026-08-18 13:20:00",1,"0x0.0,0x0.0,0x0.0,0x0.0,0x60",1003,0,2026-08-18,631,"Plank",2003,501,1787012700,,No
+42,"2026-08-20 13:00:00",1,"225x5,225x5,225x5,225x0",1004,262.5,2026-08-20,12,"Barbell Squat",2004,502,1787184300,,No
+
+
+######################################################
+
+### EXERCISE SET LOGS ################################
+
+_id,userid,exercise_log_id,set_index,weight_lbs,reps,calories,distance_mi,speed_mph,laps,duration,set_type,log_time,TIMESTAMP
+1,42,1001,0,135.0000,8,,,,,,default,1787011500,"2026-08-18 13:00:00"
+2,42,1001,1,135.0000,8,,,,,,default,1787011700,"2026-08-18 13:00:00"
+3,42,1001,2,135.0000,7,,,,,,default,1787011900,"2026-08-18 13:00:00"
+4,42,1002,0,,8,,,,,,default,1787012100,"2026-08-18 13:10:00"
+5,42,1002,1,,8,,,,,,default,1787012300,"2026-08-18 13:10:00"
+6,42,1002,2,,6,,,,,,default,1787012500,"2026-08-18 13:10:00"
+7,42,1004,0,225.0000,5,,,,,,default,1787184300,"2026-08-20 13:00:00"
+8,42,1004,1,225.0000,5,,,,,,default,1787184500,"2026-08-20 13:00:00"
+9,42,1004,2,225.0000,5,,,,,,default,1787184700,"2026-08-20 13:00:00"
+
+
+######################################################
+
+### EXERCISE RECORDS #################################
+
+row_id,USERID,TIMESTAMP,_id,belongSys,record,eid,target1RM,mydate,goalDate,recordReachTime,sort_order
+500,42,"2026-08-18 13:00:00",1,1,171,2,185,,0,1787011500,0
+501,42,"2026-08-20 13:00:00",2,1,262.5,12,275,,0,1787184300,0
+
+
+######################################################
+
+### CARDIO LOGS ######################################
+
+row_id,TIMESTAMP,USERID,_id,weeklyLogId,eid,belongSys,lap,duration,speed,distance,calorie,mydate
+600,"2026-08-18 13:30:00",42,1,0,317,1,0,1200,0,2.5,240,2026-08-18
+
+
+######################################################
+
+### CARDIO EXERCISE LOGS #############################
+
+
+
+######################################################
+
+### CUSTOM EXERCISES #################################
+
+row_id,USERID,TIMESTAMP,rating,name,description,image2,image1,bodypart,bodypart3,bodypart2,_id,equip1,equip2,recordtype,link,hashcode,unilateral,sys_exercise_map_id
+700,42,"2026-08-01 12:00:00",0,"Bodyweight Dip","Parallel bar dip",0,0,3,11,7,100001,0,0,1,'',,0,
+701,42,"2026-08-01 12:00:00",0,"Support Hold","Parallel bar support hold",0,0,3,11,6,100002,0,0,3,'',,0,
+
+
+######################################################
+
+### FAVORITE EXERCISES ###############################
+
+row_id,_id,userid,edit_time,exercise_id,belongSys,TIMESTAMP
+800,1,42,1787011200,2,1,"2026-08-18 12:00:00"
+801,2,42,1787011200,12,1,"2026-08-18 12:00:00"
+
+
+######################################################
+
+### NOTES ############################################
+
+row_id,TIMESTAMP,USERID,_id,eid,belongSys,mynote,title,mydate,logTime,label,bodypart,is_recovered,type
+900,"2026-08-18 13:05:00",42,1,2,1,"Paused last rep","Barbell Bench Press",2026-08-18,1787011500,0,-1,0,0
+901,"2026-08-19 09:00:00",42,2,0,0,"Rest day mobility",,2026-08-19,1787097600,0,-1,0,0
+
+
+######################################################
