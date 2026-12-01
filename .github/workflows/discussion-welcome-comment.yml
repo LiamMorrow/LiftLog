@@ -25,6 +25,8 @@ jobs:
             - Write in your original language. If you're not comfortable in English, write in your own language and it can be translated if needed.
             - Search existing [discussions](https://github.com/LiamMorrow/LiftLog/discussions) to check this hasn't already been raised.
 
+            If this is a feature request, please do not open a PR for it until @LiamMorrow has approved the feature here. Feature PRs without that approval are unlikely to be picked up (see [Bugs and Features](https://github.com/LiamMorrow/LiftLog/blob/main/CONTRIBUTING.md#bugs-and-features)).
+
             See the [Contributing guide](https://github.com/LiamMorrow/LiftLog/blob/main/CONTRIBUTING.md) for more.`;
             await github.graphql(`
               mutation($discussionId: ID!, $body: String!) {

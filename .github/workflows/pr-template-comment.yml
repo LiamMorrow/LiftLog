@@ -22,7 +22,8 @@ jobs:
             - Describe your changes clearly in the PR description, in your own words. AI-generated summaries tend to be more verbose than necessary.
             - Read the [AI Usage Policy](https://github.com/LiamMorrow/LiftLog/blob/main/CONTRIBUTING.md#ai-usage-policy).
             - Attach screenshots of any visual changes.
-            - Make sure this PR follows an issue/feature request that's already been accepted as wanted (see [Contributing](https://github.com/LiamMorrow/LiftLog/blob/main/CONTRIBUTING.md)).
+            - Bug fixes should link the issue they fix.
+            - Features require that @LiamMorrow has approved the feature in its discussion. Feature PRs without that approval are unlikely to be picked up (see [Bugs and Features](https://github.com/LiamMorrow/LiftLog/blob/main/CONTRIBUTING.md#bugs-and-features)).
 
             PRs that clearly don't follow these likely won't get reviewed in a reasonable timeframe.`;
             await github.rest.issues.createComment({

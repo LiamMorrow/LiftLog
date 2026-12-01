@@ -2,6 +2,15 @@
 
 Thank you for your interest in contributing to LiftLog! We welcome all contributions, whether you're fixing bugs, adding features, improving documentation, or suggesting ideas.
 
+## Bugs and Features
+
+Read this before writing any code.
+
+- **Bugs** are reported as [issues](https://github.com/LiamMorrow/LiftLog/issues). A PR that fixes a reported bug is welcome.
+- **Feature requests** are raised as [discussions](https://github.com/LiamMorrow/LiftLog/discussions). A feature PR **requires** that @LiamMorrow has approved the feature in its discussion before you start.
+
+A discussion existing, or other people supporting it, is not approval. Feature PRs without approval from @LiamMorrow are unlikely to be picked up, because not every requested feature fits the direction of the app, and reviewing unplanned work takes time away from planned work.
+
 ## Code Style & Guidelines
 
 - Use [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) and [oxlint](https://oxc.rs/docs/guide/usage/linter.html) for formatting and linting TypeScript.
@@ -30,6 +39,7 @@ Thank you for your interest in contributing to LiftLog! We welcome all contribut
 
 ## Pull Request Checklist
 
+- [ ] The PR fixes a bug reported in an issue, or implements a feature @LiamMorrow has approved in its discussion (see [Bugs and Features](#bugs-and-features)).
 - [ ] The code compiles and passes all tests.
 - [ ] Linting and formatting checks pass.
 - [ ] The PR description clearly explains the changes.
@@ -40,7 +50,7 @@ Thank you for your interest in contributing to LiftLog! We welcome all contribut
 
 If you find a bug, please [open an issue](https://github.com/LiamMorrow/LiftLog/issues) and provide as much detail as possible.
 If you have a feature request, please search through [discussions](https://github.com/LiamMorrow/LiftLog/discussions) to see if it has been suggested, and if not submit a new discussion.
-Feature requests will go through a vetting/planning phase in discussions before being turned into issues to signal the feature is planned or ready to be picked up.
+Feature requests go through a vetting/planning phase in discussions. Do not start a feature PR until @LiamMorrow has approved the feature there.
 
 Write issues and discussions in your own words. See [AI Usage Policy](#ai-usage-policy) below for details.
 
@@ -49,7 +59,7 @@ Write issues and discussions in your own words. See [AI Usage Policy](#ai-usage-
 Using AI/LLM tools to help write code is acceptable when used with restraint. Follow the same rules you'd follow for a human written PR:
 
 - PRs over a certain threshold (~100 lines) will likely not be reviewed in any reasonable timeframe
-- PRs should be submitted AFTER raising issues or feature requests which have been accepted as wanted for the project
+- Bug fix PRs should follow a reported issue. Feature PRs must follow a discussion that @LiamMorrow has approved (see [Bugs and Features](#bugs-and-features))
 
 If you raise a PR out of the blue, it is unlikely to get any traction.
 
