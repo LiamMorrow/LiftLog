@@ -1,4 +1,5 @@
 import AirlineSeatReclineExtraIcon from '@expo/material-symbols/airline_seat_recline_extra.xml';
+import BoltIcon from '@expo/material-symbols/bolt.xml';
 import DirectionsRunIcon from '@expo/material-symbols/directions_run.xml';
 import LinkIcon from '@expo/material-symbols/link.xml';
 import FixedIncrementer from '@/components/foundation/editors/fixed-incrementer';
@@ -271,4 +272,24 @@ function seedRepsConfig(exercise: WeightedExerciseBlueprint, mode: RepsType): Re
     : mode === 'range'
       ? { type: 'range', min: target.min, max: target.max }
       : { type: 'fixed', reps: target.min };
+}
+
+export function TrackPowerSwitch({
+  exercise,
+  updateExercise,
+}: {
+  exercise: WeightedExerciseBlueprint;
+  updateExercise: (ex: Partial<ExerciseBlueprint>) => void;
+}) {
+  const { t } = useTranslate();
+  return (
+    <SegmentedListSwitch
+      label={t('exercise.track_power.label')}
+      icon={BoltIcon}
+      systemImage="bolt"
+      value={exercise.trackPower}
+      testID="exercise-track-power"
+      onValueChange={(trackPower) => updateExercise({ trackPower })}
+    />
+  );
 }
