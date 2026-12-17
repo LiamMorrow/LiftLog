@@ -31,3 +31,12 @@ export function useRepsAxis(): QuantityAxis<number> {
     formatNumber: (value) => value.toFixed(0),
   };
 }
+
+/** Watts are a bare number too, but unlike reps they carry a unit. */
+export function usePowerAxis(): QuantityAxis<number> {
+  return {
+    toNumber: (value) => value,
+    format: (value) => `${value.toFixed(0)} W`,
+    formatNumber: (value) => `${value.toFixed(0)} W`,
+  };
+}

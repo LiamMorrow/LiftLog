@@ -15,12 +15,15 @@ interface PotentialSetDisplayProps {
   repsTarget: RepsTarget;
   resistance: Resistance;
   previousRepCount?: number | undefined;
+  /** Show the set's watts under the weight, or a dash until they are logged. */
+  trackPower?: boolean;
 
   /** Omit to render a static tile - a tile with no handler mounts no gesture detector at all. */
   onPressReps?: () => void;
   onPressWeight?: () => void;
+  onPressPower?: () => void;
   isNext?: boolean;
-  editing?: 'weight' | 'reps';
+  editing?: 'weight' | 'reps' | 'power';
   weightHighlighted?: boolean;
 }
 
@@ -34,6 +37,8 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
   const repCountValue = props.set.set?.repsCompleted;
   const isFilled = repCountValue !== undefined;
   const showsWeight = props.resistance !== 'none';
+  const showsPower = !!props.trackPower;
+  const showsFooter = showsWeight || showsPower;
   const isNext = !isFilled && !!props.isNext;
   const isLater = !isFilled && !props.isNext;
   const setColors = match({ isFilled, isNext: !!props.isNext })
@@ -46,8 +51,8 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
 
   const repsShape = {
     borderRadius: rounding.roundedRectangleRadius,
-    borderBottomLeftRadius: showsWeight ? rounding.segmentedBetweenRadius : rounding.roundedRectangleRadius,
-    borderBottomRightRadius: showsWeight ? rounding.segmentedBetweenRadius : rounding.roundedRectangleRadius,
+    borderBottomLeftRadius: showsFooter ? rounding.segmentedBetweenRadius : rounding.roundedRectangleRadius,
+    borderBottomRightRadius: showsFooter ? rounding.segmentedBetweenRadius : rounding.roundedRectangleRadius,
   };
 
   return (
@@ -95,51 +100,80 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
         ) : undefined}
       </View>
       {showsWeight && (
-        <View
-          style={{
-            backgroundColor: weightBackground,
-            borderTopLeftRadius: rounding.segmentedBetweenRadius,
-            borderTopRightRadius: rounding.segmentedBetweenRadius,
-            borderBottomLeftRadius: rounding.roundedRectangleRadius,
-            borderBottomRightRadius: rounding.roundedRectangleRadius,
-            overflow: 'hidden',
-            padding: spacing[2],
-            width: '100%',
-          }}
+        <FooterSegment
+          background={weightBackground}
+          isLast={!showsPower}
+          highlighted={props.weightHighlighted ?? props.editing === 'weight'}
+          onPress={props.onPressWeight}
+          testID="repcount-weight"
         >
-          <Pressable
-            onPress={props.onPressWeight}
-            testID="repcount-weight"
-            style={{
-              alignItems: 'center',
-              margin: -spacing[2],
-              padding: spacing[2],
-            }}
-          >
-            <WeightFormat
-              variant="bodyMedium"
-              weight={props.set.weight}
-              usesBodyweight={props.resistance === 'bodyweight'}
-            />
-          </Pressable>
-          {(props.weightHighlighted ?? props.editing === 'weight') ? (
-            <View
-              pointerEvents="none"
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  borderTopLeftRadius: rounding.segmentedBetweenRadius,
-                  borderTopRightRadius: rounding.segmentedBetweenRadius,
-                  borderBottomLeftRadius: rounding.roundedRectangleRadius,
-                  borderBottomRightRadius: rounding.roundedRectangleRadius,
-                  borderWidth: 2,
-                  borderColor: colors.primary,
-                },
-              ]}
-            />
-          ) : undefined}
-        </View>
+          <WeightFormat
+            variant="bodyMedium"
+            weight={props.set.weight}
+            usesBodyweight={props.resistance === 'bodyweight'}
+          />
+        </FooterSegment>
       )}
+      {showsPower && (
+        <FooterSegment
+          background={weightBackground}
+          isLast
+          highlighted={props.editing === 'power'}
+          onPress={props.onPressPower}
+          testID="repcount-power"
+        >
+          <AppText variant="bodyMedium">
+            {props.set.set?.power !== undefined ? `${props.set.set.power} W` : '– W'}
+          </AppText>
+        </FooterSegment>
+      )}
+    </View>
+  );
+}
+
+function FooterSegment(props: {
+  background: string;
+  isLast: boolean;
+  highlighted: boolean;
+  onPress: (() => void) | undefined;
+  testID: string;
+  children: ReactNode;
+}) {
+  const { colors } = useAppTheme();
+  const bottomRadius = props.isLast ? rounding.roundedRectangleRadius : rounding.segmentedBetweenRadius;
+  const shape = {
+    borderTopLeftRadius: rounding.segmentedBetweenRadius,
+    borderTopRightRadius: rounding.segmentedBetweenRadius,
+    borderBottomLeftRadius: bottomRadius,
+    borderBottomRightRadius: bottomRadius,
+  };
+  return (
+    <View
+      style={{
+        ...shape,
+        backgroundColor: props.background,
+        overflow: 'hidden',
+        padding: spacing[2],
+        width: '100%',
+      }}
+    >
+      <Pressable
+        onPress={props.onPress}
+        testID={props.testID}
+        style={{
+          alignItems: 'center',
+          margin: -spacing[2],
+          padding: spacing[2],
+        }}
+      >
+        {props.children}
+      </Pressable>
+      {props.highlighted ? (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, shape, { borderWidth: 2, borderColor: colors.primary }]}
+        />
+      ) : undefined}
     </View>
   );
 }

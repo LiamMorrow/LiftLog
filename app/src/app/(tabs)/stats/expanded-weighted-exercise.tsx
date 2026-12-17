@@ -13,7 +13,7 @@ import { TimePeriodSelector } from '@/components/stats/time-period-selector';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticBarChart } from '@/components/stats/statistic-bar-chart';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
-import { useLoadAxis, useRepsAxis } from '@/components/stats/quantity-axis';
+import { useLoadAxis, usePowerAxis, useRepsAxis } from '@/components/stats/quantity-axis';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { fetchOverallStats, selectExerciseView, setOverallViewTime, WeightedExerciseStatistics } from '@/store/stats';
@@ -68,6 +68,7 @@ function LoadedStatsFilled({ stats }: { stats: WeightedExerciseStatistics }) {
   const { t } = useTranslate();
   const loadAxis = useLoadAxis();
   const repsAxis = useRepsAxis();
+  const powerAxis = usePowerAxis();
   return (
     <View style={{ gap: spacing[4] }}>
       <OverallStatsGrid stats={stats} />
@@ -78,6 +79,11 @@ function LoadedStatsFilled({ stats }: { stats: WeightedExerciseStatistics }) {
       ) : (
         <StatCardWithTitle title={t('stats.exercise.max_weight.title')}>
           <StatisticLineChart statistics={stats.series.load} axis={loadAxis} />
+        </StatCardWithTitle>
+      )}
+      {stats.maxPowerPerSessionStatistics && (
+        <StatCardWithTitle title={t('stats.exercise.max_power.title')}>
+          <StatisticLineChart statistics={stats.maxPowerPerSessionStatistics} axis={powerAxis} />
         </StatCardWithTitle>
       )}
       {/* 1RM and volume both need a load and a rep count, so a reps-only exercise has neither. */}

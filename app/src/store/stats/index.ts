@@ -51,6 +51,8 @@ export interface WeightedExerciseStatistics {
   /** Needs both axes, so an exercise that tracks no load has nothing to offer here. */
   max1RMPerSessionStatistics: WeightedStatisticOverTime;
   totalVolumeStatistics: WeightedStatisticOverTime;
+  /** Peak watts per session; absent for an exercise that has never logged power. */
+  maxPowerPerSessionStatistics: StatisticOverTime<number> | undefined;
   repsStatistics: RepsBreakdownStatistics;
 }
 

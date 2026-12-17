@@ -5,7 +5,11 @@ import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { CardioExerciseEditor } from '@/components/exercise-editor/cardio-exercise-editor';
 import { ExerciseSearcher } from '@/components/exercises/exercise-searcher';
-import { ResistanceSelect, WeightedExerciseEditor } from '@/components/exercise-editor/weighted-exercise-editor';
+import {
+  ResistanceSelect,
+  TrackPowerSwitch,
+  WeightedExerciseEditor,
+} from '@/components/exercise-editor/weighted-exercise-editor';
 import { CardioExerciseBlueprint, ExerciseBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
 import { ExerciseDescriptor } from '@/models/exercise-models';
 import { match, P } from 'ts-pattern';
@@ -80,6 +84,9 @@ export function ExerciseEditor(props: ExerciseEditorProps) {
         />
         {exercise instanceof WeightedExerciseBlueprint ? (
           <ResistanceSelect key="resistance" exercise={exercise} updateExercise={updateExercise} />
+        ) : undefined}
+        {exercise instanceof WeightedExerciseBlueprint ? (
+          <TrackPowerSwitch key="trackPower" exercise={exercise} updateExercise={updateExercise} />
         ) : undefined}
       </SegmentedGroup>
     </Form>

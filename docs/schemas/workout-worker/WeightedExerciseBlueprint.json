@@ -40,6 +40,10 @@
     "resistance": {
       "$ref": "./Resistance.json",
       "description": "Where this movement's load comes from: the whole stored weight (`external`), what is added on top of the lifter (`bodyweight`), or nothing at all (`none`, e.g. crunches)."
+    },
+    "trackPower": {
+      "type": "boolean",
+      "description": "When true, the app prompts for and records the peak power (watts) of each completed set, for equipment with a power readout (e.g. Keiser functional trainers)."
     }
   },
   "required": [
