@@ -301,5 +301,9 @@
   "export.health_connect.subtitle": "Exporteer toekomstige workouts en lichaamsgewicht naar Health Connect",
   "export.healthkit.title": "Publiceer naar Apple Fitness",
   "workout.rest_timers.label": "Rusttimers",
-  "workout.rest_timers.subtitle": "Meet automatisch je rust tussen sets. Als je dit uitschakelt, worden alle rusttimers verborgen en rustnotificaties uitgeschakeld"
+  "workout.rest_timers.subtitle": "Meet automatisch je rust tussen sets. Als je dit uitschakelt, worden alle rusttimers verborgen en rustnotificaties uitgeschakeld",
+  "settings.show_accomplishments.label": "Bekijk streaks en records",
+  "settings.show_accomplishments.subtitle": "Je wekelijkse streak en persoonlijke record badges op workouts",
+  "settings.theme.mode.label": "Kleurenpalet",
+  "settings.app_configuration.true_black_dark_theme.title": "Gebruik zuiver zwart voor het donkere thema"
 }
