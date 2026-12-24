@@ -3,7 +3,7 @@ import { PageFrame } from '@/components/layout/page-frame';
 import { spacing } from '@/hooks/useAppTheme';
 import { LegendList, type LegendListRenderItemProps } from '@legendapp/list/react-native';
 import { type ReactElement, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { type ScrollViewProps, View } from 'react-native';
 
 interface PageListProps<Item> {
   data: readonly Item[];
@@ -11,6 +11,7 @@ interface PageListProps<Item> {
   /** Items render again when the identity of this function changes. */
   renderItem: (props: LegendListRenderItemProps<Item>) => ReactNode;
   header?: ReactElement;
+  footer?: ReactElement;
   /** Shown below the header when `data` is empty. */
   empty?: ReactElement;
   /** Spaces the items as cards, or joins the items into one segmented list. Leave out for items that space themselves. */
@@ -19,6 +20,7 @@ interface PageListProps<Item> {
   recycleItems?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
+  keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
   floatingChildren?: ReactNode;
   /** Limits the header and the items to a width that is easy to read across on a tablet. */
   narrow?: boolean;
@@ -33,12 +35,14 @@ export function PageList<Item>({
   keyExtractor,
   renderItem,
   header,
+  footer,
   empty,
   rows,
   estimatedItemSize,
   recycleItems,
   refreshing,
   onRefresh,
+  keyboardShouldPersistTaps,
   floatingChildren,
   narrow,
   testID,
@@ -67,7 +71,9 @@ export function PageList<Item>({
           recycleItems={recycleItems}
           refreshing={refreshing}
           onRefresh={onRefresh}
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
           ListHeaderComponent={header}
+          ListFooterComponent={footer}
           ListEmptyComponent={empty}
           ItemSeparatorComponent={() => <View style={{ height: rows ? rowGaps[rows] : 0 }} />}
           contentContainerStyle={contentStyle}

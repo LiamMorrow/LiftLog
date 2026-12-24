@@ -2,8 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { fuzzyMatchScore } from './exercise-fuzzy-match';
 
 describe('fuzzyMatchScore', () => {
-  it('matches subsequences even when the letters are not contiguous', () => {
+  it('matches initials', () => {
     expect(fuzzyMatchScore('bpr', 'Bench Press Rows')).not.toBeNull();
+  });
+
+  it.each([
+    ['press bench', 'Bench Press'],
+    ['bench dumb', 'Dumbbell Bench Press'],
+    ['benhc press', 'Bench Press'],
+    ['dumbell', 'Dumbbell Bench Press'],
+    ['pull up', 'Pullups'],
+    ['pullup', 'Weighted Pull-Ups'],
+  ])('finds "%s" in "%s"', (query, name) => {
+    expect(fuzzyMatchScore(query, name)).not.toBeNull();
+  });
+
+  it('rejects letters scattered across unrelated words', () => {
+    expect(fuzzyMatchScore('rdl', 'Jogging, Treadmill')).toBeNull();
   });
 
   it('prefers exact matches over fuzzy ones', () => {

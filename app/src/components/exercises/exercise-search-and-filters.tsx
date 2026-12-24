@@ -28,6 +28,8 @@ export default function ExerciseSearchAndFilters({
 }) {
   const { t } = useTranslate();
   const [filtersExpanded, setFiltersExpanded] = useState(false);
+  // Android selects the text on the layout that follows focus, which an empty field only gets once typed in
+  const [startsFilled] = useState(!!searchText);
   const selectedFiltersSubtitle =
     muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') ||
     t('exercise.filters.none_applied.label');
@@ -36,7 +38,7 @@ export default function ExerciseSearchAndFilters({
     <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
       <SearchField
         value={searchText}
-        selectTextOnFocus
+        selectTextOnFocus={startsFilled}
         autoFocus={autoFocus}
         onChangeText={setSearchText}
         autoCapitalize={'words'}

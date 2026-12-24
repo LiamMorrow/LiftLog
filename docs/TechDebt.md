@@ -64,3 +64,13 @@ the workaround is safe.
   the pan to reveal an input.
 - **Verify:** On Android, open the exercise editor from a workout with the keyboard up, go back to the workout and
   open workout notes. The edit dock should sit directly on the keyboard.
+
+## The snackbar action needs the gesture-handler touchable
+
+- **Where:** the action button of `Snackbar` in `app/src/components/app-shell/snackbar-provider.tsx` uses
+  `TouchableRipple` instead of a plain `Pressable`.
+- **Why:** When a `TouchableRipple` closes its own screen, React Native 0.88 never gets the end of that touch in JS and
+  keeps the removed view as the touch responder. The next press on a plain `Pressable` is then ignored.
+- **Remove when:** React Native releases the responder when its view is unmounted.
+- **Verify:** On Android, add an exercise from the search during a workout, then press Undo. The first press should
+  remove the exercise.

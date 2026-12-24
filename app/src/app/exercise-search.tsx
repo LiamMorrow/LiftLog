@@ -1,7 +1,15 @@
-import { ExerciseSearch } from '@/components/exercises/exercise-search';
+import { ExerciseSearchForRequest, ExerciseSearchForSession } from '@/components/exercises/exercise-search';
 import { useLocalSearchParams } from 'expo-router';
 
 export default function ExerciseSearchPage() {
-  const { requestId, exerciseName } = useLocalSearchParams<{ requestId: string; exerciseName?: string }>();
-  return <ExerciseSearch requestId={requestId} exerciseName={exerciseName ?? ''} />;
+  const { requestId, exerciseName, sessionId } = useLocalSearchParams<{
+    requestId?: string;
+    exerciseName?: string;
+    sessionId?: string;
+  }>();
+  return sessionId ? (
+    <ExerciseSearchForSession sessionId={sessionId} />
+  ) : (
+    <ExerciseSearchForRequest requestId={requestId ?? ''} exerciseName={exerciseName ?? ''} />
+  );
 }

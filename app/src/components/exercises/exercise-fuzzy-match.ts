@@ -1,50 +1,57 @@
 const diacriticRegex = /[\u0300-\u036f]/g;
+const separatorRegex = /[\s\-/,.()]+/;
 
-function normalizeFuzzyText(value: string) {
-  return value.normalize('NFD').replace(diacriticRegex, '').toLowerCase().trim();
+function wordsOf(value: string) {
+  return value.normalize('NFD').replace(diacriticRegex, '').toLowerCase().split(separatorRegex).filter(Boolean);
 }
 
+/** Whether one inserted, missing, wrong or swapped letter separates the two. */
+function isOneTypoApart(a: string, b: string) {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) {
+    i++;
+  }
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    a.slice(i) === b.slice(i + 1) ||
+    a.slice(i + 1) === b.slice(i) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
+  );
+}
+
+function wordScore(queryWord: string, words: string[]) {
+  if (words.includes(queryWord)) {
+    return 4;
+  }
+  if (words.some((word) => word.startsWith(queryWord))) {
+    return 3;
+  }
+  if (words.join('').includes(queryWord)) {
+    return 2;
+  }
+  const isTypo = (word: string) =>
+    isOneTypoApart(queryWord, word) || isOneTypoApart(queryWord, word.slice(0, queryWord.length));
+  return queryWord.length >= 4 && words.some(isTypo) ? 1 : null;
+}
+
+/** Scores a name against a search whose words may come in any order. Null when a word is not in the name. */
 export function fuzzyMatchScore(query: string, candidate: string) {
-  const normalizedQuery = normalizeFuzzyText(query);
-  const normalizedCandidate = normalizeFuzzyText(candidate);
-
-  if (!normalizedQuery) {
+  const queryWords = wordsOf(query);
+  const words = wordsOf(candidate);
+  const queryText = queryWords.join(' ');
+  const text = words.join(' ');
+  if (!queryText) {
     return null;
   }
 
-  let queryIndex = 0;
-  let firstMatch = -1;
-  let lastMatch = -1;
-  let gapCount = 0;
-
-  for (
-    let candidateIndex = 0;
-    candidateIndex < normalizedCandidate.length && queryIndex < normalizedQuery.length;
-    candidateIndex++
-  ) {
-    if (normalizedCandidate[candidateIndex] !== normalizedQuery[queryIndex]) {
-      continue;
-    }
-
-    if (firstMatch === -1) {
-      firstMatch = candidateIndex;
-    }
-    if (lastMatch !== -1) {
-      gapCount += candidateIndex - lastMatch - 1;
-    }
-    lastMatch = candidateIndex;
-    queryIndex++;
+  const scores = queryWords.map((word) => wordScore(word, words));
+  if (scores.includes(null)) {
+    const initials = words.map((word) => word[0]).join('');
+    return queryText.length > 1 && initials.startsWith(queryText) ? 1 : null;
   }
 
-  if (queryIndex !== normalizedQuery.length || firstMatch === -1 || lastMatch === -1) {
-    return null;
-  }
-
-  const span = lastMatch - firstMatch + 1;
-  const compactness = normalizedQuery.length / span;
-  const coverage = normalizedQuery.length / normalizedCandidate.length;
-  const exactBonus = normalizedCandidate === normalizedQuery ? 3 : 0;
-  const prefixBonus = normalizedCandidate.startsWith(normalizedQuery) ? 1.5 : 0;
-
-  return exactBonus + prefixBonus + compactness * 5 + coverage * 2 - gapCount * 0.1;
+  const average = scores.reduce<number>((sum, score) => sum + score!, 0) / scores.length;
+  const exactBonus = text === queryText ? 1 : 0;
+  const prefixBonus = text.startsWith(queryText) ? 1 : 0;
+  return average + queryText.length / text.length + exactBonus + prefixBonus;
 }
