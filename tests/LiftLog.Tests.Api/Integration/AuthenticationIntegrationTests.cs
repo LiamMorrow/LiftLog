@@ -2,84 +2,54 @@ using System.Net;
 using LiftLog.Api.Authentication;
 using LiftLog.Api.Models;
 using LiftLog.Api.Service;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
+using LiftLog.Tests.Api.Integration.Providers;
 using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Configuration.Memory;
 
 namespace LiftLog.Tests.Api.Integration;
 
-[ClassDataSource<Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>>(
-    Shared = SharedType.PerClass
-)]
-public class AuthenticationIntegrationTests
+public sealed class AuthenticationApiFactory : ApiFactory
 {
-    private readonly WebApplicationFactory<Program> _factory;
-    private const string TestApiKey = "test-api-key-12345";
-    private const string TestUserHeader = "Remote-User";
-    private const string TestRevenueCatUserId = "test-user-with-pro";
+    public const string ApiKey = "test-api-key-12345";
+    public const string UserHeader = "Remote-User";
+    public const string RevenueCatUserId = "test-user-with-pro";
 
-    public AuthenticationIntegrationTests(WebApplicationFactory<Program> factory)
+    protected override IReadOnlyDictionary<string, string?> Configuration =>
+        new Dictionary<string, string?>
+        {
+            [AuthConfiguration.ApiKey.ValuePath] = ApiKey,
+            [AuthConfiguration.ForwardAuth.UserHeaderPath] = UserHeader,
+        };
+
+    protected override void ConfigureServices(IServiceCollection services)
     {
-        _factory = TestFactoryHelper.CreateTestFactory(
-            factory,
-            services =>
+        var chatPlanner = Substitute.For<IAiChatWorkoutPlanner>();
+        chatPlanner
+            .Introduce(Arg.Any<string>(), Arg.Any<Func<AiChatResponse, Task>>())
+            .Returns(async callInfo =>
             {
-                var mockChatPlanner = Substitute.For<IAiChatWorkoutPlanner>();
-                mockChatPlanner
-                    .Introduce(Arg.Any<string>(), Arg.Any<Func<AiChatResponse, Task>>())
-                    .Returns(async callInfo =>
-                    {
-                        var callback = callInfo.ArgAt<Func<AiChatResponse, Task>>(1);
-                        await callback(
-                            new AiChatMessageResponse("Hello! I'm your AI workout planner.")
-                        );
-                    });
-                services.AddSingleton<IAiChatDirectory>(new MockAiChatDirectory(mockChatPlanner));
+                var callback = callInfo.ArgAt<Func<AiChatResponse, Task>>(1);
+                await callback(new AiChatMessageResponse("Hello! I'm your AI workout planner."));
+            });
+        services.AddSingleton<IAiChatDirectory>(new MockAiChatDirectory(chatPlanner));
 
-                // Mock RevenueCat service
-                var mockRevenueCatService =
-                    Substitute.For<IRevenueCatPurchaseVerificationService>();
-                mockRevenueCatService
-                    .GetUserIdHasProEntitlementAsync(TestRevenueCatUserId)
-                    .Returns(Task.FromResult(true));
-                mockRevenueCatService
-                    .GetUserIdHasProEntitlementAsync(Arg.Is<string>(x => x != TestRevenueCatUserId))
-                    .Returns(Task.FromResult(false));
-                services.AddSingleton(mockRevenueCatService);
-            },
-            extraConfiguration: new Dictionary<string, string?>
-            {
-                [AuthConfiguration.ApiKey.ValuePath] = TestApiKey,
-                [AuthConfiguration.ForwardAuth.UserHeaderPath] = TestUserHeader,
-            }
-        );
+        var purchaseVerification = Substitute.For<IRevenueCatPurchaseVerificationService>();
+        purchaseVerification
+            .GetUserIdHasProEntitlementAsync(Arg.Any<string>())
+            .Returns(callInfo => callInfo.Arg<string>() == RevenueCatUserId);
+        services.AddSingleton(purchaseVerification);
     }
+}
 
+[ClassDataSource<AuthenticationApiFactory>(Shared = SharedType.PerTestSession)]
+public class AuthenticationIntegrationTests(AuthenticationApiFactory factory)
+{
     [Test]
     public async Task AiChatHub_WithValidApiKey_ShouldConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("X-API-Key", TestApiKey);
-                }
-            )
-            .Build();
-
-        var receivedMessages = new List<AiChatResponse>();
-        hubConnection.On<AiChatResponse>(
-            "ReceiveMessage",
-            message =>
-            {
-                receivedMessages.Add(message);
-            }
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("X-API-Key", AuthenticationApiFactory.ApiKey)
         );
 
         // Act
@@ -87,81 +57,45 @@ public class AuthenticationIntegrationTests
 
         // Assert
         await Assert.That(hubConnection.State).IsEqualTo(HubConnectionState.Connected);
-
-        // Cleanup
-        await hubConnection.StopAsync();
-        await hubConnection.DisposeAsync();
     }
 
     [Test]
     public async Task AiChatHub_WithForwardedUser_ShouldConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add(TestUserHeader, "alice");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            (AuthenticationApiFactory.UserHeader, "alice")
+        );
 
         // Act
         await hubConnection.StartAsync();
 
         // Assert
         await Assert.That(hubConnection.State).IsEqualTo(HubConnectionState.Connected);
-
-        // Cleanup
-        await hubConnection.StopAsync();
-        await hubConnection.DisposeAsync();
     }
 
     [Test]
     public async Task AiChatHub_WithValidRevenueCatAuth_ShouldConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("Authorization", $"RevenueCat {TestRevenueCatUserId}");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("Authorization", $"RevenueCat {AuthenticationApiFactory.RevenueCatUserId}")
+        );
 
         // Act
         await hubConnection.StartAsync();
 
         // Assert
         await Assert.That(hubConnection.State).IsEqualTo(HubConnectionState.Connected);
-
-        // Cleanup
-        await hubConnection.StopAsync();
-        await hubConnection.DisposeAsync();
     }
 
     [Test]
     public async Task AiChatHub_WithoutAuth_ShouldFailToConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    // No authorization header
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection("ai-chat");
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<HttpRequestException>(async () =>
@@ -174,92 +108,64 @@ public class AuthenticationIntegrationTests
     public async Task AiChatHub_WithInvalidApiKey_ShouldFailToConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("X-API-Key", "invalid-key");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("X-API-Key", "invalid-key")
+        );
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await hubConnection.StartAsync()
         );
-        await Assert.That(exception.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
     [Test]
     public async Task AiChatHub_WithInvalidRevenueCatUserId_ShouldFailToConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("Authorization", "RevenueCat invalid-user-id");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("Authorization", "RevenueCat invalid-user-id")
+        );
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await hubConnection.StartAsync()
         );
-        await Assert.That(exception.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
     [Test]
     public async Task AiChatHub_WithInvalidAppStore_ShouldFailToConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("Authorization", "InvalidStore some-token");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("Authorization", "InvalidStore some-token")
+        );
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await hubConnection.StartAsync()
         );
-        await Assert.That(exception.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
     [Test]
     public async Task AiChatHub_WithMalformedAuthHeader_ShouldFailToConnect()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("Authorization", "MalformedHeader");
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("Authorization", "MalformedHeader")
+        );
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await hubConnection.StartAsync()
         );
-        await Assert.That(exception.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
     [Test]
@@ -267,17 +173,10 @@ public class AuthenticationIntegrationTests
     public async Task AiChatHub_CanSendAndReceiveMessages_WithValidAuth()
     {
         // Arrange
-        var server = _factory.Server;
-        var hubConnection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("X-API-Key", TestApiKey);
-                }
-            )
-            .Build();
+        await using var hubConnection = factory.CreateHubConnection(
+            "ai-chat",
+            ("X-API-Key", AuthenticationApiFactory.ApiKey)
+        );
 
         var receivedMessages = new List<AiChatResponse>();
         var messageReceived = new TaskCompletionSource<bool>();
@@ -308,9 +207,5 @@ public class AuthenticationIntegrationTests
         await Assert.That(receivedInTime).IsTrue();
         await Assert.That(receivedMessages).IsNotEmpty();
         await Assert.That(receivedMessages.Any(m => m is AiChatMessageResponse)).IsTrue();
-
-        // Cleanup
-        await hubConnection.StopAsync();
-        await hubConnection.DisposeAsync();
     }
 }

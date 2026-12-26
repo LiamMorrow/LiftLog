@@ -1,91 +1,44 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using TUnit.Core.Interfaces;
 
 namespace LiftLog.Tests.Api.Integration.Providers;
 
-public abstract class ApiFactory : IAsyncDisposable
+/// <summary>
+/// One running API host for one configuration. TUnit initializes a shared fixture once, before any test
+/// receives the fixture. <see cref="WebApplicationFactory{TEntryPoint}" /> starts its server without a
+/// lock, and parallel tests that start the server themselves each get a separate host.
+/// </summary>
+public abstract class ApiFactory : IAsyncInitializer, IAsyncDisposable
 {
-    private readonly Lock factoryLock = new();
     private WebApplicationFactory<Program>? factory;
 
-    public abstract string ProviderName { get; }
+    public TestServer Server =>
+        factory?.Server
+        ?? throw new InvalidOperationException($"{GetType().Name} has not been initialized");
 
-    protected abstract Dictionary<string, string?> DatabaseSettings { get; }
+    protected abstract IReadOnlyDictionary<string, string?> Configuration { get; }
 
-    /// <summary>
-    /// Postgres migrations are applied once per assembly by <see cref="DbMigrate" />. SQLite starts
-    /// from an empty file per factory, so it migrates on boot instead.
-    /// </summary>
-    protected virtual bool SkipDatabaseMigrations => true;
+    protected virtual void ConfigureServices(IServiceCollection services) { }
 
-    public HttpClient CreateClient() => GetFactory().CreateClient();
-
-    public WebApplicationFactory<Program> GetFactory()
+    public Task InitializeAsync()
     {
-        lock (factoryLock)
-        {
-            return factory ??= TestFactoryHelper.CreateTestFactory(
-                new WebApplicationFactory<Program>(),
-                extraConfiguration: new Dictionary<string, string?>(DatabaseSettings)
-                {
-                    ["SkipDatabaseMigrations"] = SkipDatabaseMigrations ? "true" : "false",
-                }
-            );
-        }
+        factory = TestFactoryHelper.CreateTestFactory(ConfigureServices, Configuration);
+        factory.StartServer();
+        return Task.CompletedTask;
     }
+
+    public HttpClient CreateClient() =>
+        factory?.CreateClient()
+        ?? throw new InvalidOperationException($"{GetType().Name} has not been initialized");
 
     public virtual async ValueTask DisposeAsync()
     {
         if (factory is not null)
         {
             await factory.DisposeAsync();
-            factory = null;
         }
 
         GC.SuppressFinalize(this);
-    }
-
-    public override string ToString() => ProviderName;
-}
-
-public sealed class PostgresApiFactory : ApiFactory
-{
-    public override string ProviderName => "Postgres";
-
-    // The connection string stays in appsettings.json so it can point at CI or a local compose.
-    protected override Dictionary<string, string?> DatabaseSettings =>
-        new() { ["Database:Provider"] = "Postgres" };
-}
-
-public sealed class SqliteApiFactory : ApiFactory
-{
-    private readonly string databasePath = Path.Combine(
-        Path.GetTempPath(),
-        $"liftlog-test-{Guid.NewGuid():N}.db"
-    );
-
-    public override string ProviderName => "Sqlite";
-
-    protected override bool SkipDatabaseMigrations => false;
-
-    protected override Dictionary<string, string?> DatabaseSettings =>
-        new()
-        {
-            ["Database:Provider"] = "Sqlite",
-            ["Database:ConnectionString"] = $"Data Source={databasePath};Foreign Keys=True",
-        };
-
-    public override async ValueTask DisposeAsync()
-    {
-        await base.DisposeAsync();
-
-        // WAL leaves sidecar files next to the database.
-        foreach (var suffix in new[] { "", "-wal", "-shm" })
-        {
-            try
-            {
-                File.Delete(databasePath + suffix);
-            }
-            catch (IOException) { }
-        }
     }
 }

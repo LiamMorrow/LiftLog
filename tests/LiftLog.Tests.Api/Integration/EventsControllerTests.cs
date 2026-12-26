@@ -3,8 +3,8 @@ using LiftLog.Tests.Api.Integration.Providers;
 
 namespace LiftLog.Tests.Api.Integration;
 
-[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerClass)]
-[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerClass)]
+[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerTestSession)]
+[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerTestSession)]
 public class EventsControllerTests(ApiFactory factory)
 {
     private static readonly DateTimeOffset longAgo = new(2020, 1, 1, 0, 0, 0, TimeSpan.Zero);

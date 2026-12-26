@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Mvc.Testing;
+using LiftLog.Api.Db;
+using Microsoft.EntityFrameworkCore;
 
 namespace LiftLog.Tests.Api.Integration;
 
@@ -7,14 +8,12 @@ public class DbMigrate
     [Before(Assembly)]
     public static async Task Migrate()
     {
-        await using var factory = TestFactoryHelper.CreateTestFactory(
-            new WebApplicationFactory<Program>(),
-            extraConfiguration: new Dictionary<string, string?>
-            {
-                ["SkipDatabaseMigrations"] = "false",
-            }
-        );
+        var services = new ServiceCollection();
+        services.AddLiftLogDbContexts(TestFactoryHelper.Settings);
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
 
-        using var client = factory.CreateClient();
+        await scope.ServiceProvider.GetRequiredService<UserDataContext>().Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<RateLimitContext>().Database.MigrateAsync();
     }
 }

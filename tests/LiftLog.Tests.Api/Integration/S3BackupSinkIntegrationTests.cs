@@ -3,9 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Amazon.S3;
 using Amazon.S3.Model;
+using LiftLog.Api.Authentication;
 using LiftLog.Api.Service.Backup;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -260,17 +260,9 @@ public class S3BackupSinkIntegrationTests
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
 public class BackupControllerS3Tests
 {
     private const string ValidApiKey = "test-backup-api-key-12345";
-
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public BackupControllerS3Tests(WebApplicationFactory<Program> factory)
-    {
-        _factory = factory;
-    }
 
     [Test]
     public async Task Post_WithS3SinkConfigured_StoresRequestBodyInBucket()
@@ -279,16 +271,18 @@ public class BackupControllerS3Tests
         var client = bootstrap.Services.GetRequiredService<IAmazonS3>();
         var bucketName = await LocalStackS3.CreateBucketAsync(client);
 
-        using var factory = BackupTestFactory.Create(
-            _factory,
-            ValidApiKey,
-            sink: null,
-            extraConfiguration: LocalStackS3.Configuration(bucketName, keyPrefix: null)
+        await using var factory = TestFactoryHelper.CreateTestFactory(
+            extraConfiguration: new Dictionary<string, string?>(
+                LocalStackS3.Configuration(bucketName, keyPrefix: null)
+            )
+            {
+                [AuthConfiguration.ApiKey.ValuePath] = ValidApiKey,
+            }
         );
 
         var response = await factory
             .CreateClient()
-            .SendAsync(BackupTestFactory.Request(ValidApiKey, "payload-through-s3"));
+            .SendAsync(BackupRequest.Create(ValidApiKey, "payload-through-s3"));
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
 

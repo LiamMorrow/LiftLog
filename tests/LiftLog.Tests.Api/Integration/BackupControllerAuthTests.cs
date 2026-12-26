@@ -1,94 +1,65 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 using LiftLog.Api.Authentication;
 using LiftLog.Api.Service.Backup;
-using LiftLog.Tests.Api.Integration.Helpers;
+using LiftLog.Tests.Api.Integration.Providers;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace LiftLog.Tests.Api.Integration;
 
-internal static class BackupTestFactory
+public class BackupApiFactory : ApiFactory
 {
-    public const string ApiKeyHeader = "X-API-Key";
+    public const string ApiKey = "test-backup-api-key-12345";
 
-    public static WebApplicationFactory<Program> Create(
-        WebApplicationFactory<Program> factory,
-        string? backupApiKey,
-        IBackupSink? sink,
-        Action<IServiceCollection>? configureServices = null,
-        IReadOnlyDictionary<string, string?>? extraConfiguration = null
-    ) =>
-        TestFactoryHelper
-            .CreateTestFactory(
-                factory,
-                services =>
-                {
-                    if (sink is not null)
-                    {
-                        services.AddSingleton(sink);
-                    }
-                    configureServices?.Invoke(services);
-                },
-                extraConfiguration
-            )
-            .WithWebHostBuilder(builder =>
-                builder.ConfigureAppConfiguration(
-                    (_, config) =>
-                        config.AddInMemoryCollection(
-                            new Dictionary<string, string?>
-                            {
-                                [AuthConfiguration.ApiKey.ValuePath] = backupApiKey,
-                            }
-                        )
-                )
-            );
+    public RecordingBackupSink Sink { get; } = new();
 
-    public static HttpRequestMessage Request(string? apiKey, string payload)
+    protected override IReadOnlyDictionary<string, string?> Configuration =>
+        new Dictionary<string, string?> { [AuthConfiguration.ApiKey.ValuePath] = ApiKey };
+
+    protected override void ConfigureServices(IServiceCollection services) =>
+        services.AddSingleton<IBackupSink>(Sink);
+}
+
+public sealed class UnconfiguredApiKeyApiFactory : BackupApiFactory
+{
+    protected override IReadOnlyDictionary<string, string?> Configuration =>
+        new Dictionary<string, string?> { [AuthConfiguration.ApiKey.ValuePath] = "" };
+}
+
+public sealed class NoBackupSinkApiFactory : BackupApiFactory
+{
+    protected override void ConfigureServices(IServiceCollection services) { }
+}
+
+public sealed class NamelessPrincipalApiFactory : BackupApiFactory
+{
+    protected override void ConfigureServices(IServiceCollection services)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/backup")
-        {
-            Content = new ByteArrayContent(Encoding.UTF8.GetBytes(payload)),
-        };
-        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-        if (apiKey is not null)
-        {
-            request.Headers.TryAddWithoutValidation(ApiKeyHeader, apiKey);
-        }
-        return request;
+        base.ConfigureServices(services);
+        services.AddTransient<NamelessApiKeyAuthenticationHandler>();
+        services.PostConfigure<AuthenticationOptions>(options =>
+            options.SchemeMap[ApiKeyAuthenticationSchemeOptions.SchemeName].HandlerType =
+                typeof(NamelessApiKeyAuthenticationHandler)
+        );
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class BackupControllerAuthTests
+[ClassDataSource<BackupApiFactory>(Shared = SharedType.PerTestSession)]
+public class BackupControllerAuthTests(BackupApiFactory factory)
 {
-    private const string ValidApiKey = "test-backup-api-key-12345";
-
-    private readonly RecordingBackupSink _sink;
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public BackupControllerAuthTests(WebApplicationFactory<Program> factory)
-    {
-        _sink = new RecordingBackupSink();
-        _factory = BackupTestFactory.Create(factory, ValidApiKey, _sink);
-    }
-
     private RecordedBackup? UploadOf(string payload) =>
-        _sink.Uploads.SingleOrDefault(x => Encoding.UTF8.GetString(x.Contents) == payload);
+        factory.Sink.Uploads.SingleOrDefault(x => Encoding.UTF8.GetString(x.Contents) == payload);
 
     [Test]
     public async Task Post_WithValidApiKey_UploadsBodyUnderAuthenticatedUserName()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(ValidApiKey, "payload-valid-key")
+            BackupRequest.Create(BackupApiFactory.ApiKey, "payload-valid-key")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -101,8 +72,8 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithoutContentLength_IsLengthRequiredAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
-        var request = BackupTestFactory.Request(ValidApiKey, "payload-no-length");
+        var client = factory.CreateClient();
+        var request = BackupRequest.Create(BackupApiFactory.ApiKey, "payload-no-length");
         request.Headers.TransferEncodingChunked = true;
 
         var response = await client.SendAsync(request);
@@ -114,10 +85,10 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithoutApiKeyHeader_IsUnauthorizedAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(apiKey: null, "payload-no-header")
+            BackupRequest.Create(apiKey: null, "payload-no-header")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
@@ -127,9 +98,9 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithEmptyApiKeyHeader_IsUnauthorizedAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
-        var response = await client.SendAsync(BackupTestFactory.Request("", "payload-empty-key"));
+        var response = await client.SendAsync(BackupRequest.Create("", "payload-empty-key"));
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
         await Assert.That(UploadOf("payload-empty-key")).IsNull();
@@ -138,10 +109,10 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithIncorrectApiKey_IsUnauthorizedAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request("not-the-api-key", "payload-wrong-key")
+            BackupRequest.Create("not-the-api-key", "payload-wrong-key")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
@@ -156,10 +127,10 @@ public class BackupControllerAuthTests
     [Arguments("test-backup-api-key-123456")]
     public async Task Post_WithNearMissApiKey_IsUnauthorized(string apiKey)
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(apiKey, $"payload-near-miss-{apiKey}")
+            BackupRequest.Create(apiKey, $"payload-near-miss-{apiKey}")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
@@ -169,9 +140,12 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithApiKeyInAuthorizationHeaderInstead_IsUnauthorized()
     {
-        var client = _factory.CreateClient();
-        var request = BackupTestFactory.Request(apiKey: null, "payload-auth-header");
-        request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {ValidApiKey}");
+        var client = factory.CreateClient();
+        var request = BackupRequest.Create(apiKey: null, "payload-auth-header");
+        request.Headers.TryAddWithoutValidation(
+            "Authorization",
+            $"Bearer {BackupApiFactory.ApiKey}"
+        );
 
         var response = await client.SendAsync(request);
 
@@ -182,8 +156,8 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithValidPurchaseTokenButNoApiKey_IsUnauthorized()
     {
-        var client = _factory.CreateClient();
-        var request = BackupTestFactory.Request(apiKey: null, "payload-purchase-token");
+        var client = factory.CreateClient();
+        var request = BackupRequest.Create(apiKey: null, "payload-purchase-token");
         request.Headers.TryAddWithoutValidation("Authorization", "Web test-web-auth-key-12345");
 
         var response = await client.SendAsync(request);
@@ -195,8 +169,8 @@ public class BackupControllerAuthTests
     [Test]
     public async Task Post_WithValidApiKeyAndGarbagePurchaseToken_StillUploads()
     {
-        var client = _factory.CreateClient();
-        var request = BackupTestFactory.Request(ValidApiKey, "payload-mixed-auth");
+        var client = factory.CreateClient();
+        var request = BackupRequest.Create(BackupApiFactory.ApiKey, "payload-mixed-auth");
         request.Headers.TryAddWithoutValidation("Authorization", "Web nonsense");
 
         var response = await client.SendAsync(request);
@@ -206,54 +180,34 @@ public class BackupControllerAuthTests
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class BackupControllerUnconfiguredApiKeyTests
+[ClassDataSource<UnconfiguredApiKeyApiFactory>(Shared = SharedType.PerTestSession)]
+public class BackupControllerUnconfiguredApiKeyTests(UnconfiguredApiKeyApiFactory factory)
 {
-    private readonly RecordingBackupSink _sink;
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public BackupControllerUnconfiguredApiKeyTests(WebApplicationFactory<Program> factory)
-    {
-        _sink = new RecordingBackupSink();
-        _factory = BackupTestFactory.Create(factory, backupApiKey: "", _sink);
-    }
-
     [Test]
     [Arguments(null)]
     [Arguments("")]
     [Arguments("any-key")]
     public async Task Post_WhenNoApiKeyIsConfigured_IsUnauthorized(string? apiKey)
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
-        var response = await client.SendAsync(
-            BackupTestFactory.Request(apiKey, "payload-unconfigured")
-        );
+        var response = await client.SendAsync(BackupRequest.Create(apiKey, "payload-unconfigured"));
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        await Assert.That(_sink.Uploads).IsEmpty();
+        await Assert.That(factory.Sink.Uploads).IsEmpty();
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class BackupControllerNoSinkTests
+[ClassDataSource<NoBackupSinkApiFactory>(Shared = SharedType.PerTestSession)]
+public class BackupControllerNoSinkTests(NoBackupSinkApiFactory factory)
 {
-    private const string ValidApiKey = "test-backup-api-key-12345";
-
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public BackupControllerNoSinkTests(WebApplicationFactory<Program> factory)
-    {
-        _factory = BackupTestFactory.Create(factory, ValidApiKey, sink: null);
-    }
-
     [Test]
     public async Task Post_WithValidApiKeyButNoSinkConfigured_IsUnprocessableEntity()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(ValidApiKey, "payload-no-sink")
+            BackupRequest.Create(BackupApiFactory.ApiKey, "payload-no-sink")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.UnprocessableEntity);
@@ -262,10 +216,10 @@ public class BackupControllerNoSinkTests
     [Test]
     public async Task Post_WithoutApiKeyAndNoSinkConfigured_IsUnauthorized()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(apiKey: null, "payload-no-sink-anon")
+            BackupRequest.Create(apiKey: null, "payload-no-sink-anon")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
@@ -281,7 +235,7 @@ internal sealed class NamelessApiKeyAuthenticationHandler(
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (
-            !Request.Headers.TryGetValue(BackupTestFactory.ApiKeyHeader, out var value)
+            !Request.Headers.TryGetValue(BackupRequest.ApiKeyHeader, out var value)
             || value.FirstOrDefault() != Options.ApiKey
         )
         {
@@ -295,55 +249,32 @@ internal sealed class NamelessApiKeyAuthenticationHandler(
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class BackupControllerNamelessPrincipalTests
+[ClassDataSource<NamelessPrincipalApiFactory>(Shared = SharedType.PerTestSession)]
+public class BackupControllerNamelessPrincipalTests(NamelessPrincipalApiFactory factory)
 {
-    private const string ValidApiKey = "test-backup-api-key-12345";
-
-    private readonly RecordingBackupSink _sink;
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public BackupControllerNamelessPrincipalTests(WebApplicationFactory<Program> factory)
-    {
-        _sink = new RecordingBackupSink();
-        _factory = BackupTestFactory.Create(
-            factory,
-            ValidApiKey,
-            _sink,
-            services =>
-            {
-                services.AddTransient<NamelessApiKeyAuthenticationHandler>();
-                services.PostConfigure<AuthenticationOptions>(options =>
-                    options.SchemeMap[ApiKeyAuthenticationSchemeOptions.SchemeName].HandlerType =
-                        typeof(NamelessApiKeyAuthenticationHandler)
-                );
-            }
-        );
-    }
-
     [Test]
     public async Task Post_WhenAuthenticatedPrincipalHasNoName_IsUnauthorizedAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request(ValidApiKey, "payload-nameless")
+            BackupRequest.Create(BackupApiFactory.ApiKey, "payload-nameless")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        await Assert.That(_sink.Uploads).IsEmpty();
+        await Assert.That(factory.Sink.Uploads).IsEmpty();
     }
 
     [Test]
     public async Task Post_WhenAuthenticationFails_IsUnauthorizedAndDoesNotUpload()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var response = await client.SendAsync(
-            BackupTestFactory.Request("wrong-key", "payload-nameless-bad-key")
+            BackupRequest.Create("wrong-key", "payload-nameless-bad-key")
         );
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        await Assert.That(_sink.Uploads).IsEmpty();
+        await Assert.That(factory.Sink.Uploads).IsEmpty();
     }
 }

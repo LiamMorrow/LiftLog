@@ -1,18 +1,16 @@
 using System.Net;
 using LiftLog.Api.Features;
 using LiftLog.Api.Models;
-using Microsoft.AspNetCore.Mvc.Testing;
+using LiftLog.Tests.Api.Integration.Providers;
 
 namespace LiftLog.Tests.Api.Integration;
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class FeaturesControllerTests(WebApplicationFactory<Program> factory)
+[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerTestSession)]
+public class FeaturesControllerTests(PostgresApiFactory factory)
 {
-    private static async Task<FeaturesResponse> GetFeaturesAsync(
-        WebApplicationFactory<Program> host
-    )
+    private static async Task<FeaturesResponse> GetFeaturesAsync(HttpClient client)
     {
-        var response = await host.CreateClient().GetAsync("/features");
+        var response = await client.GetAsync("/features");
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         var features = await response.Content.ReadFromJsonAsync<FeaturesResponse>();
         await Assert.That(features).IsNotNull();
@@ -22,7 +20,7 @@ public class FeaturesControllerTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Get_ByDefault_ReportsEveryFeatureEnabled()
     {
-        var features = await GetFeaturesAsync(TestFactoryHelper.CreateTestFactory(factory));
+        var features = await GetFeaturesAsync(factory.CreateClient());
 
         await Assert.That(features).IsEqualTo(new FeaturesResponse(true, true, true, true));
     }
@@ -34,15 +32,14 @@ public class FeaturesControllerTests(WebApplicationFactory<Program> factory)
     [Arguments(Feature.Backup)]
     public async Task Get_WithOneFeatureDisabled_ReportsOnlyThatFeatureOff(Feature disabled)
     {
-        var host = TestFactoryHelper.CreateTestFactory(
-            factory,
+        await using var host = TestFactoryHelper.CreateTestFactory(
             extraConfiguration: new Dictionary<string, string?>
             {
                 [disabled.EnabledPath()] = "false",
             }
         );
 
-        var features = await GetFeaturesAsync(host);
+        var features = await GetFeaturesAsync(host.CreateClient());
 
         await Assert.That(features.Feed).IsEqualTo(disabled != Feature.Feed);
         await Assert.That(features.Sharing).IsEqualTo(disabled != Feature.Sharing);
@@ -55,10 +52,7 @@ public class FeaturesControllerTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Get_WithoutCredentials_IsNotChallenged()
     {
-        var response = await TestFactoryHelper
-            .CreateTestFactory(factory)
-            .CreateClient()
-            .GetAsync("/features");
+        var response = await factory.CreateClient().GetAsync("/features");
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
     }
