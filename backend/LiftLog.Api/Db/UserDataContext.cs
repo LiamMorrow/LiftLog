@@ -1,5 +1,6 @@
 using System.Text;
 using LiftLog.Api.Models;
+using LiftLog.Api.Models.DeviceSync;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -22,6 +23,10 @@ public abstract class UserDataContext : DbContext
     public DbSet<UserInboxItem> UserInboxItems { get; set; } = null!;
 
     public DbSet<SharedItem> SharedItems { get; set; } = null!;
+
+    public DbSet<DeviceSyncEntity> DeviceSyncDevices { get; set; } = null!;
+
+    public DbSet<DeviceSyncInboxMessage> DeviceSyncInboxMessages { get; set; } = null!;
 
     /// <summary>
     /// Used to register the user event filter tuple type as a DbSet for use in FromSqlRaw.

@@ -42,8 +42,8 @@ Images are published for `linux/amd64` and `linux/arm64`, so this even works on 
 
 ## Pointing the app at the server
 
-Live workouts and the AI planner use WebSockets (`/feed-hub`, `/ai-chat-v2`), so let the proxy pass
-WebSocket upgrades through. Caddy and Traefik do this by default; nginx needs the `Upgrade` and
+Live workouts, the AI planner and device sync use WebSockets (`/feed-hub`, `/ai-chat-v2`,
+`/device-sync-hub`). Let the proxy pass WebSocket upgrades through. Caddy and Traefik do this by default; nginx needs the `Upgrade` and
 `Connection` headers forwarded.
 
 In the app, go to **Settings → Backends → Add backend** and enter:
@@ -78,6 +78,7 @@ Feed__Enabled: "false"
 Sharing__Enabled: "false"
 Backup__Enabled: "false"
 AiPlanner__Enabled: "false"
+DeviceSync__Enabled: "false"
 ```
 
 ## Turning on the pieces you want
@@ -293,6 +294,7 @@ Configuration uses standard ASP.NET Core binding, so any `Section:Key` from the
 | `Sharing__Enabled`                  | `true`              | `false` makes the share endpoints return 423. |
 | `Backup__Enabled`                   | `true`              | `false` makes `/backup` return 423.           |
 | `AiPlanner__Enabled`                | `true`              | `false` makes the AI chat routes return 423.  |
+| `DeviceSync__Enabled`               | `true`              | `false` makes device sync return 423.         |
 | `Database__Provider`                | `Postgres`          | `Sqlite` or `Postgres`.                       |
 | `Database__ConnectionString`        | none (required)     | Connection string for the chosen provider.    |
 | `SkipDatabaseMigrations`            | `false`             | Set `true` to apply migrations yourself.      |

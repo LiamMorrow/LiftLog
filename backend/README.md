@@ -130,7 +130,7 @@ connecting peer must fall inside, checked against the immediate peer.
 
 ### Features
 
-The four remote features - `Feed`, `Sharing`, `Backup` and `AiPlanner` - are each gated by an
+The five remote features - `Feed`, `Sharing`, `Backup`, `AiPlanner` and `DeviceSync` - are each gated by an
 `Enabled` flag in their own configuration section. All default to **on**. Setting a feature's flag to
 `false` makes the feature's controllers return `423 Locked`:
 
@@ -139,7 +139,8 @@ The four remote features - `Feed`, `Sharing`, `Backup` and `AiPlanner` - are eac
   "Feed": { "Enabled": false },
   "Sharing": { "Enabled": true },
   "Backup": { "Enabled": true },
-  "AiPlanner": { "Enabled": false }
+  "AiPlanner": { "Enabled": false },
+  "DeviceSync": { "Enabled": true }
 }
 ```
 
