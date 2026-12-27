@@ -1,3 +1,4 @@
+import { Rest } from '@/models/blueprint-models';
 import { RecordedCardioExercise, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
 import { toDurationJSON, toInstantJson } from '@/models/storage/versions/latest';
 import { CardioTimerInfo, CurrentExerciseDetails, RestTimerInfo } from '@/models/workout-worker-messages';
@@ -48,6 +49,9 @@ export function getTimerInfo(session: Session): RestTimerInfo | undefined {
   if (!session.restTimer || session.restTimer.isPaused || !lastExercise || !nextExercise) {
     return undefined;
   }
+  if (session.runningCardioSet) {
+    return undefined;
+  }
 
   const rest = getRestWindow(lastExercise);
   if (!rest || rest.partialRest.equals(Duration.ZERO)) {
@@ -60,24 +64,24 @@ export function getTimerInfo(session: Session): RestTimerInfo | undefined {
   };
 }
 
-/** Cardio rests per set and has nothing to fail; a weighted exercise rests per exercise. */
+function toRestWindow({ minRest, maxRest, failureRest }: Rest, failed: boolean) {
+  return failed ? { partialRest: failureRest, fullRest: failureRest } : { partialRest: minRest, fullRest: maxRest };
+}
+
+/** Cardio configures rests per set; a weighted exercise configures rests per exercise. */
 function getRestWindow(lastExercise: RecordedExercise) {
   if (lastExercise instanceof RecordedCardioExercise) {
     const rest = lastExercise.lastCompletedSet?.blueprint.restBetweenSets;
-    return rest && { partialRest: rest.minRest, fullRest: rest.maxRest };
+    return rest && toRestWindow(rest, lastExercise.lastSetFailed);
   }
   if (!(lastExercise instanceof RecordedWeightedExercise)) {
     return undefined;
   }
-
-  const { minRest, maxRest, failureRest } = lastExercise.blueprint.restBetweenSets;
 
   const lastSet = lastExercise.lastRecordedSet;
   if (!lastSet?.set) {
     return { partialRest: Duration.ZERO, fullRest: Duration.ZERO };
   }
 
-  return !lastExercise.lastSetFailed
-    ? { partialRest: minRest, fullRest: maxRest }
-    : { partialRest: failureRest, fullRest: failureRest };
+  return toRestWindow(lastExercise.blueprint.restBetweenSets, lastExercise.lastSetFailed);
 }

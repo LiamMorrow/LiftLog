@@ -1048,6 +1048,47 @@ describe('Session.restTimerEndTime', () => {
     const failureRest = makeWeightedBlueprint().restBetweenSets.failureRest;
     expect(session.restTimerEndTime).toEqual(start.plus(failureRest));
   });
+
+  describe('after a cardio set', () => {
+    const start = tickAt(12, 0);
+    const restBetweenSets = {
+      minRest: Duration.ofSeconds(60),
+      maxRest: Duration.ofSeconds(90),
+      failureRest: Duration.ofSeconds(180),
+    };
+
+    function restingSession(seconds: number) {
+      const blueprint = makeCardioBlueprint(2);
+      const sets = blueprint.sets.map((set) =>
+        set.with({ target: { type: 'time', value: Duration.ofMinutes(2) }, restBetweenSets }),
+      );
+      return makeSession([blueprint.with({ sets })])
+        .withCardioSet(0, 0, (s) => s.with({ duration: Duration.ofSeconds(seconds) }), start)
+        .withRestTimerAt(start);
+    }
+
+    it('uses minRest when the target was met', () => {
+      expect(restingSession(120).restTimerEndTime).toEqual(start.plusSeconds(60));
+    });
+
+    it('uses failureRest when the target was missed', () => {
+      expect(restingSession(90).restTimerEndTime).toEqual(start.plusSeconds(180));
+    });
+
+    it('is undefined once the next set is being timed', () => {
+      const session = restingSession(120).withCardioTimerStarted(0, 1, start.plusSeconds(30));
+      expect(session.restTimerEndTime).toBeUndefined();
+    });
+
+    it('is undefined when the set has no rest', () => {
+      const session = restingSession(120);
+      const exercise = session.recordedExercises[0] as RecordedCardioExercise;
+      const withoutRest = exercise.withAllSets((s) =>
+        s.with({ blueprint: s.blueprint.with({ restBetweenSets: undefined }) }),
+      );
+      expect(session.withExercise(0, withoutRest).restTimerEndTime).toBeUndefined();
+    });
+  });
 });
 
 // ─── freeform / JSON ──────────────────────────────────────────────────────────

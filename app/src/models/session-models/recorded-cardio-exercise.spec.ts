@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Duration } from '@js-joda/core';
 import BigNumber from 'bignumber.js';
 import { RecordedCardioExercise, RecordedCardioExerciseSet } from '@/models/session-models/recorded-cardio-exercise';
-import { Distance } from '@/models/blueprint-models';
+import { CardioTarget, Distance } from '@/models/blueprint-models';
 import { tick, makeCardioBlueprint, makeCardioSetBlueprint } from './__test__/helpers';
 
 const distance: Distance = { value: BigNumber(5), unit: 'kilometre' };
@@ -256,5 +256,38 @@ describe('RecordedCardioExercise.lastCompletedSet', () => {
 
   it('is undefined when nothing has been completed', () => {
     expect(RecordedCardioExercise.empty(makeCardioBlueprint(2)).lastCompletedSet).toBeUndefined();
+  });
+});
+
+describe('RecordedCardioExercise.lastSetFailed', () => {
+  function exerciseWith(target: CardioTarget, recorded: Partial<RecordedCardioExerciseSet>) {
+    const blueprint = makeCardioBlueprint(2);
+    const sets = blueprint.sets.map((set) => set.with({ target, trackDuration: false }));
+    return RecordedCardioExercise.empty(blueprint.with({ sets })).withSet(0, (s) =>
+      s.with({ ...recorded, completionDateTime: tick() }),
+    );
+  }
+  const timeTarget: CardioTarget = { type: 'time', value: Duration.ofMinutes(2) };
+  const distanceTarget: CardioTarget = { type: 'distance', value: distance };
+
+  it.each([
+    [90, true],
+    [120, false],
+    [150, false],
+  ])('judges %i seconds against a 2 minute target', (seconds, failed) => {
+    expect(exerciseWith(timeTarget, { duration: Duration.ofSeconds(seconds) }).lastSetFailed).toBe(failed);
+  });
+
+  it.each([
+    [4999, true],
+    [5000, false],
+  ])('judges %i metres against a 5 kilometre target', (metres, failed) => {
+    const recorded: Distance = { value: BigNumber(metres), unit: 'metre' };
+    expect(exerciseWith(distanceTarget, { distance: recorded }).lastSetFailed).toBe(failed);
+  });
+
+  it('is false while the timer is still running', () => {
+    const running = exerciseWith(timeTarget, { duration: Duration.ofSeconds(30), currentBlockStartTime: tick() });
+    expect(running.lastSetFailed).toBe(false);
   });
 });

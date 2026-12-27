@@ -3,6 +3,7 @@ import {
   CardioExerciseSetBlueprint,
   Distance,
   fromDistanceJSON,
+  matchCardioTarget,
   MovementKey,
   ProgressionKey,
   toDistanceJSON,
@@ -20,6 +21,7 @@ import {
   toOffsetDateTimeJSON,
 } from '@/models/storage/versions/latest';
 import { Weight } from '@/models/weight';
+import { toMetres } from '@/utils/unit';
 import { Duration, OffsetDateTime } from '@js-joda/core';
 import { distanceEqual, equal } from './helpers';
 import BigNumber from 'bignumber.js';
@@ -77,6 +79,17 @@ export class RecordedCardioExerciseSet {
       (this.blueprint.trackIncline ? this.incline !== undefined : true) &&
       !this.currentBlockStartTime
     );
+  }
+
+  get missedTarget(): boolean {
+    if (!this.isCompletelyFilled) {
+      return false;
+    }
+    const { duration, distance } = this;
+    return matchCardioTarget(this.blueprint.target, {
+      time: (target) => duration !== undefined && duration.compareTo(target.value) < 0,
+      distance: (target) => distance !== undefined && toMetres(distance).isLessThan(toMetres(target.value)),
+    });
   }
 
   /** A time target implies its duration is tracked, whether or not the flag says so. */
@@ -238,7 +251,7 @@ export class RecordedCardioExercise {
   }
 
   get lastSetFailed(): boolean {
-    return false;
+    return this.lastCompletedSet?.missedTarget ?? false;
   }
 
   /** The set whose rest is owed - cardio carries its rest per set, not per exercise. */

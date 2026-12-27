@@ -29,9 +29,12 @@ export function updateCardioSet(
   updateSession((s) => {
     const before = s.cardioSetAt(exerciseIndex, setIndex);
     const updated = s.withCardioSet(exerciseIndex, setIndex, update, now);
-    return updated.cardioSetAt(exerciseIndex, setIndex)?.earnsRest(before)
-      ? updated.withRestTimerAt(updated.lastExercise?.latestTime)
-      : updated;
+    const set = updated.cardioSetAt(exerciseIndex, setIndex);
+    if (!set?.earnsRest(before)) {
+      return updated;
+    }
+    // A timed set records its completion when the timer first saves, which is about when it started.
+    return updated.withRestTimerAt(set.isCompletelyFilled ? now : updated.lastExercise?.latestTime);
   });
 }
 

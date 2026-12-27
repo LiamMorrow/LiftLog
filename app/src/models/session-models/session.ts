@@ -588,20 +588,19 @@ export class Session {
   }
 
   get restTimerEndTime(): OffsetDateTime | undefined {
-    if (!this.restTimer || this.restTimer.isPaused) {
+    if (!this.restTimer || this.restTimer.isPaused || this.runningCardioSet || !this.nextExercise) {
       return undefined;
     }
-    const exercise = this.lastExercise;
-    if (this.nextExercise && exercise && exercise.latestTime && exercise instanceof RecordedWeightedExercise) {
-      const { minRest, failureRest } = exercise.blueprint.restBetweenSets;
-
-      const rest = !exercise.lastRecordedSet?.set ? Duration.ZERO : this.lastSetFailed ? failureRest : minRest;
-
-      if (rest.equals(Duration.ZERO)) {
-        return undefined;
-      }
-      return this.restTimer.startedAt.plus(rest);
+    const restBetweenSets = match(this.lastExercise)
+      .with(P.instanceOf(RecordedWeightedExercise), (exercise) => exercise.blueprint.restBetweenSets)
+      .with(P.instanceOf(RecordedCardioExercise), (exercise) => exercise.lastCompletedSet?.blueprint.restBetweenSets)
+      .otherwise(() => undefined);
+    if (!restBetweenSets) {
+      return undefined;
     }
+
+    const rest = this.lastSetFailed ? restBetweenSets.failureRest : restBetweenSets.minRest;
+    return rest.equals(Duration.ZERO) ? undefined : this.restTimer.startedAt.plus(rest);
   }
 
   get lastExercise(): RecordedExercise | undefined {

@@ -237,6 +237,50 @@ describe('getTimerInfo', () => {
     expect(info.partiallyEndAt).toEqual(info.endAt);
   });
 
+  it.each([
+    [90, 180, 180],
+    [120, 60, 90],
+  ])('after %i seconds of a 2 minute cardio set, rests from %i to %i seconds', (duration, partial, full) => {
+    const start = tick();
+    const blueprint = makeCardioBlueprint(2);
+    const sets = blueprint.sets.map((set) =>
+      set.with({
+        target: { type: 'time', value: Duration.ofMinutes(2) },
+        restBetweenSets: {
+          minRest: Duration.ofSeconds(60),
+          maxRest: Duration.ofSeconds(90),
+          failureRest: Duration.ofSeconds(180),
+        },
+      }),
+    );
+    const session = makeSession([blueprint.with({ sets })])
+      .withCardioSet(0, 0, (s) => s.with({ duration: Duration.ofSeconds(duration) }), start)
+      .withRestTimerAt(start);
+
+    expect(getTimerInfo(session)).toEqual({
+      startedAt: start.toInstant().toString(),
+      partiallyEndAt: start.plusSeconds(partial).toInstant().toString(),
+      endAt: start.plusSeconds(full).toInstant().toString(),
+    });
+  });
+
+  it('gives way to a cardio timer started during the rest', () => {
+    const start = tick();
+    const weighted = makeWeightedBlueprint();
+    const session = makeSession([weighted, makeCardioBlueprint(1)])
+      .withExercise(
+        0,
+        makeRecordedExercise(weighted, [10, undefined, undefined], undefined, () => start),
+      )
+      .withRestTimerAt(start);
+    expect(getTimerInfo(session)).toBeDefined();
+
+    const timing = session.withCardioTimerStarted(1, 0, start.plusSeconds(10));
+
+    expect(getTimerInfo(timing)).toBeUndefined();
+    expect(getCardioTimerInfo(timing)).toBeDefined();
+  });
+
   function sessionWithPyramidRestTimer(lastSetReps: number) {
     const bp = makeWeightedBlueprint().with({
       sets: 3,

@@ -18,7 +18,6 @@ const metresPerUnit: Record<DistanceUnit, string> = {
   yard: '0.9144',
 };
 
-/** A distance can be recorded in a different unit from the one its target was set in. */
 export function toMetres(distance: Distance): BigNumber {
   return distance.value.multipliedBy(metresPerUnit[distance.unit]);
 }
