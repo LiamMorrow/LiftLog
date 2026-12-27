@@ -38,7 +38,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { openUrl } from '@/utils/open-url';
 import { useFormatDate } from '@/hooks/useFormatDate';
-import { requestPermissionsAsync } from 'expo-notifications';
+import { useServices } from '@/components/app-shell/services-provider';
 import { useRouter } from 'expo-router';
 import { HealthExportSwitch, useCanExportHealth } from '@/components/settings/health-export-switch';
 
@@ -83,6 +83,7 @@ export function WelcomeWizard() {
   const { colors } = useAppTheme();
   const [currentPage, setCurrentPage] = useState(0);
   const canExportHealth = useCanExportHealth();
+  const { notificationService } = useServices();
 
   const totalPages = 3;
 
@@ -94,7 +95,7 @@ export function WelcomeWizard() {
       dispatch(setLastSeenWhatsNewId(latestWhatsNewId));
       dismiss();
       if (notificationsEnabled) {
-        await requestPermissionsAsync();
+        await notificationService.requestPermission();
       }
     }
   };

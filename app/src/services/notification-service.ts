@@ -1,52 +1,21 @@
 import { RootState } from '@/store';
 import { OffsetDateTime } from '@js-joda/core';
 import { Dispatch } from '@reduxjs/toolkit';
-import {
-  AndroidImportance,
-  AndroidNotificationVisibility,
-  setNotificationChannelAsync,
-  setNotificationHandler,
-} from 'expo-notifications';
-import { Platform } from 'react-native';
+import { PermissionsAndroid } from 'react-native';
 
-setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
-
-if (Platform.OS === 'android') {
-  void setNotificationChannelAsync('workout_channel', {
-    name: 'Workout',
-    description: 'A persistent notification showing your time throughout the workout',
-    importance: AndroidImportance.HIGH,
-    enableVibrate: true,
-    showBadge: true,
-    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-    bypassDnd: false,
-  });
-  void setNotificationChannelAsync('rest_channel', {
-    name: 'Rest Notifications',
-    description: 'A notification alerting you that your rest is over',
-    importance: AndroidImportance.DEFAULT,
-    enableVibrate: true,
-    showBadge: true,
-    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-    bypassDnd: false,
-  });
-}
 /**
- * Notification service is used for displaying dumb notifications through expo notifications
- * Only relevant for iOS, android uses richer notifications via WorkoutWorker
+ * Android shows its notifications through WorkoutWorker, and only needs this service to ask for permission.
+ * expo-notifications is not linked on Android, and can only be imported from .ios.ts files.
  */
 export class NotificationService {
   constructor(
     readonly getState: () => RootState,
     readonly dispatch: Dispatch,
   ) {}
+
+  async requestPermission(): Promise<void> {
+    await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+  }
 
   async scheduleNextSetNotification(_time: OffsetDateTime) {}
 

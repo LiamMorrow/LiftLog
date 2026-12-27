@@ -122,6 +122,13 @@
   },
   "private": true,
   "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "expo-notifications"
+        ]
+      }
+    },
     "install": {
       "exclude": [
         "typescript"

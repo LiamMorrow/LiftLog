@@ -28,6 +28,10 @@ export class NotificationService {
     readonly dispatch: Dispatch,
   ) {}
 
+  async requestPermission(): Promise<void> {
+    await requestPermissionsAsync();
+  }
+
   scheduleNextSetNotification(time: OffsetDateTime) {
     return this.enqueue(async () => {
       await this.clear();
