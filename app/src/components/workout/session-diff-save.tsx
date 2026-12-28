@@ -130,7 +130,7 @@ export function SessionDiffSaveEditor() {
       }}
       secondary={[
         {
-          label: t('generic.close.button'),
+          label: t('plan.diff.dont_save.button'),
           icon: CloseIcon,
           systemImage: 'xmark',
           onPress: () => dismiss(),
