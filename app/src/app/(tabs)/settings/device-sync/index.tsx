@@ -5,7 +5,7 @@ import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { TitledSection } from '@/components/foundation/titled-section';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
@@ -55,7 +55,7 @@ export default function DeviceSyncPage() {
     });
 
   return (
-    <SettingsPage title={t('device_sync.title')} caption={t('device_sync.explanation')} docs="DeviceSyncGuide.md">
+    <FormPage title={t('device_sync.title')} caption={t('device_sync.explanation')} docs="DeviceSyncGuide.md">
       {isErrorShown ? <PairingErrorText /> : undefined}
 
       {isPairing ? (
@@ -141,6 +141,6 @@ export default function DeviceSyncPage() {
           {t('device_sync.add_device.body')}
         </AppText>
       </TitledSection>
-    </SettingsPage>
+    </FormPage>
   );
 }

@@ -1,6 +1,6 @@
 import { backendFeatureNameKey } from '@/components/settings/backend-feature-name-key';
 import SettingsIcon from '@expo/material-symbols/settings.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { BackendHeaderEditor } from '@/components/settings/backend-header-editor';
 import { getBackendHeaderFormHref } from '@/components/settings/backend-header-form';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -165,7 +165,7 @@ function BackendEditor({ backend }: { backend: Backend }) {
   };
 
   return (
-    <SettingsPage
+    <FormPage
       title={backend.name || t('backends.add.button')}
       actions={
         <PageActions
@@ -249,6 +249,6 @@ function BackendEditor({ backend }: { backend: Backend }) {
           {probe.status === 'checking' ? t('backends.test.checking') : probe.message}
         </AppText>
       )}
-    </SettingsPage>
+    </FormPage>
   );
 }

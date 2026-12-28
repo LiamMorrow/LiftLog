@@ -109,6 +109,70 @@
       }
     },
     {
+      "files": ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-redux",
+                "importNames": ["useSelector"],
+                "message": "Use useAppSelector from @/store"
+              },
+              {
+                "name": "react-native",
+                "importNames": ["TextInput"],
+                "allowTypeImports": true,
+                "message": "Use TextField, SegmentedListTextInput, PillTextField or SearchField from @/components/foundation/"
+              },
+              {
+                "name": "react-native",
+                "importNames": ["useWindowDimensions"],
+                "message": "Pages and features leave insets and window size to @/components/layout/"
+              },
+              {
+                "name": "react-native-safe-area-context",
+                "importNames": ["useSafeAreaInsets"],
+                "message": "Pages and features leave insets and window size to @/components/layout/"
+              },
+              {
+                "name": "@/hooks/useWindowLayout",
+                "message": "Pages and features leave insets and window size to @/components/layout/"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/**/_layout.tsx",
+        "src/components/layout/**/*.{ts,tsx}",
+        "src/components/app-shell/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-redux",
+                "importNames": ["useSelector"],
+                "message": "Use useAppSelector from @/store"
+              },
+              {
+                "name": "react-native",
+                "importNames": ["TextInput"],
+                "allowTypeImports": true,
+                "message": "Use TextField, SegmentedListTextInput, PillTextField or SearchField from @/components/foundation/"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/components/foundation/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [

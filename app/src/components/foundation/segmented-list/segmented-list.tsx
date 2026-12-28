@@ -2,7 +2,6 @@ import { Card } from '@/components/foundation/card';
 import { NativeIcon, NativeIconProps } from '@/components/foundation/native-icon';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { LegendList } from '@legendapp/list/react-native';
 import { Children, isValidElement, ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
@@ -12,7 +11,6 @@ type TupleKeysNum<T extends readonly unknown[]> = Exclude<Partial<T>['length'], 
 type SegmentedListProps<TItems extends readonly unknown[]> = {
   itemKey?: (item: TItems[number], index: TupleKeysNum<TItems>) => string;
   items: TItems;
-  scrollable?: boolean;
   style?: ViewStyle;
 } & (TItems[number] extends ReactNode
   ? { renderItem?: (item: TItems[number], index: TupleKeysNum<TItems>) => ReactNode }
@@ -23,28 +21,9 @@ export function SegmentedList<TItems extends readonly unknown[]>(props: Segmente
   const renderItem =
     (props as { renderItem?: (item: TItems[number], index: TupleKeysNum<TItems>) => ReactNode }).renderItem ??
     ((item: TItems[number]) => item as ReactNode);
-  if (!props.scrollable) {
-    return (
-      <View style={[{ gap: spacing[0.5] }, props.style]}>
-        {props.items.map((item, index) => (
-          <SegmentedListItem
-            key={itemKey(item, index as TupleKeysNum<TItems>)}
-            isFirst={index === 0}
-            isLast={index === props.items.length - 1}
-          >
-            {renderItem(item, index as TupleKeysNum<TItems>)}
-          </SegmentedListItem>
-        ))}
-      </View>
-    );
-  }
   return (
-    <LegendList
-      contentContainerStyle={[props.style]}
-      ItemSeparatorComponent={() => <View style={{ height: spacing[0.5] }}></View>}
-      data={props.items}
-      keyExtractor={(i, index) => itemKey(i, index as TupleKeysNum<TItems>)}
-      renderItem={({ item, index }) => (
+    <View style={[{ gap: spacing[0.5] }, props.style]}>
+      {props.items.map((item, index) => (
         <SegmentedListItem
           key={itemKey(item, index as TupleKeysNum<TItems>)}
           isFirst={index === 0}
@@ -52,8 +31,8 @@ export function SegmentedList<TItems extends readonly unknown[]>(props: Segmente
         >
           {renderItem(item, index as TupleKeysNum<TItems>)}
         </SegmentedListItem>
-      )}
-    />
+      ))}
+    </View>
   );
 }
 
@@ -88,6 +67,7 @@ export function SegmentListFormElement(props: {
   action?: ReactNode;
   style?: StyleProp<ViewStyle>;
   destructive?: boolean;
+  isSelected?: boolean;
   testID?: string;
 }) {
   const { colors } = useAppTheme();
@@ -95,8 +75,14 @@ export function SegmentListFormElement(props: {
   const pressable = props.onPress ?? props.onLongPress;
   const Wrapper = pressable ? TouchableRipple : View;
   return (
-    <View style={[styles.row, props.style]}>
-      <Wrapper testID={props.testID} onPress={props.onPress} onLongPress={props.onLongPress} style={styles.main}>
+    <View style={[styles.row, props.isSelected && { backgroundColor: colors.secondaryContainer }, props.style]}>
+      <Wrapper
+        testID={props.testID}
+        onPress={props.onPress}
+        onLongPress={props.onLongPress}
+        accessibilityState={{ selected: props.isSelected }}
+        style={styles.main}
+      >
         <View style={[styles.mainContent, props.action ? styles.mainContentBesideAction : undefined]}>
           <View style={styles.labelRow}>
             <View style={styles.label}>

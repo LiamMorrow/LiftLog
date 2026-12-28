@@ -2,7 +2,6 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { matchCardioTarget } from '@liftlog/models/blueprint-models';
 import { RecordedCardioExerciseSet } from '@liftlog/models/session-models';
 import { OffsetDateTime } from '@js-joda/core';
-import { ViewStyle } from 'react-native';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
 import { formatTimeSpan, TimerPane, TimerSegment } from '@/components/workout/timer-pane';
 import { CardioTimerControls } from '@/components/workout/cardio/cardio-timer-controls';
@@ -17,7 +16,6 @@ interface CardioTimerProps {
   onPersist: () => void;
   onStop: () => void;
   banner?: ReactNode;
-  style?: ViewStyle;
 }
 
 const persistIntervalMs = 1000;
@@ -26,7 +24,7 @@ const persistIntervalMs = 1000;
  * The clock for a running cardio set. Passing the target is the goal rather than a failure, so unlike
  * a rest it goes green and stays there rather than reddening, and it never stops itself.
  */
-export function CardioTimer({ set, onPersist, onStop, banner, style }: CardioTimerProps) {
+export function CardioTimer({ set, onPersist, onStop, banner }: CardioTimerProps) {
   const { t } = useTranslate();
   const [jiggling, setJiggling] = useState(false);
 
@@ -117,7 +115,6 @@ export function CardioTimer({ set, onPersist, onStop, banner, style }: CardioTim
       segments={timerState.segments}
       jiggling={jiggling}
       banner={banner}
-      style={style}
       controls={<CardioTimerControls onStop={onStop} />}
     />
   );

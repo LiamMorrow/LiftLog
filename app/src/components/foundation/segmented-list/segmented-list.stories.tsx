@@ -39,16 +39,6 @@ export const FromItems: Story = {
   ),
 };
 
-export const Scrollable: Story = {
-  render: () => (
-    <SegmentedList
-      scrollable
-      items={['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full body']}
-      renderItem={(item) => <SegmentListFormElement label={item} onPress={fn()} />}
-    />
-  ),
-};
-
 export const FormElement: Story = {
   render: () => (
     <SegmentedGroup>

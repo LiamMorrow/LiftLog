@@ -1,5 +1,5 @@
 import DescriptionIcon from '@expo/material-symbols/description.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { exportPlainText, PlaintextExportFormat } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ export default function PlainTextExportPage() {
   const dispatch = useDispatch();
   const [format, setFormat] = useState<PlaintextExportFormat>('CSV');
   return (
-    <SettingsPage
+    <FormPage
       title={t('backup.plaintext_export.title')}
       caption={t('backup.plaintext_export.explanation')}
       docs="PlaintextExport.md"
@@ -43,6 +43,6 @@ export default function PlainTextExportPage() {
           onChange={setFormat}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

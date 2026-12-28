@@ -68,7 +68,7 @@ export function FeedItem({ eventId }: { eventId: string }) {
         session={session}
         showBodyweight={showBodyweight && !!session.bodyweight}
         header={
-          <Card style={{ margin: spacing.pageHorizontalMargin }}>
+          <Card>
             <CardContent>
               <View style={{ gap: spacing[2] }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>

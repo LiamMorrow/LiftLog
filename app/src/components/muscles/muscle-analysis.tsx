@@ -1,5 +1,5 @@
 import { indexDescriptorsByName } from '@liftlog/models/exercise-descriptor-index';
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { SegmentedList } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
@@ -13,7 +13,7 @@ import { selectExercises, selectMuscles, updateExercise } from '@/store/stored-s
 import { analyseMuscleVolume, plannedExerciseSets, UnmatchedExercise } from '@/utils/muscle-volume';
 import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
@@ -65,63 +65,55 @@ export function MuscleAnalysis(props: { programId: string }) {
   };
 
   return (
-    <FullHeightScrollView modal scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}>
-      <Stack.Screen options={{ title: t('plan.muscle_analysis.title') }} />
-      <View style={{ gap: spacing[4], paddingBottom: spacing[12] }}>
-        {program.sessions.length > 1 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -spacing.pageHorizontalMargin }}
-            contentContainerStyle={{ gap: spacing[2], paddingHorizontal: spacing.pageHorizontalMargin }}
-          >
-            <Chip mode="outlined" selected={sessionIndex === undefined} onPress={() => setSessionIndex(undefined)}>
-              {t('plan.muscle_analysis.whole_plan.label')}
+    <FormPage title={t('plan.muscle_analysis.title')}>
+      {program.sessions.length > 1 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginHorizontal: -spacing.pageHorizontalMargin }}
+          contentContainerStyle={{ gap: spacing[2], paddingHorizontal: spacing.pageHorizontalMargin }}
+        >
+          <Chip mode="outlined" selected={sessionIndex === undefined} onPress={() => setSessionIndex(undefined)}>
+            {t('plan.muscle_analysis.whole_plan.label')}
+          </Chip>
+          {program.sessions.map((session, index) => (
+            <Chip mode="outlined" key={index} selected={sessionIndex === index} onPress={() => setSessionIndex(index)}>
+              {session.name}
             </Chip>
-            {program.sessions.map((session, index) => (
-              <Chip
-                mode="outlined"
-                key={index}
-                selected={sessionIndex === index}
-                onPress={() => setSessionIndex(index)}
-              >
-                {session.name}
-              </Chip>
-            ))}
-          </ScrollView>
-        )}
-        {planned.length ? (
-          <>
-            <MuscleMap
-              intensities={Object.fromEntries(analysis.muscles.map((m) => [m.muscle, topSets ? m.sets / topSets : 0]))}
-              style={{ maxWidth: 320, alignSelf: 'center' }}
-            />
-            <AppText variant="labelMedium" style={{ alignSelf: 'flex-end', color: colors.onSurfaceVariant }}>
-              {t('plan.muscle_analysis.sets_per_cycle.label')}
-            </AppText>
-            <MuscleVolumeList muscles={analysis.muscles} />
-            {analysis.unmatchedExercises.length > 0 && (
-              <View style={{ gap: spacing[2] }}>
-                <AppText variant="titleSmall">{t('plan.muscle_analysis.unmatched.title')}</AppText>
-                <AppText variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-                  {t('plan.muscle_analysis.unmatched.subtitle')}
-                </AppText>
-                <SegmentedList
-                  items={analysis.unmatchedExercises}
-                  itemKey={(exercise) => exercise.name}
-                  renderItem={(exercise) => (
-                    <SegmentedListLink label={exercise.name} onPress={() => editExercise(exercise)} />
-                  )}
-                />
-              </View>
-            )}
-          </>
-        ) : (
-          <EmptyInfo style={{ marginTop: spacing[8] }}>
-            <AppText>{t('plan.muscle_analysis.empty.body')}</AppText>
-          </EmptyInfo>
-        )}
-      </View>
-    </FullHeightScrollView>
+          ))}
+        </ScrollView>
+      )}
+      {planned.length ? (
+        <>
+          <MuscleMap
+            intensities={Object.fromEntries(analysis.muscles.map((m) => [m.muscle, topSets ? m.sets / topSets : 0]))}
+            style={{ maxWidth: 320, alignSelf: 'center' }}
+          />
+          <AppText variant="labelMedium" style={{ alignSelf: 'flex-end', color: colors.onSurfaceVariant }}>
+            {t('plan.muscle_analysis.sets_per_cycle.label')}
+          </AppText>
+          <MuscleVolumeList muscles={analysis.muscles} />
+          {analysis.unmatchedExercises.length > 0 && (
+            <View style={{ gap: spacing[2] }}>
+              <AppText variant="titleSmall">{t('plan.muscle_analysis.unmatched.title')}</AppText>
+              <AppText variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                {t('plan.muscle_analysis.unmatched.subtitle')}
+              </AppText>
+              <SegmentedList
+                items={analysis.unmatchedExercises}
+                itemKey={(exercise) => exercise.name}
+                renderItem={(exercise) => (
+                  <SegmentedListLink label={exercise.name} onPress={() => editExercise(exercise)} />
+                )}
+              />
+            </View>
+          )}
+        </>
+      ) : (
+        <EmptyInfo style={{ marginTop: spacing[8] }}>
+          <AppText>{t('plan.muscle_analysis.empty.body')}</AppText>
+        </EmptyInfo>
+      )}
+    </FormPage>
   );
 }

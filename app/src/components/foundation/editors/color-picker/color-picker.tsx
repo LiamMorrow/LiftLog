@@ -1,4 +1,4 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { NativeButton } from '@/components/foundation/native-button';
 import { ColorSliders } from '@/components/foundation/editors/color-sliders';
 import { AppText } from '@/components/foundation/app-text';
@@ -20,8 +20,7 @@ export function ColorPicker(props: { initialSeed: ColorSchemeSeed; onSave: (seed
   const save = () => props.onSave(draft);
 
   return (
-    <FullHeightScrollView modal>
-      <Stack.Screen options={{ title: t('settings.theme.custom.title') }} />
+    <FormPage title={t('settings.theme.custom.title')}>
       <Stack.Toolbar placement="right">
         {Platform.OS === 'ios' ? (
           <Stack.Toolbar.Button onPress={save}>
@@ -39,11 +38,9 @@ export function ColorPicker(props: { initialSeed: ColorSchemeSeed; onSave: (seed
           </Stack.Toolbar.View>
         )}
       </Stack.Toolbar>
-      <View style={{ gap: spacing[5], paddingHorizontal: spacing.pageHorizontalMargin }}>
-        <ColorSliders value={draft} onChange={setDraft} />
-        <PalettePreview seed={draft} />
-      </View>
-    </FullHeightScrollView>
+      <ColorSliders value={draft} onChange={setDraft} />
+      <PalettePreview seed={draft} />
+    </FormPage>
   );
 }
 

@@ -6,7 +6,7 @@ import DevicesIcon from '@expo/material-symbols/devices.xml';
 import CloudUploadIcon from '@expo/material-symbols/cloud_upload.xml';
 import ForumIcon from '@expo/material-symbols/forum.xml';
 import PublicIcon from '@expo/material-symbols/public.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import {
   Backend,
   backendFeatures,
@@ -78,7 +78,7 @@ export default function BackendsPage() {
     });
 
   return (
-    <SettingsPage
+    <FormPage
       title={t('backends.title')}
       caption={t('backends.explanation')}
       docs="SelfHosting.md"
@@ -149,6 +149,6 @@ export default function BackendsPage() {
           ),
         )}
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

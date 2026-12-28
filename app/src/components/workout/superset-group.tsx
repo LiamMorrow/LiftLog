@@ -14,7 +14,7 @@ export function SupersetGroup({ children }: { children: ReactNode }) {
       <View
         style={{
           position: 'absolute',
-          left: (spacing.pageHorizontalMargin - spacing[1]) / 2,
+          left: -(spacing.pageHorizontalMargin + spacing[1]) / 2,
           top: spacing[3],
           bottom: spacing[4],
           width: spacing[1],
@@ -22,10 +22,7 @@ export function SupersetGroup({ children }: { children: ReactNode }) {
           backgroundColor: colors.tertiary,
         }}
       />
-      <SectionHeader
-        title={t('workout.superset.label')}
-        style={{ paddingHorizontal: spacing.pageHorizontalMargin, marginBottom: -spacing[3] }}
-      />
+      <SectionHeader title={t('workout.superset.label')} style={{ marginBottom: -spacing[3] }} />
       {children}
     </View>
   );

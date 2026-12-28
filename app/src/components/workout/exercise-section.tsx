@@ -163,7 +163,6 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
         flexDirection: 'column',
         gap: spacing[4],
         paddingBlock: spacing[4],
-        paddingHorizontal: spacing.pageHorizontalMargin,
         width: '100%',
       }}
       testID="weighted-exercise"

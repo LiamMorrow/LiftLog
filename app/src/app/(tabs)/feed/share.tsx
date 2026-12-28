@@ -128,7 +128,6 @@ function AddFriendContent({ user }: { user: SharedFeedUser }) {
       style={{
         alignItems: 'center',
         gap: spacing[4],
-        paddingHorizontal: spacing.pageHorizontalMargin,
         paddingTop: spacing[8],
       }}
     >

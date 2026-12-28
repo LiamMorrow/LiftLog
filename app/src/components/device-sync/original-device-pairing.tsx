@@ -9,7 +9,7 @@ import { AppText } from '@/components/foundation/app-text';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { Loader } from '@/components/foundation/loader';
 import { PageActions } from '@/components/foundation/page-actions';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { useAppSelector } from '@/store';
 import { selectUsesPairingLinkBackend, sendPairInvite } from '@/store/device-sync';
 import type { PairingState } from '@liftlog/sync/device-sync/host';
@@ -82,9 +82,9 @@ export function OriginalDevicePairing({ link }: { link: PairingLink | undefined 
     .exhaustive();
 
   return (
-    <SettingsPage title={t('device_sync.pair.title')} actions={actions} centered={centered} modal avoidKeyboard>
+    <FormPage title={t('device_sync.pair.title')} actions={actions} centered={centered} avoidKeyboard>
       {content}
-    </SettingsPage>
+    </FormPage>
   );
 }
 

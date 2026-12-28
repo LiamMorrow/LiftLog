@@ -27,7 +27,7 @@ export function TrainingNow() {
   }
 
   return (
-    <TitledSection title={t('feed.training_now.title')} style={{ marginBottom: spacing[6] }}>
+    <TitledSection title={t('feed.training_now.title')}>
       <Card>
         {liveSessions.map((item, index) => (
           <TrainingNowRow key={item.id} item={item} divided={index > 0} />

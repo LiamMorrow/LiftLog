@@ -1,6 +1,6 @@
 import CalendarMonthIcon from '@expo/material-symbols/calendar_month.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
@@ -65,7 +65,7 @@ export default function LocalizationPage() {
   ];
 
   return (
-    <SettingsPage title={t('settings.localisation.title')} caption={t('settings.localisation.subtitle')}>
+    <FormPage title={t('settings.localisation.title')} caption={t('settings.localisation.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           testID="setUseImperialUnits"
@@ -88,6 +88,6 @@ export default function LocalizationPage() {
         />
         <LanguageLink testID="setPreferredLanguage" />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

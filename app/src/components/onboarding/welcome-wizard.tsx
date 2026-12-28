@@ -6,11 +6,11 @@ import LinkIcon from '@expo/material-symbols/link.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
 import NotificationsIcon from '@expo/material-symbols/notifications.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
-import Form from '@/components/foundation/form';
 import { NativeButton } from '@/components/foundation/native-button';
 import { Pager } from '@/components/foundation/pager';
 import { SelectPickerOption } from '@/components/foundation/select-picker';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
+import { usePageWidthStyle } from '@/components/layout/page-width';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
@@ -264,8 +264,9 @@ export function WelcomeWizard() {
 }
 
 function WizardPage({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const pageWidthStyle = usePageWidthStyle({ narrow: true });
   return (
-    <ScrollView contentContainerStyle={styles.pageContent}>
+    <ScrollView contentContainerStyle={[pageWidthStyle, styles.pageContent]}>
       <View style={styles.headerSection}>
         <AppText variant="headlineMedium" style={styles.pageTitle}>
           {title}
@@ -274,7 +275,7 @@ function WizardPage({ title, subtitle, children }: { title: string; subtitle: st
           {subtitle}
         </AppText>
       </View>
-      <Form>{children}</Form>
+      {children}
     </ScrollView>
   );
 }
@@ -285,9 +286,10 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     paddingVertical: spacing.pageVerticalMargin,
+    gap: spacing.sectionGap,
   },
   headerSection: {
-    marginBottom: spacing[8],
+    marginBottom: spacing[4],
     alignItems: 'center',
   },
   pageTitle: {

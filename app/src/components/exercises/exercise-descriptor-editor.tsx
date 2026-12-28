@@ -1,14 +1,12 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import ExerciseMuscleSelector from '@/components/exercises/exercise-muscle-selector';
-import { spacing } from '@/hooks/useAppTheme';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
 import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { useAppSelectorWithArg } from '@/store';
 import { selectExerciseById, updateExercise } from '@/store/stored-sessions';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
 import { useDispatch } from 'react-redux';
@@ -24,8 +22,6 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   const exercise = useAppSelectorWithArg(selectExerciseById, props.exerciseId);
   const [draft, setDraft] = useState<ExerciseDescriptor>();
   const shown = draft ?? exercise;
-
-  const title = props.isNew ? t('exercise.add.title') : t('exercise.edit.title');
 
   const update = (changes: Partial<ExerciseDescriptor>) => {
     if (shown) {
@@ -47,10 +43,9 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
   }, [hasExercise, dismiss]);
 
   return (
-    <FullHeightScrollView avoidKeyboard modal scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}>
-      <Stack.Screen options={{ title }} />
+    <FormPage title={props.isNew ? t('exercise.add.title') : t('exercise.edit.title')} avoidKeyboard>
       {shown && (
-        <View style={{ gap: spacing[2], paddingBottom: spacing[12] }}>
+        <>
           <SegmentedGroup>
             <SegmentedListTextInput
               label={t('exercise.name.label')}
@@ -73,8 +68,8 @@ export function ExerciseDescriptorEditor(props: { exerciseId: string; isNew?: bo
             onChange={(muscles, secondaryMuscles) => update({ muscles, secondaryMuscles })}
             showMuscleMap
           />
-        </View>
+        </>
       )}
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

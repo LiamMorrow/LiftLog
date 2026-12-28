@@ -1,5 +1,4 @@
-import { Card, CardContent } from '@/components/foundation/card';
-import CardList from '@/components/foundation/card-list';
+import { CardGrid } from '@/components/foundation/card-grid';
 import { useConfirm } from '@/hooks/useConfirm';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -72,11 +71,10 @@ function ListUpcomingWorkouts({
   };
 
   return (
-    <View style={{ flex: 1, gap: spacing[2], paddingTop: spacing[4] }}>
+    <View style={{ flex: 1, gap: spacing.sectionGap, paddingTop: spacing[6] }}>
       <WhatsNewBanner />
       {currentSession && (
         <TitledSection
-          style={{ marginTop: spacing[2] }}
           title={t('workout.current.title')}
           trailing={formatDate(currentSession.date, {
             year: currentSession.date.year() !== LocalDate.now().year() ? 'numeric' : undefined,
@@ -85,15 +83,16 @@ function ListUpcomingWorkouts({
             month: 'long',
           })}
         >
-          <Card
-            actions={
+          <CardGrid
+            items={[currentSession]}
+            renderItemActions={(session) => (
               <>
                 <NativeIconButton
                   icon={ShareIcon}
                   systemImage="square.and.arrow.up"
                   colors={{ content: colors.primary }}
                   label={t('workout.share_workout.button')}
-                  onPress={() => handleSharePress(currentSession)}
+                  onPress={() => handleSharePress(session)}
                 />
                 <NativeIconButton
                   testID="clear-current-workout"
@@ -116,28 +115,21 @@ function ListUpcomingWorkouts({
                   systemImage="play.circle"
                   testID="resume-workout-button"
                   label={t('workout.resume.button')}
-                  onPress={() => startSession(currentSession)}
+                  onPress={() => startSession(session)}
                 />
               </>
-            }
-          >
-            <CardContent>
-              <SessionCardContent session={currentSession} />
-            </CardContent>
-          </Card>
+            )}
+            renderItemContent={(session) => <SessionCardContent session={session} />}
+          />
         </TitledSection>
       )}
       <WorkoutToRejoin />
       {upcoming.length ? (
-        <TitledSection style={{ marginTop: spacing[2] }} title={t('workout.upcoming.title')} trailing={plan.name}>
-          <CardList
+        <TitledSection title={t('workout.upcoming.title')} trailing={plan.name}>
+          <CardGrid
             items={upcoming}
             renderItemContent={(session) => {
-              return (
-                <CardContent>
-                  <SessionCardContent session={session} />
-                </CardContent>
-              );
+              return <SessionCardContent session={session} />;
             }}
             renderItemActions={(session) => {
               const sessionPlanIndex = plan.sessions.findIndex((x) => x.equals(session.blueprint));
@@ -196,9 +188,10 @@ function WorkoutToRejoin() {
   };
 
   return (
-    <TitledSection style={{ marginTop: spacing[2] }} title={t('workout.left.title')}>
-      <Card
-        actions={
+    <TitledSection title={t('workout.left.title')}>
+      <CardGrid
+        items={[session]}
+        renderItemActions={() => (
           <NativeButton
             icon={PlayCircleIcon}
             systemImage="play.circle"
@@ -206,12 +199,9 @@ function WorkoutToRejoin() {
             label={t('workout.rejoin.button')}
             onPress={rejoin}
           />
-        }
-      >
-        <CardContent>
-          <SessionCardContent session={session} />
-        </CardContent>
-      </Card>
+        )}
+        renderItemContent={(sessionToRejoin) => <SessionCardContent session={sessionToRejoin} />}
+      />
     </TitledSection>
   );
 }
@@ -302,11 +292,7 @@ export default function Index() {
   );
 
   return (
-    <FullHeightScrollView
-      floatingChildren={floatingBottomContainer}
-      scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}
-      contentContainerStyle={{ flexGrow: 1 }}
-    >
+    <FullHeightScrollView floatingChildren={floatingBottomContainer} contentContainerStyle={{ flexGrow: 1 }}>
       <Stack.Screen
         options={{
           title: 'LiftLog',

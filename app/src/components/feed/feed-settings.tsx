@@ -4,7 +4,7 @@ import ForumIcon from '@expo/material-symbols/forum.xml';
 import MonitorWeightIcon from '@expo/material-symbols/monitor_weight.xml';
 import PodcastsIcon from '@expo/material-symbols/podcasts.xml';
 import ShareIcon from '@expo/material-symbols/share.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { useConfirm } from '@/hooks/useConfirm';
 import { CreateFeedAccountCard } from '@/components/feed/create-feed-account-card';
 import { Remote } from '@/components/foundation/remote';
@@ -43,7 +43,7 @@ export function FeedSettings({
   const showFeed = useAppSelector((x) => x.settings.showFeed);
   const lockedOn = showFeed && identityRemote.isSuccess();
   return (
-    <SettingsPage title={t('settings.feed.title')} docs="FeedProcess.md" caption={t('settings.feed.subtitle')}>
+    <FormPage title={t('settings.feed.title')} docs="FeedProcess.md" caption={t('settings.feed.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           testID="feed-show-feed-switch"
@@ -63,7 +63,7 @@ export function FeedSettings({
         error={() => <CreateFeedAccountCard />}
         success={(identity) => <FeedSettingsForm identity={identity} focus={focus} fromSettings={fromSettings} />}
       />
-    </SettingsPage>
+    </FormPage>
   );
 }
 

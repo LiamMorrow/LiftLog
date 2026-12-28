@@ -1,18 +1,16 @@
-import { spacing } from '@/hooks/useAppTheme';
-import { Remote } from '@/components/foundation/remote';
 import { WeightedExerciseListSearcher } from '@/components/stats/weighted-exercise-list-searcher';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
+import { useOpenExerciseStats } from '@/hooks/useOpenExerciseStats';
 import { useAppSelector } from '@/store';
 import { fetchOverallStats, selectOverallView, WeightedExerciseStatistics } from '@/store/stats';
 import { useTranslate } from '@tolgee/react';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 
 export default function ExerciseListPage() {
   const { t } = useTranslate();
   const dispatch = useDispatch();
-  const { dismiss, push } = useRouter();
+  const { dismiss } = useRouter();
+  const openExerciseStats = useOpenExerciseStats();
   useFocusEffect(() => {
     dispatch(fetchOverallStats());
   });
@@ -20,24 +18,13 @@ export default function ExerciseListPage() {
 
   const onItemPress = (item: WeightedExerciseStatistics) => {
     dismiss();
-    push(`/stats/expanded-weighted-exercise?exerciseName=${encodeURIComponent(item.exerciseName)}`);
+    openExerciseStats(item.exerciseName);
   };
 
-  const headerInset = useHeaderInset();
   return (
-    <SafeAreaView
-      edges={{ bottom: 'additive', left: 'additive', right: 'additive', top: 'off' }}
-      style={{ flex: 1, paddingTop: headerInset + spacing.pageVerticalMargin }}
-    >
-      <Stack.Screen
-        options={{
-          title: t('stats.weighted_exercise_list.title'),
-        }}
-      />
-      <Remote
-        value={stats}
-        success={(stats) => <WeightedExerciseListSearcher stats={stats} onItemPress={onItemPress} />}
-      />
-    </SafeAreaView>
+    <>
+      <Stack.Screen options={{ title: t('stats.weighted_exercise_list.title') }} />
+      <WeightedExerciseListSearcher stats={stats} onItemPress={onItemPress} />
+    </>
   );
 }

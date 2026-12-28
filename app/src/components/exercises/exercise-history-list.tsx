@@ -5,6 +5,8 @@ import NotesIcon from '@expo/material-symbols/notes.xml';
 import { SegmentedListItem } from '@/components/foundation/segmented-list';
 import { AppText } from '@/components/foundation/app-text';
 import WeightFormat from '@/components/foundation/weight-format';
+import { usePageBottomInset } from '@/components/layout/inside-tabs';
+import { usePageWidthStyle } from '@/components/layout/page-width';
 import { RepsStrip } from '@/components/workout/reps-strip';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
@@ -22,7 +24,7 @@ import { LocalDate } from '@js-joda/core';
 import { T, useTranslate } from '@tolgee/react';
 import { LegendList } from '@legendapp/list/react-native';
 import { useState } from 'react';
-import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { match, P } from 'ts-pattern';
 
 type HistoryItem = { kind: 'month'; month: LocalDate } | { kind: 'exercise'; exercise: RecordedExercise };
@@ -41,44 +43,59 @@ function withMonthHeaders(exercises: RecordedExercise[]): HistoryItem[] {
   return items;
 }
 
-export function ExerciseHistoryList(props: {
-  exercises: RecordedExercise[];
-  contentContainerStyle?: StyleProp<ViewStyle>;
-}) {
+export function ExerciseHistoryList(props: { title: string; subtitle?: string; exercises: RecordedExercise[] }) {
+  const pageWidthStyle = usePageWidthStyle({ narrow: true });
+  const pageBottomInset = usePageBottomInset();
   const items = withMonthHeaders(props.exercises);
   const stickyHeaderIndices = items.flatMap((item, index) => (item.kind === 'month' ? [index] : []));
 
   return (
-    <LegendList
-      testID="exercise-history-list"
-      data={items}
-      nestedScrollEnabled
-      stickyHeaderIndices={stickyHeaderIndices}
-      estimatedItemSize={64}
-      getItemType={(item) => item.kind}
-      keyExtractor={(item, index) =>
-        item.kind === 'month' ? `month-${item.month.toString()}` : `${item.exercise.latestTime?.toString()}-${index}`
-      }
-      contentContainerStyle={props.contentContainerStyle}
-      renderItem={({ item, index }) =>
-        item.kind === 'month' ? (
-          <MonthHeader month={item.month} />
-        ) : (
-          <ExerciseHistoryRow
-            exercise={item.exercise}
-            isFirst={items[index - 1]?.kind !== 'exercise'}
-            isLast={items[index + 1]?.kind !== 'exercise'}
-          />
-        )
-      }
-      ListEmptyComponent={
-        <View style={{ height: 100 }}>
-          <EmptyInfo>
-            <T keyName="exercise.never_done_before.message" />
-          </EmptyInfo>
-        </View>
-      }
-    />
+    <View style={{ flex: 1 }}>
+      <View style={pageWidthStyle}>
+        <AppText variant="titleLarge" numberOfLines={1}>
+          {props.title}
+        </AppText>
+        {props.subtitle ? (
+          <AppText variant="bodySmall" color="onSurfaceVariant">
+            {props.subtitle}
+          </AppText>
+        ) : undefined}
+      </View>
+      <LegendList
+        testID="exercise-history-list"
+        data={items}
+        nestedScrollEnabled
+        stickyHeaderIndices={stickyHeaderIndices}
+        estimatedItemSize={64}
+        getItemType={(item) => item.kind}
+        keyExtractor={(item, index) =>
+          item.kind === 'month' ? `month-${item.month.toString()}` : `${item.exercise.latestTime?.toString()}-${index}`
+        }
+        contentContainerStyle={{
+          ...pageWidthStyle,
+          paddingTop: spacing[2],
+          paddingBottom: spacing.sectionGap + pageBottomInset,
+        }}
+        renderItem={({ item, index }) =>
+          item.kind === 'month' ? (
+            <MonthHeader month={item.month} />
+          ) : (
+            <ExerciseHistoryRow
+              exercise={item.exercise}
+              isFirst={items[index - 1]?.kind !== 'exercise'}
+              isLast={items[index + 1]?.kind !== 'exercise'}
+            />
+          )
+        }
+        ListEmptyComponent={
+          <View style={{ paddingVertical: spacing[4] }}>
+            <EmptyInfo>
+              <T keyName="exercise.never_done_before.message" />
+            </EmptyInfo>
+          </View>
+        }
+      />
+    </View>
   );
 }
 

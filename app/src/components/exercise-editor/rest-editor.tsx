@@ -1,5 +1,4 @@
 import { DurationInput } from '@/components/foundation/editors/number-inputs';
-import { spacing } from '@/hooks/useAppTheme';
 import { Rest } from '@liftlog/models/blueprint-models';
 import { Duration } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
@@ -50,7 +49,7 @@ export function RestEditor(props: RestEditorProps) {
     { key: 'failureRest', label: t('rest.failure.label') },
   ] as const;
   return (
-    <View style={{ gap: spacing[4] }}>
+    <>
       <SegmentedPicker
         value={buttonValue}
         onChange={handleValueChange}
@@ -84,6 +83,6 @@ export function RestEditor(props: RestEditorProps) {
           />
         ))}
       </SegmentedGroup>
-    </View>
+    </>
   );
 }

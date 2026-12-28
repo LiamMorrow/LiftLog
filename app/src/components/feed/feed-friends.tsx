@@ -2,6 +2,7 @@ import GroupIcon from '@expo/material-symbols/group.xml';
 import QrCodeIcon from '@expo/material-symbols/qr_code.xml';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { useConfirm } from '@/hooks/useConfirm';
+import { PageList } from '@/components/layout/page-list';
 import EmptyInfo from '@/components/foundation/empty-info';
 import Menu from '@/components/foundation/menu';
 import { PersonRow } from '@/components/feed/person-row';
@@ -16,7 +17,6 @@ import PersonAddIcon from '@expo/material-symbols/person_add.xml';
 import { useOwnHistory } from '@/components/history/own-history-provider';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
-import { useScroll } from '@/hooks/useScrollListener';
 import { useToday } from '@/hooks/useToday';
 import { Friend } from '@liftlog/models/feed-models';
 import { getFeedQrCodeHref } from '@/components/feed/feed-qr-code';
@@ -38,8 +38,6 @@ import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 import { match } from 'ts-pattern';
 import PersonRemove from '@expo/material-symbols/person_remove.xml';
-import { LegendList } from '@legendapp/list/react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FriendRow =
   | { type: 'header'; key: string; label: string; count: number }
@@ -48,10 +46,8 @@ type FriendRow =
 export function FeedFriends() {
   const { t } = useTranslate();
   const friends = useAppSelector(selectFriendList);
-  const { handleScroll } = useScroll();
   const fetchingFeedItems = useAppSelector((x) => x.feed.isFetching);
   const dispatch = useDispatch();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const own = useOwnHistory();
   const activityByUser = useAppSelectorWithArg(selectFollowingActivity, { today, own });
@@ -78,21 +74,19 @@ export function FeedFriends() {
   ];
 
   return (
-    <LegendList
-      style={{ flex: 1 }}
+    <PageList
+      narrow
       onRefresh={() => {
         dispatch(fetchInboxItems({ fromUserAction: true }));
       }}
-      ListHeaderComponent={<ShareProfileRows />}
-      ListEmptyComponent={
+      header={<ShareProfileRows />}
+      empty={
         <EmptyInfo icon={GroupIcon} systemImage="person.2" style={{ marginTop: spacing[8] }}>
           {t('feed.no_friends.message')}
         </EmptyInfo>
       }
       refreshing={fetchingFeedItems}
-      onScroll={handleScroll}
       data={rows}
-      extraData={activityByUser}
       keyExtractor={(x) => x.key}
       renderItem={({ item }) =>
         match(item)
@@ -106,11 +100,6 @@ export function FeedFriends() {
           ))
           .exhaustive()
       }
-      contentContainerStyle={{
-        paddingHorizontal: spacing.pageHorizontalMargin,
-        paddingTop: spacing.pageVerticalMargin,
-        paddingBottom: insets.bottom + spacing.pageVerticalMargin,
-      }}
     />
   );
 }

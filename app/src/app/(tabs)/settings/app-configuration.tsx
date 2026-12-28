@@ -13,7 +13,7 @@ import {
 import { useTranslate } from '@tolgee/react';
 import { useDispatch } from 'react-redux';
 import { useRouter } from 'expo-router';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
@@ -25,7 +25,7 @@ export default function AppConfigurationPage() {
   const { push } = useRouter();
 
   return (
-    <SettingsPage title={t('settings.app_configuration.title')} caption={t('settings.app_configuration.subtitle')}>
+    <FormPage title={t('settings.app_configuration.title')} caption={t('settings.app_configuration.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           testID="setShowBodyweight"
@@ -64,6 +64,6 @@ export default function AppConfigurationPage() {
           onPress={() => push('/welcome')}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

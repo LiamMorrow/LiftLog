@@ -1,12 +1,11 @@
-import CardList from '@/components/foundation/card-list';
-import { CardContent } from '@/components/foundation/card';
+import { CardGrid } from '@/components/foundation/card-grid';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
 import SplitCardControl from '@/components/foundation/split-card-control';
+import { TitledSection } from '@/components/foundation/titled-section';
 import { PageActions } from '@/components/foundation/page-actions';
 import AssignmentAddIcon from '@expo/material-symbols/assignment_add.xml';
 import PlayCircleIcon from '@expo/material-symbols/play_circle.xml';
-import { spacing } from '@/hooks/useAppTheme';
 import { SharedItem, SharedProgramBlueprint, SharedSession } from '@liftlog/models/feed-models';
 import { addProgramSession, savePlan } from '@/store/program';
 import { showSnackbar } from '@/store/app';
@@ -38,8 +37,7 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
   );
 
   return (
-    <View style={{ padding: spacing.pageHorizontalMargin, gap: spacing[2] }}>
-      {/* Header section */}
+    <>
       <View>
         <AppText variant="titleLarge">{program.name}</AppText>
         <AppText variant="bodyMedium" style={{ opacity: 0.7 }}>
@@ -49,19 +47,14 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
         </AppText>
       </View>
 
-      <View style={{ flex: 1, gap: spacing[2] }}>
-        <AppText variant="titleMedium">
-          <T keyName="workout.all.title" />
-        </AppText>
-        <CardList
+      <TitledSection title={t('workout.all.title')}>
+        <CardGrid
           items={sessions}
           renderItemContent={(session) => (
-            <CardContent>
-              <SplitCardControl
-                titleContent={<SessionSummaryTitle session={session} />}
-                mainContent={<SessionSummary session={session} />}
-              />
-            </CardContent>
+            <SplitCardControl
+              titleContent={<SessionSummaryTitle session={session} />}
+              mainContent={<SessionSummary session={session} />}
+            />
           )}
           keySelector={(session) => session.id}
           emptyTemplate={
@@ -70,8 +63,8 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
             </AppText>
           }
         />
-      </View>
-    </View>
+      </TitledSection>
+    </>
   );
 }
 

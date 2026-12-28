@@ -13,7 +13,7 @@ import {
 } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
 import { useDispatch } from 'react-redux';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 
@@ -23,10 +23,7 @@ export default function WorkoutConfigurationPage() {
   const dispatch = useDispatch();
 
   return (
-    <SettingsPage
-      title={t('settings.workout_configuration.title')}
-      caption={t('settings.workout_configuration.subtitle')}
-    >
+    <FormPage title={t('settings.workout_configuration.title')} caption={t('settings.workout_configuration.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           label={t('workout.notes_expanded_by_default.label')}
@@ -74,6 +71,6 @@ export default function WorkoutConfigurationPage() {
           onValueChange={(value) => dispatch(setShowPostWorkoutSummary(value))}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

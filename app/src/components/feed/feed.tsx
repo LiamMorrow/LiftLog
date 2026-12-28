@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/foundation/card';
 import { PersonAvatar } from '@/components/feed/person-avatar';
 import EmptyInfo from '@/components/foundation/empty-info';
+import { PageList } from '@/components/layout/page-list';
 import { Remote } from '@/components/foundation/remote';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
@@ -15,7 +16,6 @@ import { ReactionBar } from '@/components/feed/reaction-bar';
 import { ReactionSummary } from '@/components/feed/reaction-summary';
 import { PrStrip, useEventRecords } from '@/components/exercises/pr-badges';
 import { spacing } from '@/hooks/useAppTheme';
-import { useScroll } from '@/hooks/useScrollListener';
 import { useFeedTimeline } from '@/hooks/useFeedTimeline';
 import { FeedIdentity, SessionUserEvent } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
@@ -34,36 +34,24 @@ import { View } from 'react-native';
 import { NativeButton } from '@/components/foundation/native-button';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { useDispatch } from 'react-redux';
-import { LegendList, LegendListRef } from '@legendapp/list/react-native';
-import { useEffect, useRef } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import OpenInNewIcon from '@expo/material-symbols/open_in_new.xml';
 
 export default function Feed() {
   const feedItems = useFeedTimeline();
-  const { handleScroll } = useScroll();
   const fetchingFeedItems = useAppSelector((x) => x.feed.isFetching);
   const dispatch = useDispatch();
-  const insets = useSafeAreaInsets();
-  const listRef = useRef<LegendListRef>(null);
   const hasAccount = useAppSelector(selectFeedIdentityRemote).isSuccess();
-  const itemSignature = feedItems.map((x) => x.eventId).join(',');
-
-  useEffect(() => {
-    void listRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [itemSignature]);
 
   return (
-    <LegendList
-      ref={listRef}
+    <PageList
       testID="feed-list"
-      maintainVisibleContentPosition={false}
-      ListHeaderComponent={<FeedProfileHeader />}
+      narrow
+      header={<FeedProfileHeader />}
       onRefresh={() => {
         dispatch(fetchInboxItems({ fromUserAction: true }));
       }}
-      ListEmptyComponent={
+      empty={
         hasAccount ? (
           <EmptyInfo style={{ marginTop: spacing[8] }}>
             <T keyName="feed.no_friend_workouts.message" />
@@ -71,17 +59,11 @@ export default function Feed() {
         ) : undefined
       }
       refreshing={fetchingFeedItems}
-      onScroll={handleScroll}
       data={feedItems}
       keyExtractor={(x) => x.eventId}
       recycleItems
       renderItem={({ item }) => <FeedItemRenderer feedItem={item} />}
-      ItemSeparatorComponent={() => <View style={{ height: spacing[2] }}></View>}
-      contentContainerStyle={{
-        paddingHorizontal: spacing.pageHorizontalMargin,
-        paddingTop: spacing.pageVerticalMargin,
-        paddingBottom: insets.bottom + spacing.pageVerticalMargin,
-      }}
+      rows="cards"
     />
   );
 }
@@ -97,11 +79,11 @@ function FeedProfileHeader() {
       loading={createAccount}
       error={createAccount}
       success={(identity) => (
-        <>
+        <View style={{ gap: spacing.sectionGap, marginBottom: spacing.sectionGap }}>
           <FeedProfile identity={identity} />
           <TrainingNow />
           <FeedWeekStrip />
-        </>
+        </View>
       )}
     />
   );
@@ -125,7 +107,7 @@ function FeedProfile({ identity }: { identity: FeedIdentity }) {
       />
 
       {identity.publishWorkouts ? undefined : (
-        <Card style={{ marginBottom: spacing[2] }}>
+        <Card>
           <CardContent
             style={{
               flexDirection: 'row',
@@ -150,7 +132,6 @@ function FeedProfile({ identity }: { identity: FeedIdentity }) {
 
       {isAlone && (
         <Card
-          style={{ marginBottom: spacing[2] }}
           actions={
             <>
               <NativeButton

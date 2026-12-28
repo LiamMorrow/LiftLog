@@ -1,13 +1,11 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import EmptyInfo from '@/components/foundation/empty-info';
-import Form from '@/components/foundation/form';
-import { PageCaption } from '@/components/foundation/page-caption';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { useAppSelector } from '@/store';
 import { showSnackbar } from '@/store/app';
 import { addProgramSession, selectAllPrograms, selectProgramSession } from '@/store/program';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 
 interface CopyWorkoutPickerProps {
@@ -39,27 +37,26 @@ export function CopyWorkoutPicker({ programId, sessionIndex }: CopyWorkoutPicker
   };
 
   return (
-    <FullHeightScrollView modal>
-      <Stack.Screen options={{ title: t('workout.copy_to_plan.button') }} />
-      <PageCaption value={t('workout.copy_to_plan.select_plan.label', { workoutName: session.name })} />
-      <Form>
-        {otherPrograms.length === 0 ? (
-          <EmptyInfo>{t('plan.no_other_available.message')}</EmptyInfo>
-        ) : (
-          <SegmentedGroup>
-            {otherPrograms.map(({ id, program }) => (
-              <SegmentListFormElement
-                key={id}
-                label={program.name}
-                supportingText={t(program.sessions.length === 1 ? 'plan.summary.day' : 'plan.summary.days', {
-                  count: program.sessions.length,
-                })}
-                onPress={() => copyTo(id, program.name)}
-              />
-            ))}
-          </SegmentedGroup>
-        )}
-      </Form>
-    </FullHeightScrollView>
+    <FormPage
+      title={t('workout.copy_to_plan.button')}
+      caption={t('workout.copy_to_plan.select_plan.label', { workoutName: session.name })}
+    >
+      {otherPrograms.length === 0 ? (
+        <EmptyInfo>{t('plan.no_other_available.message')}</EmptyInfo>
+      ) : (
+        <SegmentedGroup>
+          {otherPrograms.map(({ id, program }) => (
+            <SegmentListFormElement
+              key={id}
+              label={program.name}
+              supportingText={t(program.sessions.length === 1 ? 'plan.summary.day' : 'plan.summary.days', {
+                count: program.sessions.length,
+              })}
+              onPress={() => copyTo(id, program.name)}
+            />
+          ))}
+        </SegmentedGroup>
+      )}
+    </FormPage>
   );
 }

@@ -1,4 +1,4 @@
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import ProgramListItem from '@/components/plans/program-list-item';
 import { ActivePlanCard } from '@/components/plans/active-plan-card';
@@ -83,12 +83,7 @@ export default function ProgramListPage() {
     />
   );
   return (
-    <SettingsPage
-      title={t('plan.plans.title')}
-      caption={t('plan.manage.subtitle')}
-      actions={footer}
-      scrollRef={scrollRef}
-    >
+    <FormPage title={t('plan.plans.title')} caption={t('plan.manage.subtitle')} actions={footer} scrollRef={scrollRef}>
       {activePlanId ? <ActivePlanCard id={activePlanId} /> : undefined}
 
       {otherPlans.length > 1 ? (
@@ -114,6 +109,6 @@ export default function ProgramListPage() {
           />
         ))}
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

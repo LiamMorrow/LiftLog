@@ -28,6 +28,8 @@ import { ReactNode } from 'react';
 import { SupersetGroup } from '@/components/workout/superset-group';
 import { ExerciseGroup, groupSupersets } from '@/utils/superset-groups';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { TwoPane } from '@/components/layout/two-pane';
+import { WorkoutFocusPane } from '@/components/workout/workout-focus-pane';
 import { OffsetDateTime } from '@js-joda/core';
 import { useAppSelector } from '@/store';
 import { readLatestExercises, readPreviousExercises } from '@liftlog/database/sessions';
@@ -36,7 +38,7 @@ import { deloadDifference } from '@liftlog/models/deload';
 import { DeloadNotice } from '@/components/workout/deload-notice';
 import { switchToNormalWorkout, updateStoredSession } from '@/store/stored-sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
-import { PageActions } from '@/components/foundation/page-actions';
+import { PageAction, PageActions } from '@/components/foundation/page-actions';
 import AddIcon from '@expo/material-symbols/add.xml';
 import { AppText } from '@/components/foundation/app-text';
 import { match, P } from 'ts-pattern';
@@ -120,12 +122,7 @@ export default function SessionComponent(props: {
   };
 
   const notesComponent = session.blueprint.notes ? (
-    <Card
-      style={{
-        marginVertical: spacing[2],
-        marginHorizontal: spacing.pageHorizontalMargin,
-      }}
-    >
+    <Card>
       <CardContent
         style={{
           gap: spacing[4],
@@ -141,15 +138,14 @@ export default function SessionComponent(props: {
     </Card>
   ) : null;
 
-  const emptyInfo =
-    session.recordedExercises.length === 0 ? (
-      <EmptyInfo style={{ marginVertical: spacing[8] }}>
-        <AppText variant="bodyLarge">
-          {t('workout.contains_no_exercises.message')} {'\n'}
-        </AppText>
-        <AppText variant="bodyLarge">{t('exercise.add_hint.body')}</AppText>
-      </EmptyInfo>
-    ) : null;
+  const emptyInfo = (
+    <EmptyInfo style={{ marginVertical: spacing[8] }}>
+      <AppText variant="bodyLarge">
+        {t('workout.contains_no_exercises.message')} {'\n'}
+      </AppText>
+      <AppText variant="bodyLarge">{t('exercise.add_hint.body')}</AppText>
+    </EmptyInfo>
+  );
 
   const renderGroup = (group: ExerciseGroup) => {
     const exercises = group.members.map(({ index, label }) => {
@@ -177,7 +173,7 @@ export default function SessionComponent(props: {
   };
 
   const bodyweight = props.showBodyweight ? (
-    <Card style={{ marginHorizontal: spacing.pageHorizontalMargin }} testID="bodyweight-card">
+    <Card testID="bodyweight-card">
       <CardContent
         style={{
           flexDirection: 'row',
@@ -242,29 +238,28 @@ export default function SessionComponent(props: {
   ) : undefined;
 
   const timer = cardioTimer ?? restTimer;
-  const accessory = timer ?? (cheerBanner ? <FloatingPane>{cheerBanner}</FloatingPane> : undefined);
+  const timerOrCheers = timer ?? (cheerBanner ? <FloatingPane>{cheerBanner}</FloatingPane> : undefined);
+  const addExerciseAction: PageAction = {
+    label: t('exercise.add.title'),
+    icon: AddIcon,
+    systemImage: 'plus',
+    onPress: addExercise,
+  };
 
-  // The timer rides above the action, so the action stays put whether or not a rest is running.
-  const floatingBottomContainer = isReadonly ? null : (
-    <EditDockHost>
-      <PageActions
-        accessory={accessory}
-        primaryExpanded={!timer}
-        primary={{
-          label: t('exercise.add.title'),
-          icon: AddIcon,
-          systemImage: 'plus',
-          onPress: addExercise,
-        }}
-      />
-    </EditDockHost>
-  );
+  // The timer rides above the action, which keeps the action in place whether or not a rest is running.
+  const renderFloatingActions = (isTimerInSidePane: boolean) =>
+    isReadonly ? null : (
+      <EditDockHost>
+        <PageActions
+          accessory={isTimerInSidePane ? undefined : timerOrCheers}
+          primaryExpanded={isTimerInSidePane || !timer}
+          primary={addExerciseAction}
+        />
+      </EditDockHost>
+    );
 
   const workoutSummary = (
-    <Card
-      onPress={isActiveWorkout ? props.openPostWorkoutSummary : undefined}
-      style={{ margin: spacing.pageHorizontalMargin }}
-    >
+    <Card onPress={isActiveWorkout ? props.openPostWorkoutSummary : undefined}>
       <CardContent>
         <View
           style={{
@@ -307,8 +302,11 @@ export default function SessionComponent(props: {
         />
       ) : undefined}
       {notesComponent}
-      {emptyInfo}
-      <ItemList items={groupSupersets(session.recordedExercises)} renderItem={renderGroup} />
+      {session.recordedExercises.length ? (
+        <ItemList verticalPadding={false} items={groupSupersets(session.recordedExercises)} renderItem={renderGroup} />
+      ) : (
+        emptyInfo
+      )}
       {bodyweight}
       {workoutSummary}
     </>
@@ -318,9 +316,25 @@ export default function SessionComponent(props: {
     return content;
   }
 
+  if (!isActiveWorkout) {
+    return (
+      <EditDockProvider>
+        <FullHeightScrollView floatingChildren={renderFloatingActions(false)}>{content}</FullHeightScrollView>
+      </EditDockProvider>
+    );
+  }
+
   return (
     <EditDockProvider>
-      <FullHeightScrollView floatingChildren={floatingBottomContainer}>{content}</FullHeightScrollView>
+      <TwoPane
+        sidePosition="end"
+        side={<WorkoutFocusPane timer={timerOrCheers} exercise={nextExercise ?? lastExercise} />}
+        main={(isSplit) => (
+          <FullHeightScrollView keyboardShouldPersistTaps="always" floatingChildren={renderFloatingActions(isSplit)}>
+            {content}
+          </FullHeightScrollView>
+        )}
+      />
     </EditDockProvider>
   );
 }
