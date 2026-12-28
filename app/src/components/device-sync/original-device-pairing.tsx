@@ -36,9 +36,7 @@ export function OriginalDevicePairing({ link }: { link: PairingLink | undefined 
   const [resumedDeviceSyncId] = useState(
     pairingState.type === 'sending-initial-sync' ? pairingState.receiverDeviceSyncId : undefined,
   );
-  const pairedDevice = useAppSelector(
-    (x) => x.deviceSync.receivers[link?.deviceSyncId ?? resumedDeviceSyncId ?? '']?.name,
-  );
+  const pairedDevice = useAppSelector((x) => x.deviceSync.receivers[link?.deviceSyncId ?? resumedDeviceSyncId ?? '']);
   const [deviceName, setDeviceName] = useState(getDefaultDeviceName);
 
   const cannotPair = (message: string) => ({
@@ -62,11 +60,11 @@ export function OriginalDevicePairing({ link }: { link: PairingLink | undefined 
     .with({ pairingState: { type: P.union('listening', 'receiving-initial-sync') } }, () =>
       cannotPair(t('device_sync.pair.busy.body')),
     )
-    .with({ pairedDevice: P.string }, ({ pairedDevice: device }) => ({
+    .with({ pairedDevice: P.nonNullable }, ({ pairedDevice: { name: device, syncsFeed } }) => ({
       content: (
         <PairingDone
           title={t('device_sync.pair.done.title', { device })}
-          body={t('device_sync.pair.done.body', { device })}
+          body={t(syncsFeed ? 'device_sync.pair.done.body' : 'device_sync.pair.done_without_feed.body', { device })}
         />
       ),
       actions: <PairingDoneActions />,
@@ -75,7 +73,9 @@ export function OriginalDevicePairing({ link }: { link: PairingLink | undefined 
     .with({ link: undefined }, () => cannotPair(t('device_sync.pair.invalid.body')))
     .with({ usesSameBackend: false }, () => cannotPair(t('device_sync.error.different_backend.body')))
     .with({ link: P.nonNullable }, ({ link: pairingLink }) => ({
-      content: <ConfirmSend deviceName={deviceName} onChangeDeviceName={setDeviceName} />,
+      content: (
+        <ConfirmSend syncsFeed={pairingLink.syncsFeed} deviceName={deviceName} onChangeDeviceName={setDeviceName} />
+      ),
       actions: <ConfirmSendActions link={pairingLink} deviceName={deviceName.trim()} />,
       centered: true,
     }))
@@ -104,7 +104,11 @@ function CannotPairActions() {
   );
 }
 
-function ConfirmSend(props: { deviceName: string; onChangeDeviceName: (deviceName: string) => void }) {
+function ConfirmSend(props: {
+  syncsFeed: boolean;
+  deviceName: string;
+  onChangeDeviceName: (deviceName: string) => void;
+}) {
   const { t } = useTranslate();
   const isRegistered = useAppSelector((x) => !!x.deviceSync.identity);
   useCancelPairingOnLeave('not-pairing');
@@ -114,7 +118,7 @@ function ConfirmSend(props: { deviceName: string; onChangeDeviceName: (deviceNam
         icon={DevicesIcon}
         systemImage="ipad.and.iphone"
         title={t('device_sync.pair.confirm.title')}
-        body={t('device_sync.pair.confirm.body')}
+        body={t(props.syncsFeed ? 'device_sync.pair.confirm.body' : 'device_sync.pair.confirm_without_feed.body')}
       >
         <AppText variant="bodyLarge" style={{ textAlign: 'center' }}>
           {t('device_sync.pair.confirm.warning')}

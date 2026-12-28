@@ -22,6 +22,7 @@ import m0017 from './0017_session_finished_at.sql';
 import m0018 from './0018_session_deload.sql';
 import m0019 from './0019_device_sync.sql';
 import m0020 from './0020_device_sync_inbox_part.sql';
+import m0021 from './0021_device_sync_receiver_syncs_feed.sql';
 
   export default {
     journal,
@@ -46,7 +47,8 @@ m0016,
 m0017,
 m0018,
 m0019,
-m0020
+m0020,
+m0021
     }
   }
   

@@ -22,7 +22,7 @@ export function queueInitialSync(host: DeviceSyncHost) {
   }
   const options = { isLiveSyncOn: host.device.isLiveSyncOn() };
   const queued = host.db.transaction((tx) => {
-    queueAllRecords(tx, receiverDeviceSyncId, identity.deviceSyncId);
+    queueAllRecords(tx, newReceiver, identity.deviceSyncId);
     for (const receiver of Object.values(receivers)) {
       if (receiver.deviceSyncId !== receiverDeviceSyncId) {
         enqueueDeviceSyncMessage(tx, receiver.deviceSyncId, toAddDevice(newReceiver));
@@ -36,8 +36,8 @@ export function queueInitialSync(host: DeviceSyncHost) {
   host.state.update({ pairingState: queued });
 }
 
-function toAddDevice({ deviceSyncId, name, aesKey }: DeviceSyncReceiver) {
-  return new DeviceSyncAddDevice(deviceSyncId, name, aesKey);
+function toAddDevice({ deviceSyncId, name, aesKey, syncsFeed }: DeviceSyncReceiver) {
+  return new DeviceSyncAddDevice(deviceSyncId, name, aesKey, syncsFeed);
 }
 
 /** Returns false if there are records to retry. */

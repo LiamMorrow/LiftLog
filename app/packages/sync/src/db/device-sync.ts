@@ -41,11 +41,12 @@ export function readDeviceSync(db: Database) {
     .select()
     .from(deviceSyncReceiversSchema)
     .all()
-    .map(({ deviceSyncId, name, aesKey, lastHeardFromAtMs }): DeviceSyncReceiver => ({
+    .map(({ deviceSyncId, name, aesKey, lastHeardFromAtMs, syncsFeed }): DeviceSyncReceiver => ({
       deviceSyncId,
       name,
       aesKey: fromAesKeyJSON(aesKey),
       lastHeardFromAt: Instant.ofEpochMilli(lastHeardFromAtMs),
+      syncsFeed,
     }));
   return {
     identity: {
@@ -105,6 +106,7 @@ export function writeDeviceSyncReceiver(db: Database, receiver: DeviceSyncReceiv
     name: receiver.name,
     aesKey: toAesKeyJSON(receiver.aesKey),
     lastHeardFromAtMs: receiver.lastHeardFromAt.toEpochMilli(),
+    syncsFeed: receiver.syncsFeed,
   };
   db.insert(deviceSyncReceiversSchema)
     .values({ deviceSyncId: receiver.deviceSyncId, ...values })

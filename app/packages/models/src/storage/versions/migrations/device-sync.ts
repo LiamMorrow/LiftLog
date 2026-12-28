@@ -57,14 +57,16 @@ export const deviceSyncPatchMigrations = createMigrations<Initial.DeviceSyncPatc
   })
   .build<Latest.DeviceSyncPatchJSON>();
 
-export const deviceSyncDriftCheckMigrations =
-  createMigrations<Initial.DeviceSyncDriftCheckJSON>().build<Latest.DeviceSyncDriftCheckJSON>();
+export const deviceSyncDriftCheckMigrations = createMigrations<Initial.DeviceSyncDriftCheckJSON>()
+  .add((x) => ({ ...x, version: 2 as const, hashes: x.hashes as Latest.DeviceSyncDriftCheckJSON['hashes'] }))
+  .build<Latest.DeviceSyncDriftCheckJSON>();
 export const deviceSyncRecordVersionsMigrations =
   createMigrations<Initial.DeviceSyncRecordVersionsJSON>().build<Latest.DeviceSyncRecordVersionsJSON>();
 export const deviceSyncRotateKeyMigrations =
   createMigrations<Initial.DeviceSyncRotateKeyJSON>().build<Latest.DeviceSyncRotateKeyJSON>();
-export const deviceSyncAddDeviceMigrations =
-  createMigrations<Initial.DeviceSyncAddDeviceJSON>().build<Latest.DeviceSyncAddDeviceJSON>();
+export const deviceSyncAddDeviceMigrations = createMigrations<Initial.DeviceSyncAddDeviceJSON>()
+  .add((x) => ({ ...x, version: 2 as const, syncsFeed: true }))
+  .build<Latest.DeviceSyncAddDeviceJSON>();
 export const deviceSyncRemoveDeviceMigrations =
   createMigrations<Initial.DeviceSyncRemoveDeviceJSON>().build<Latest.DeviceSyncRemoveDeviceJSON>();
 export const deviceSyncPairingResultMigrations =

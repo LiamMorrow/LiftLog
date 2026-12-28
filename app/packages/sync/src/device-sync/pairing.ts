@@ -91,6 +91,7 @@ export function createPairing() {
       const pairingState: InitialSyncPairingState = {
         type: 'sending-initial-sync',
         receiverDeviceSyncId: link.deviceSyncId,
+        syncsFeed: link.syncsFeed,
         isConnected: false,
       };
       writeDeviceSyncIdentity(host.db, identity, pairingState);
@@ -175,6 +176,7 @@ export async function receivePairInvite(
     name: invite.senderDeviceName,
     aesKey: invite.senderEncryptionKey,
     lastHeardFromAt: Instant.now(),
+    syncsFeed: true,
   };
   const pairingState: InitialSyncPairingState = {
     type: 'receiving-initial-sync',
@@ -233,6 +235,7 @@ export function handleRotateKey(
     name: deviceName,
     aesKey: newEncryptionKey,
     lastHeardFromAt: message.sentAt,
+    syncsFeed: pairingState.syncsFeed,
   };
   const connected = { ...pairingState, isConnected: true };
   host.db.transaction((tx) => {

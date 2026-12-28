@@ -9,6 +9,7 @@ import { SettingsPage } from '@/components/layout/settings-page';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
+import { isFeedOnAnotherDevice } from '@liftlog/sync/device-sync/receivers';
 import { useAppSelector } from '@/store';
 import { removeDevice, selectCanRemoveDevices, stopSyncingThisDevice } from '@/store/device-sync';
 import { setLiveSyncEnabled } from '@/store/settings';
@@ -35,10 +36,10 @@ export default function DeviceSyncPage() {
     pairingError === 'removed-by-other-device' ||
     pairingError === 'registration-expired';
 
-  const confirmRemove = ({ deviceSyncId, name }: DeviceSyncReceiver) =>
+  const confirmRemove = ({ deviceSyncId, name, syncsFeed }: DeviceSyncReceiver) =>
     confirm({
       title: t('device_sync.remove.title', { device: name }),
-      message: t('device_sync.remove.body', { device: name }),
+      message: t(syncsFeed ? 'device_sync.remove.body' : 'device_sync.remove_without_feed.body', { device: name }),
       okText: t('generic.remove.button'),
       destructive: true,
       onOk: () => dispatch(removeDevice({ deviceSyncId })),
@@ -47,7 +48,7 @@ export default function DeviceSyncPage() {
   const confirmStop = () =>
     confirm({
       title: t('device_sync.stop.title'),
-      message: t('device_sync.stop.body'),
+      message: t(isFeedOnAnotherDevice(receivers) ? 'device_sync.stop.body' : 'device_sync.stop_with_feed.body'),
       okText: t('device_sync.stop.confirm.button'),
       destructive: true,
       onOk: () => dispatch(stopSyncingThisDevice()),

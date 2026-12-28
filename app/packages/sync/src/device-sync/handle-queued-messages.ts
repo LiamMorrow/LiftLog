@@ -124,7 +124,7 @@ async function handleMessage(host: DeviceSyncHost, message: DeviceSyncMessage) {
   } else if (contents.type === 'driftCheck') {
     await handleDriftCheck(host, message, contents);
   } else {
-    handleRecordVersions(host, message, contents);
+    handleRecordVersions(host, sender, contents);
   }
   if (sentAt.isAfter(sender.lastHeardFromAt)) {
     const updatedSender = { ...sender, lastHeardFromAt: sentAt };
@@ -135,7 +135,7 @@ async function handleMessage(host: DeviceSyncHost, message: DeviceSyncMessage) {
 
 function addDevice(host: DeviceSyncHost, sender: DeviceSyncReceiver, contents: DeviceSyncAddDevice) {
   const { identity, receivers, removedDeviceSyncIds } = host.state.get();
-  const { deviceSyncId, deviceName, encryptionKey } = contents;
+  const { deviceSyncId, deviceName, encryptionKey, syncsFeed } = contents;
   if (
     deviceSyncId === identity?.deviceSyncId ||
     receivers[deviceSyncId] ||
@@ -143,7 +143,13 @@ function addDevice(host: DeviceSyncHost, sender: DeviceSyncReceiver, contents: D
   ) {
     return;
   }
-  const newReceiver = { deviceSyncId, name: deviceName, aesKey: encryptionKey, lastHeardFromAt: Instant.now() };
+  const newReceiver: DeviceSyncReceiver = {
+    deviceSyncId,
+    name: deviceName,
+    aesKey: encryptionKey,
+    lastHeardFromAt: Instant.now(),
+    syncsFeed,
+  };
   host.db.transaction((tx) => {
     writeDeviceSyncReceiver(tx, newReceiver);
     Object.keys(receivers)

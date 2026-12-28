@@ -89,6 +89,7 @@ export const selectPairingUrl = createSelector(
           deviceSyncId: identity.deviceSyncId,
           publicKey: pairingState.rsaKeyPair.publicKey,
           backendUrl: backend.isBuiltIn ? undefined : backend.url,
+          syncsFeed: true,
         })
       : undefined,
 );

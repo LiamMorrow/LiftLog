@@ -82,6 +82,7 @@ https://app.liftlog.online/device-sync/pair#id=DEVICE_ID&key=PUBLIC_KEY
 - `PUBLIC_KEY` is Bob's RSA public key, base64url encoded.
 - `&backend=URL` is added when Bob doesn't use the built-in backend. If Alice uses a different backend, Alice shows an error instead of
   the confirmation.
+- `&feed=false` is added when Bob [doesn't sync the feed](#devices-without-the-feed).
 
 These values are in the URL fragment, which browsers never send to a server.
 
@@ -116,7 +117,7 @@ Every message has a `messageId`, `senderDeviceSyncId`, `sentAt` and one of these
 | `patch`          | Changed records                                        | Apply each record that [wins](#conflicts)                    |
 | `rotateKey`      | Bob's name and AES key                                 | Start the initial sync                                       |
 | `pairingResult`  | `copied` or `cancelled`                                | Finish or stop pairing                                       |
-| `addDevice`      | The id, name and AES key of another device             | Start [syncing with the device](#more-than-two-devices)      |
+| `addDevice`      | The id, name and AES key of another device, and whether it syncs the feed | Start [syncing with the device](#more-than-two-devices) |
 | `removeDevice`   | The id of a device, and new keys for the others        | [Forget the device](#removing-a-device) and switch keys      |
 | `driftCheck`     | One hash per type of record                            | Reply if any hash is different ([Drift check](#drift-check)) |
 | `recordVersions` | The version of every record, for the types that differ | Send a patch with the records that the sender is missing     |
@@ -216,7 +217,7 @@ A removed device still has everyone's keys, and removing it causes a key rotatio
 1. Alice generates new keys for every remaining device, and sends them to Carol in a `removeDevice`, encrypted with Carol's old key.
    One device chooses all of the keys, because two devices could otherwise lose each other's.
 2. Alice and Carol switch keys, and Bob can no longer send them anything.
-3. Alice sends Bob a `removeDevice` without keys. If Bob receives it, Bob stops syncing and forgets the feed account.
+3. Alice sends Bob a `removeDevice` without keys. If Bob receives it, Bob stops syncing and [forgets the feed account](#devices-without-the-feed).
 
 ### Stopping sync on a device
 
@@ -247,6 +248,17 @@ Every device uses the same feed account.
   in a patch.
 - **Key rotation.** If two devices [rotate the feed key](./FeedProcess.md#key-rotation) at once, the latest wins. The other device
   rotates the key again, and friends removed on either device don't receive the final key.
+
+### Devices without the feed
+
+A device can sync everything except the feed account, friends and cheers. The CLI pairs this way, because a device that has the feed
+account can still use the account after the device is removed.
+
+- Bob asks for this in the [pairing link](#pairing-link), and Alice tells the other devices in the `addDevice`.
+- The other devices never send feed records to Bob, and leave the feed out of their drift checks with Bob.
+- A device that stops syncing or is removed only forgets the feed account if one of its other devices syncs the feed. The last device with
+  the feed keeps the account.
+- Bob can't be the original device for another device.
 
 ## Where the code is
 

@@ -4,10 +4,11 @@ import {
   readOldestQueuedMessageId,
   readReceiversToCheckForDrift,
 } from '../db/device-sync';
-import { countRecordsToSend, queueRecordsToRepair, readRecordVersions } from '../db/device-sync-records';
+import { countRecordsToSend, isSyncedWith, queueRecordsToRepair, readRecordVersions } from '../db/device-sync-records';
 import {
   DeviceSyncDriftCheck,
   DeviceSyncMessage,
+  DeviceSyncReceiver,
   DeviceSyncRecordType,
   DeviceSyncRecordVersions,
   RecordVersion,
@@ -32,15 +33,23 @@ export async function sendDriftChecks(host: DeviceSyncHost) {
   if (!receiverIds.length) {
     return;
   }
-  const driftCheck = new DeviceSyncDriftCheck(await hashRecordVersions(host, readRecordVersions(db, options)));
+  const hashes = await hashRecordVersions(host, readRecordVersions(db, options));
   const { identity: currentIdentity, receivers } = host.state.get();
   if (currentIdentity?.deviceSyncId !== identity.deviceSyncId) {
     return;
   }
-  db.transaction((tx) =>
-    receiverIds.filter((id) => receivers[id]).forEach((id) => enqueueDriftCheck(tx, id, driftCheck, now)),
-  );
+  db.transaction((tx) => {
+    for (const receiver of receiverIds.flatMap((id) => receivers[id] ?? [])) {
+      enqueueDriftCheck(tx, receiver.deviceSyncId, toDriftCheck(receiver, hashes), now);
+    }
+  });
   host.tasks.flushOutbox();
+}
+
+function toDriftCheck(receiver: DeviceSyncReceiver, hashes: Record<DeviceSyncRecordType, string>) {
+  const recordTypes = Object.keys(hashes) as DeviceSyncRecordType[];
+  const syncedTypes = recordTypes.filter((x) => isSyncedWith(receiver, x));
+  return new DeviceSyncDriftCheck(Object.fromEntries(syncedTypes.map((x) => [x, hashes[x]])));
 }
 
 /** Replies with the versions of the records that differ. */
@@ -56,8 +65,14 @@ export async function handleDriftCheck(
   }
   const versions = readRecordVersions(db, { isLiveSyncOn: host.device.isLiveSyncOn() });
   const ownHashes = await hashRecordVersions(host, versions);
-  const differentTypes = (Object.keys(versions) as DeviceSyncRecordType[]).filter((x) => ownHashes[x] !== hashes[x]);
-  if (!differentTypes.length || !host.state.get().receivers[senderDeviceSyncId]) {
+  const sender = host.state.get().receivers[senderDeviceSyncId];
+  if (!sender) {
+    return;
+  }
+  const differentTypes = (Object.keys(hashes) as DeviceSyncRecordType[]).filter(
+    (x) => isSyncedWith(sender, x) && ownHashes[x] !== hashes[x],
+  );
+  if (!differentTypes.length) {
     return;
   }
   const differentVersions = Object.fromEntries(differentTypes.map((x) => [x, versions[x]]));
@@ -68,10 +83,10 @@ export async function handleDriftCheck(
 /** Sends the records that the sender is missing. */
 export function handleRecordVersions(
   host: DeviceSyncHost,
-  { senderDeviceSyncId }: DeviceSyncMessage,
+  sender: DeviceSyncReceiver,
   { versions }: DeviceSyncRecordVersions,
 ) {
-  host.db.transaction((tx) => queueRecordsToRepair(tx, senderDeviceSyncId, versions));
+  host.db.transaction((tx) => queueRecordsToRepair(tx, sender, versions));
   host.tasks.flushOutbox();
 }
 

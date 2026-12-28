@@ -80,7 +80,8 @@ export type DeviceSyncRecordTypeJSON =
 
 export interface DeviceSyncDriftCheckJSON {
   type: 'driftCheck';
-  hashes: Record<DeviceSyncRecordTypeJSON, string>;
+  version: 2;
+  hashes: Partial<Record<DeviceSyncRecordTypeJSON, string>>;
 }
 
 export interface DeviceSyncRecordVersionsJSON {
@@ -96,9 +97,11 @@ export interface DeviceSyncRotateKeyJSON {
 
 export interface DeviceSyncAddDeviceJSON {
   type: 'addDevice';
+  version: 2;
   deviceSyncId: string;
   deviceName: string;
   encryptionKey: AesKeyJSON;
+  syncsFeed: boolean;
 }
 
 export interface DeviceSyncRemoveDeviceJSON {

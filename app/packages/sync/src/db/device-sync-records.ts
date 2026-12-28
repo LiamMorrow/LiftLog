@@ -41,6 +41,7 @@ import {
   DeviceSyncFeedAccount,
   DeviceSyncFeedPatch,
   DeviceSyncPatch,
+  DeviceSyncReceiver,
   DeviceSyncRecordType,
   DeviceSyncRecordVersions,
   RecordVersion,
@@ -82,20 +83,26 @@ export function readFeedAccount(db: Database): DeviceSyncFeedAccount | undefined
     : undefined;
 }
 
+type RecordReceiver = Pick<DeviceSyncReceiver, 'deviceSyncId' | 'syncsFeed'>;
+
+export function isSyncedWith({ syncsFeed }: RecordReceiver, type: DeviceSyncRecordType): boolean {
+  return syncsFeed || !type.startsWith('feed.');
+}
+
 /** Returns true if there is another device to send the changes to. */
 export function recordChanges(tx: Database, records: SyncedRecordId[]): boolean {
   const device = tx.select().from(deviceSyncSchema).get();
   if (!device || !records.length || device.pairingState?.type === 'receiving-initial-sync') {
     return false;
   }
-  const receivers = tx.select({ id: deviceSyncReceiversSchema.deviceSyncId }).from(deviceSyncReceiversSchema).all();
+  const receivers = tx.select().from(deviceSyncReceiversSchema).all();
   for (const record of records) {
     const changedAt = getNextChangedAt(tx, record);
     writeRecordVersion(tx, record, changedAt, device.deviceSyncId);
     const changedAtMs = changedAt.toEpochMilli();
-    for (const receiver of receivers) {
+    for (const receiver of receivers.filter((x) => isSyncedWith(x, record.type))) {
       tx.insert(deviceSyncUnsentRecordsSchema)
-        .values({ receiverDeviceSyncId: receiver.id, type: record.type, id: record.id, changedAtMs })
+        .values({ receiverDeviceSyncId: receiver.deviceSyncId, type: record.type, id: record.id, changedAtMs })
         .onConflictDoUpdate({
           target: [
             deviceSyncUnsentRecordsSchema.receiverDeviceSyncId,
@@ -166,9 +173,9 @@ function writeRecordVersion(tx: Database, { type, id }: SyncedRecordId, changedA
 }
 
 /** Marks every record on this device as unsent to the receiver, except the workout in progress. */
-export function queueAllRecords(tx: Database, receiverDeviceSyncId: string, ownDeviceSyncId: string) {
+export function queueAllRecords(tx: Database, receiver: RecordReceiver, ownDeviceSyncId: string) {
   addMissingVersions(tx, readRecordIds(tx), ownDeviceSyncId);
-  queueRecords(tx, receiverDeviceSyncId, tx.select().from(deviceSyncRecordsSchema).all());
+  queueRecords(tx, receiver, tx.select().from(deviceSyncRecordsSchema).all());
 }
 
 /** The names of the exercises in the sessions that were not in the initial sync. */
@@ -192,8 +199,8 @@ export function queueKeptRecords(tx: Database, ownDeviceSyncId: string) {
   addMissingVersions(tx, recordIds, ownDeviceSyncId);
   const isOwnRecord = eq(deviceSyncRecordsSchema.changedBy, ownDeviceSyncId);
   const keptRecords = tx.select().from(deviceSyncRecordsSchema).where(isOwnRecord).all();
-  const receivers = tx.select({ id: deviceSyncReceiversSchema.deviceSyncId }).from(deviceSyncReceiversSchema).all();
-  receivers.forEach((x) => queueRecords(tx, x.id, keptRecords));
+  const receivers = tx.select().from(deviceSyncReceiversSchema).all();
+  receivers.forEach((x) => queueRecords(tx, x, keptRecords));
 }
 
 /** These versions lose against any change. */
@@ -210,7 +217,7 @@ function addMissingVersions(tx: Database, records: SyncedRecordId[], ownDeviceSy
 /** Marks every record that the receiver doesn't have, or has an older version of, as unsent. */
 export function queueRecordsToRepair(
   tx: Database,
-  receiverDeviceSyncId: string,
+  receiver: RecordReceiver,
   receiverVersions: DeviceSyncRecordVersions['versions'],
 ) {
   for (const [type, versions] of Object.entries(receiverVersions)) {
@@ -220,16 +227,17 @@ export function queueRecordsToRepair(
     const isType = eq(deviceSyncRecordsSchema.type, type as DeviceSyncRecordType);
     const records = tx.select().from(deviceSyncRecordsSchema).where(isType).all();
     const recordsToRepair = records.filter((x) => isNewerVersion(x, versionsById.get(x.id)));
-    queueRecords(tx, receiverDeviceSyncId, recordsToRepair);
+    queueRecords(tx, receiver, recordsToRepair);
   }
 }
 
 function queueRecords(
   tx: Database,
-  receiverDeviceSyncId: string,
+  receiver: RecordReceiver,
   records: (typeof deviceSyncRecordsSchema.$inferSelect)[],
 ) {
-  for (const rows of inInsertSizes(records)) {
+  const receiverDeviceSyncId = receiver.deviceSyncId;
+  for (const rows of inInsertSizes(records.filter((x) => isSyncedWith(receiver, x.type)))) {
     tx.insert(deviceSyncUnsentRecordsSchema)
       .values(rows.map(({ type, id, changedAtMs }) => ({ receiverDeviceSyncId, type, id, changedAtMs })))
       .onConflictDoNothing()

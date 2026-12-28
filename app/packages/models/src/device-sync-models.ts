@@ -293,14 +293,15 @@ export type DeviceSyncRecordType = DeviceSyncRecordTypeJSON;
 export class DeviceSyncDriftCheck {
   readonly type = 'driftCheck' as const;
 
-  constructor(readonly hashes: Record<DeviceSyncRecordType, string>) {}
+  /** Only has the types of records that both devices sync. */
+  constructor(readonly hashes: Partial<Record<DeviceSyncRecordType, string>>) {}
 
   static fromJSON(json: DeviceSyncDriftCheckJSON): DeviceSyncDriftCheck {
     return new DeviceSyncDriftCheck(json.hashes);
   }
 
   toJSON(): DeviceSyncDriftCheckJSON {
-    return { type: 'driftCheck', hashes: this.hashes };
+    return { type: 'driftCheck', version: 2, hashes: this.hashes };
   }
 }
 
@@ -345,18 +346,26 @@ export class DeviceSyncAddDevice {
     readonly deviceSyncId: string,
     readonly deviceName: string,
     readonly encryptionKey: AesKey,
+    readonly syncsFeed: boolean,
   ) {}
 
   static fromJSON(json: DeviceSyncAddDeviceJSON): DeviceSyncAddDevice {
-    return new DeviceSyncAddDevice(json.deviceSyncId, json.deviceName, fromAesKeyJSON(json.encryptionKey));
+    return new DeviceSyncAddDevice(
+      json.deviceSyncId,
+      json.deviceName,
+      fromAesKeyJSON(json.encryptionKey),
+      json.syncsFeed,
+    );
   }
 
   toJSON(): DeviceSyncAddDeviceJSON {
     return {
       type: 'addDevice',
+      version: 2,
       deviceSyncId: this.deviceSyncId,
       deviceName: this.deviceName,
       encryptionKey: toAesKeyJSON(this.encryptionKey),
+      syncsFeed: this.syncsFeed,
     };
   }
 }
@@ -510,6 +519,8 @@ export interface DeviceSyncReceiver {
   name: string;
   aesKey: AesKey;
   lastHeardFromAt: Instant;
+  /** False for a device that never receives the feed account, friends or cheers. */
+  syncsFeed: boolean;
 }
 
 /** The pairing states that survive an app restart, because the initial sync can take a while. */
@@ -517,6 +528,7 @@ export type InitialSyncPairingState =
   | {
       type: 'sending-initial-sync';
       receiverDeviceSyncId: string;
+      syncsFeed: boolean;
       isConnected: boolean;
       /** How many records the initial sync has. Missing until they are queued. */
       recordCount?: number;

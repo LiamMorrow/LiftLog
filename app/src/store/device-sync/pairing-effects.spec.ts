@@ -221,6 +221,7 @@ describe('pairing', () => {
     expect(readDeviceSync(alice.db)?.pairingState).toEqual({
       type: 'sending-initial-sync',
       receiverDeviceSyncId: bobIdentity.deviceSyncId,
+      syncsFeed: true,
       isConnected: true,
     });
     expect(readDeviceSync(bob.db)?.pairingState).toEqual({

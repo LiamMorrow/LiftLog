@@ -148,6 +148,13 @@
       "when": 1798284478478,
       "tag": "0020_device_sync_inbox_part",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798433566890,
+      "tag": "0021_device_sync_receiver_syncs_feed",
+      "breakpoints": true
     }
   ]
 }

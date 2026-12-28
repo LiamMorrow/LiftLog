@@ -368,6 +368,7 @@ export const deviceSyncReceiversSchema = sqliteTable('device_sync_receiver', {
   aesKey: text({ mode: 'json' }).$type<AesKeyJSON>().notNull(),
   lastHeardFromAtMs: integer().notNull(),
   lastDriftCheckAtMs: integer(),
+  syncsFeed: integer({ mode: 'boolean' }).notNull().default(true),
 });
 
 export const deviceSyncRemovedDevicesSchema = sqliteTable('device_sync_removed_device', {

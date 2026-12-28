@@ -6,12 +6,15 @@ export interface PairingLink {
   publicKey: RsaPublicKey;
   /** Undefined for the built-in backend. */
   backendUrl: string | undefined;
+  /** False if the new device should not receive the feed account, friends or cheers. */
+  syncsFeed: boolean;
 }
 
-export function toPairingUrl({ deviceSyncId, publicKey, backendUrl }: PairingLink): string {
+export function toPairingUrl({ deviceSyncId, publicKey, backendUrl, syncsFeed }: PairingLink): string {
   const key = uint8ArrayToBase64Url(publicKey.spkiPublicKeyBytes);
   const backend = backendUrl ? `&backend=${encodeURIComponent(backendUrl)}` : '';
-  return `https://app.liftlog.online/device-sync/pair#id=${deviceSyncId}&key=${key}${backend}`;
+  const feed = syncsFeed ? '' : '&feed=false';
+  return `https://app.liftlog.online/device-sync/pair#id=${deviceSyncId}&key=${key}${backend}${feed}`;
 }
 
 export function fromPairingUrlFragment(fragment: string | undefined): PairingLink | undefined {
@@ -21,5 +24,10 @@ export function fromPairingUrlFragment(fragment: string | undefined): PairingLin
   if (!deviceSyncId || !spkiPublicKeyBytes?.length) {
     return undefined;
   }
-  return { deviceSyncId, publicKey: { spkiPublicKeyBytes }, backendUrl: params.get('backend') ?? undefined };
+  return {
+    deviceSyncId,
+    publicKey: { spkiPublicKeyBytes },
+    backendUrl: params.get('backend') ?? undefined,
+    syncsFeed: params.get('feed') !== 'false',
+  };
 }

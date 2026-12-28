@@ -124,12 +124,13 @@ function replaceData(
 
     takeQueuedMessages(tx, senderDeviceSyncId, 'addDevice', (contents) => {
       if (contents.type === 'addDevice' && !devicesToIgnore.includes(contents.deviceSyncId)) {
-        const { deviceSyncId, deviceName, encryptionKey } = contents;
+        const { deviceSyncId, deviceName, encryptionKey, syncsFeed } = contents;
         writeDeviceSyncReceiver(tx, {
           deviceSyncId,
           name: deviceName,
           aesKey: encryptionKey,
           lastHeardFromAt: Instant.now(),
+          syncsFeed,
         });
       }
     });

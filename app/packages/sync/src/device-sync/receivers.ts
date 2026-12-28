@@ -10,3 +10,7 @@ export function withoutReceiver(receivers: Receivers, deviceSyncId: string): Rec
   const { [deviceSyncId]: _, ...remainingReceivers } = receivers;
   return remainingReceivers;
 }
+
+export function isFeedOnAnotherDevice(receivers: Record<string, DeviceSyncReceiver>): boolean {
+  return Object.values(receivers).some((x) => x.syncsFeed);
+}

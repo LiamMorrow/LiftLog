@@ -399,6 +399,7 @@ describe('fetchFeedItems ingestion', () => {
           name: 'Tablet',
           aesKey: { value: new Uint8Array(16), algorithm: 'AES-GCM' as const },
           lastHeardFromAt: Instant.now(),
+          syncsFeed: true,
         },
       },
     };
