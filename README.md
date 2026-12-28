@@ -25,10 +25,30 @@ LiftLog also supports privacy focused, end to end encrypted, social feeds to tra
 - 📱 Entirely device local workouts
 - 📱 Runs on Android and iOS. There is no web build; the last web version is at [this commit](https://github.com/LiamMorrow/LiftLog/commit/d77d94e5eeffd3a9a81af6f61f47e9c57fb91738)
 - 🔒 End-to-end encrypted social feeds
+- 🔄 Optional end-to-end encrypted [sync between your devices](./docs/DeviceSyncGuide.md)
+- 💻 [Command line tool and MCP server](#-command-line-and-ai-apps) to read and edit your data on a computer, or with an AI app such as Claude
 - 🎨 Material Design 3 / Liquid glass
 - 🌐 Internationalization with Tolgee/Weblate (10+ languages)
 - 🧠 AI planner tailors gym plans to your goals and body (requires running your own server, or purchasing pro).
 - ⚡ Fast, modern UI
+
+---
+
+## 💻 Command line and AI apps
+
+[`@liftlog/cli`](./app/packages/cli/README.md) syncs a computer with your phone, and lets you read and edit your workouts, plans and exercises there. It needs [Node.js](https://nodejs.org/) 22.16 or later.
+
+```bash
+npx @liftlog/cli pair                          # Connect the computer to your phone
+npx @liftlog/cli get workouts --latest 5       # Print your last 5 workouts
+npx @liftlog/cli edit workouts --latest 1      # Edit your last workout in a text editor
+```
+
+The CLI is also an MCP server, which lets AI apps answer questions about your training and make changes. To add it to Claude Code:
+
+```bash
+claude mcp add --scope user liftlog -- npx -y @liftlog/cli@latest mcp
+```
 
 ---
 
@@ -46,10 +66,9 @@ Want to help translate? [Create an account on Weblate!](https://translate.liftlo
 
 ### Prerequisites
 
-1. **Node.js** (v18+): [Download here](https://nodejs.org/)
-2. **Expo CLI**: `npm install -g expo-cli` ([Guide](https://docs.expo.dev/get-started/set-up-your-environment/))
-3. **Android Studio** (for Android) ([Setup](https://reactnative.dev/docs/environment-setup))
-4. **Xcode** (for iOS, macOS only) ([Setup](https://reactnative.dev/docs/environment-setup?os=macos&platform=ios))
+1. **Node.js** (v24): [Download here](https://nodejs.org/)
+2. **Android Studio** (for Android) ([Setup](https://reactnative.dev/docs/environment-setup))
+3. **Xcode** (for iOS, macOS only) ([Setup](https://reactnative.dev/docs/environment-setup?os=macos&platform=ios))
 
 ### Run the App
 
@@ -74,13 +93,20 @@ LiftLog is organized into several projects:
 
 This directory contains the app itself, built with Expo / react native.
 
+It is also an npm workspace, with these packages in [app/packages/](./app/packages/):
+
+- **`@liftlog/models`** - the domain models, such as workouts and plans
+- **`@liftlog/database`** - the database schema, its migrations, and the functions that read and write data
+- **`@liftlog/sync`** - the device sync protocol and its encryption
+- **`@liftlog/cli`** - the command line tool and MCP server, [published to npm](https://www.npmjs.com/package/@liftlog/cli)
+
 ### Backend ([LiftLog.Api/](./backend/))
 
-This directory contains the backend api, which handles the feed, ai planner, and offsite backups.
+This directory contains the backend api, which handles the feed, device sync, ai planner, and offsite backups.
 For documentation on running the backend for local development, see [the README](./backend/README.md)
 
-- **Dotnet WebAPI** for feeds, AI plans, and backups
-- **End-to-end encrypted feeds** (AES)
+- **Dotnet WebAPI** for feeds, device sync, AI plans, and backups
+- **End-to-end encrypted feeds and device sync** (AES)
 
 ### Website ([site/](./site))
 
@@ -108,6 +134,9 @@ AI/LLM-assisted contributions are welcome, but issues and feature requests shoul
 
 ## 📚 Documentation
 
+- [Device Sync Guide](./docs/DeviceSyncGuide.md) - Documents how to sync your devices, and how to connect a computer or an AI app.
+- [CLI](./docs/Cli.md) - Documents the `liftlog` command and its MCP server, including the data format and how to develop it.
+- [Device Sync Protocol](./docs/DeviceSync.md) - Documents how devices pair and sync, especially around e2e encryption.
 - [Self Hosting](./docs/SelfHosting.md) - Documents how to self host the backend for backups or your own AI planner and private feed.
 - [Plan Files](./docs/PlanFileFormat.md) - Documents the `.liftlogplan` file format, and how to generate plans with an AI for import into the app.
 - [Feed Process](./docs/FeedProcess.md) - Documents how the feed and sharing works, especially around e2e encryption.
