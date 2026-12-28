@@ -20,6 +20,16 @@ export default function NotificationsPage() {
     <SettingsPage title={t('settings.notifications.title')} caption={t('settings.notifications.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
+          testID="setRestTimersEnabled"
+          label={t('workout.rest_timers.label')}
+          icon={TimerIcon}
+          systemImage="timer"
+          supportingText={t('workout.rest_timers.subtitle')}
+          value={settings.restTimersEnabled}
+          onValueChange={(value) => dispatch(setRestTimersEnabled(value))}
+        />
+        <SegmentedListSwitch
+          disabled={!settings.restTimersEnabled}
           label={t('rest.notifications.title')}
           icon={NotificationsIcon}
           systemImage="bell"
@@ -36,15 +46,6 @@ export default function NotificationsPage() {
               dispatch(broadcastWorkoutEvent(workoutUpdatedEvent(currentWorkout, settings.restTimersEnabled)));
             }
           }}
-        />
-        <SegmentedListSwitch
-          testID="setRestTimersEnabled"
-          label={t('workout.rest_timers.label')}
-          icon={TimerIcon}
-          systemImage="timer"
-          supportingText={t('workout.rest_timers.subtitle')}
-          value={settings.restTimersEnabled}
-          onValueChange={(value) => dispatch(setRestTimersEnabled(value))}
         />
       </SegmentedGroup>
     </SettingsPage>
