@@ -246,6 +246,8 @@
   "workout.notes.label": "Notes d'entraînement",
   "workout.notes.title": "Notes de la séance",
   "workout.notes_expanded_by_default.label": "Notes d'entraînement développées par défaut",
+  "workout.notifications.subtitle": "Affiche l'exercice en cours pendant la séance et vous alerte à la fin du repos ou quand l'objectif cardio est atteint",
+  "workout.notifications.title": "Notifications de séance",
   "workout.previously_completed.label": "Terminé précédemment",
   "workout.removed.message": "Entraînement supprimé",
   "workout.replace_current.confirm.title": "Remplacer l'entraînement actuel ?",

@@ -681,6 +681,8 @@
   "workout.notes.title": "Workout Notes",
   "workout.notes_expanded_by_default.label": "Expand workout notes",
   "workout.notes_expanded_by_default.subtitle": "Expand notes during a workout by default",
+  "workout.notifications.subtitle": "Show the current exercise during a workout, and alert you when a rest or cardio target is reached",
+  "workout.notifications.title": "Workout notifications",
   "workout.show_plan_notes.label": "Show plan notes",
   "workout.show_plan_notes.subtitle": "Show notes from the plan on exercises during a workout",
   "workout.show_previous_reps.label": "Show previous reps",
