@@ -22,7 +22,7 @@ public class FeaturesControllerTests(PostgresApiFactory factory)
     {
         var features = await GetFeaturesAsync(factory.CreateClient());
 
-        await Assert.That(features).IsEqualTo(new FeaturesResponse(true, true, true, true));
+        await Assert.That(features).IsEqualTo(new FeaturesResponse(true, true, true, true, true));
     }
 
     [Test]
@@ -30,6 +30,7 @@ public class FeaturesControllerTests(PostgresApiFactory factory)
     [Arguments(Feature.Sharing)]
     [Arguments(Feature.AiPlanner)]
     [Arguments(Feature.Backup)]
+    [Arguments(Feature.DeviceSync)]
     public async Task Get_WithOneFeatureDisabled_ReportsOnlyThatFeatureOff(Feature disabled)
     {
         await using var host = TestFactoryHelper.CreateTestFactory(
@@ -45,6 +46,7 @@ public class FeaturesControllerTests(PostgresApiFactory factory)
         await Assert.That(features.Sharing).IsEqualTo(disabled != Feature.Sharing);
         await Assert.That(features.AiPlanner).IsEqualTo(disabled != Feature.AiPlanner);
         await Assert.That(features.Backup).IsEqualTo(disabled != Feature.Backup);
+        await Assert.That(features.DeviceSync).IsEqualTo(disabled != Feature.DeviceSync);
     }
 
     // The point of the endpoint: a client can ask what an instance offers before it has credentials

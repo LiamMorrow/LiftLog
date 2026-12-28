@@ -1,7 +1,8 @@
 # Backends
 
-LiftLog's three remote features - the social feed, the AI planner, and automatic remote backup - each
-point at a **backend**. By default all three use the one run at `api.liftlog.online`. You can add
+LiftLog's four remote features - the social feed, the AI planner, automatic remote backup, and device
+sync - each point at a **backend**. By default the feed, the AI planner and device sync use the one run at
+`api.liftlog.online`. You can add
 your own and assign features to your backend individually: your feed on our server and your backups on yours is
 a perfectly valid setup.
 
@@ -17,8 +18,8 @@ server itself.
 | Type    | `LiftLog backend` or `Backup endpoint only` - see below. |
 | Headers | Sent with every request. Free-form name/value pairs.     |
 
-The built-in **LiftLog** backend is always present and cannot be edited or deleted. It serves the feed
-and the AI planner.
+The built-in **LiftLog** backend is always present and cannot be edited or deleted. It serves the feed,
+the AI planner and device sync.
 
 ### The two types
 
@@ -49,6 +50,11 @@ screen.
 ### AI planner
 
 Pro unlocks the planner **we** host. Pro is not required for the planner on your own LiftLog server.
+
+### Device sync
+
+All of a person's devices need to use the same device sync backend. The backend can't be changed while device
+sync is on. See [DeviceSync.md](./DeviceSync.md).
 
 ### Feed - moving it destroys your account
 

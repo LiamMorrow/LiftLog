@@ -28,6 +28,8 @@ work to find the docs relevant to your area, and update it whenever you add, rem
   the inbox message types, live workouts (what friends see while you train), key rotation, repairing
   friendships that drift out of sync, at-least-once inbox delivery, what is and isn't visible to the
   server, and the end-to-end encryption model (AES-GCM payloads, RSA-PSS signatures).
+- [DeviceSync.md](./DeviceSync.md) - the protocol that syncs one person's devices:
+  the keys, pairing by QR code, replacing the new device's data, the initial sync, the message types, how big messages are split, and removing a device.
 - [Progression.md](./Progression.md) - how last session's
   numbers carry into today (and why weight carries but reps usually do not), and how the progressive
   overload rules move them. Covers rule order, limits and starting over, rules that can never run, and

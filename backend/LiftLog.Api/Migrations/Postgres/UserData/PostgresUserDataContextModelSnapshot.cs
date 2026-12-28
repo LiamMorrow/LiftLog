@@ -22,6 +22,73 @@ namespace LiftLog.Api.Migrations.Postgres.UserData
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LiftLog.Api.Models.DeviceSync.DeviceSyncEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("HashedInboxToken")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("hashed_inbox_token");
+
+                    b.Property<string>("HashedSecret")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("hashed_secret");
+
+                    b.Property<DateTimeOffset>("LastConnected")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_connected");
+
+                    b.HasKey("Id")
+                        .HasName("pk_device_sync_devices");
+
+                    b.HasIndex("LastConnected")
+                        .HasDatabaseName("ix_device_sync_devices_last_connected");
+
+                    b.ToTable("device_sync_devices", (string)null);
+                });
+
+            modelBuilder.Entity("LiftLog.Api.Models.DeviceSync.DeviceSyncInboxMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("device_id");
+
+                    b.Property<byte[]>("EncryptedMessage")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_message");
+
+                    b.Property<string>("ReplaceKey")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("replace_key");
+
+                    b.HasKey("Id")
+                        .HasName("pk_device_sync_inbox_messages");
+
+                    b.HasIndex("DeviceId", "ReplaceKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_device_sync_inbox_messages_device_id_replace_key");
+
+                    b.ToTable("device_sync_inbox_messages", (string)null);
+                });
+
             modelBuilder.Entity("LiftLog.Api.Models.SharedItem", b =>
                 {
                     b.Property<string>("Id")
@@ -233,6 +300,18 @@ namespace LiftLog.Api.Migrations.Postgres.UserData
                         .HasDatabaseName("ix_user_inbox_items_user_id");
 
                     b.ToTable("user_inbox_items", (string)null);
+                });
+
+            modelBuilder.Entity("LiftLog.Api.Models.DeviceSync.DeviceSyncInboxMessage", b =>
+                {
+                    b.HasOne("LiftLog.Api.Models.DeviceSync.DeviceSyncEntity", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_sync_inbox_messages_device_sync_devices_device_id");
+
+                    b.Navigation("Device");
                 });
 
             modelBuilder.Entity("LiftLog.Api.Models.SharedItem", b =>

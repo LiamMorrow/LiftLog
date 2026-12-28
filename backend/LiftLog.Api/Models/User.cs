@@ -9,7 +9,6 @@ public class User
 
     public string UserLookup { get; set; } = null!;
 
-    // Hashed and salted password used for authentication
     public string HashedPassword { get; set; } = null!;
 
     public DateTimeOffset LastAccessed { get; set; }

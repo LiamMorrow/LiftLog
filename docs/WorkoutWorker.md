@@ -133,6 +133,8 @@ its last set, and auto-finish only happens where the user cannot see the workout
   the app computed, and the worker sends `WorkoutAutoFinishDueEvent` back once that time passes. The app
   re-checks and finishes the workout, which ends the worker as usual.
 
+If the workout is shared with other devices, [device sync](./DeviceSync.md#workout-in-progress) decides which device finishes it.
+
 A running cardio timer holds the workout open, and the app never auto-finishes a workout while the app is in the
 foreground.
 

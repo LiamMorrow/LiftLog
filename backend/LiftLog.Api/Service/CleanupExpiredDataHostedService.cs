@@ -10,6 +10,7 @@ public class CleanupExpiredDataHostedService(
 ) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(60);
+    private static readonly TimeSpan MaxDeviceSyncInactivity = TimeSpan.FromDays(90);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -34,11 +35,16 @@ public class CleanupExpiredDataHostedService(
             var now = DateTimeOffset.UtcNow;
 
             await db.UserEvents.Where(e => e.Expiry < now).ExecuteDeleteAsync(stoppingToken);
+
+            var oldestActiveConnection = now - MaxDeviceSyncInactivity;
+            await db
+                .DeviceSyncDevices.Where(d => d.LastConnected < oldestActiveConnection)
+                .ExecuteDeleteAsync(stoppingToken);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            // Expiring old events is housekeeping. Failing it must not take the API down.
-            logger.LogError(e, "Failed to delete expired user events");
+            // Deleting expired data is housekeeping. Failing it must not take the API down.
+            logger.LogError(e, "Failed to delete expired data");
         }
     }
 }
