@@ -1,5 +1,5 @@
-import { RsaPublicKey } from '@/models/encryption-models';
-import { base64UrlToUint8Array, uint8ArrayToBase64Url } from '@/utils/base64';
+import { RsaPublicKey } from '@liftlog/models/encryption-models';
+import { base64UrlToUint8Array, uint8ArrayToBase64Url } from '@liftlog/models/utils/base64';
 
 export interface PairingLink {
   deviceSyncId: string;

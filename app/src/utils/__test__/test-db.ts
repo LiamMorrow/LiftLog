@@ -1,5 +1,5 @@
-import { writeSession } from '@/db/sessions';
-import { Session } from '@/models/session-models';
+import { writeSession } from '@liftlog/database/sessions';
+import { Session } from '@liftlog/models/session-models';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';

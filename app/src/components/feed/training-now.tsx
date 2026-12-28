@@ -10,7 +10,7 @@ import { getFeedItemHref } from '@/components/feed/feed-item';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { LIVE_CLOCK_INTERVAL_MS, useLiveLabel } from '@/hooks/useLiveLabel';
 import { useNow } from '@/hooks/useNow';
-import { LiveSessionUserEvent } from '@/models/feed-models';
+import { LiveSessionUserEvent } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { selectLiveSessions } from '@/store/feed';
 import { useTranslate } from '@tolgee/react';

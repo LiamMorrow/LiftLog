@@ -30,8 +30,8 @@ import {
 } from '@/store/backends';
 import { removeFriendsWithInvalidSecrets, toFeedItemAsync } from '@/store/feed/feed-items-effects';
 import { publishActiveSessionLive } from '@/store/feed/live-session-effects';
-import { LiveSessionUserEvent } from '@/models/feed-models';
-import { LiveFrameResponse } from '@/models/feed-api-models';
+import { LiveSessionUserEvent } from '@liftlog/models/feed-models';
+import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
 import { EncryptionService } from '@/services/encryption-service';
 
 /** A burst of cheers arrives as a burst of nudges, which one inbox fetch can answer. */

@@ -1,4 +1,4 @@
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { File, Paths } from 'expo-file-system';
 
 export class KeyValueStore {

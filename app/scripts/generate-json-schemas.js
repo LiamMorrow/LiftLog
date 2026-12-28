@@ -4,7 +4,7 @@ const tsj = require('ts-json-schema-generator');
 const fs = require('fs');
 const { join, dirname } = require('node:path');
 
-const modelsDir = join(__dirname, '../src/models');
+const modelsDir = join(__dirname, '../packages/models/src');
 const docsSchemasPath = join(__dirname, '../../docs/schemas/');
 const planBuilderSkillDir = join(__dirname, '../../plugins/liftlog-plan-builder/skills/create-liftlog-plan');
 // Create schemas for storage

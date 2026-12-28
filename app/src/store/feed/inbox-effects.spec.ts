@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { INBOX_SEEN_RETENTION_MS } from '@/store/feed/inbox-effects';
 import { fetchFeedItems, fetchInboxItems, removeFriends, setIdentity, upsertReceivedReactions } from '@/store/feed';
-import { FeedIdentity, MAX_REACTIONS_PER_SENDER_PER_EVENT, ReceivedReaction } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity, MAX_REACTIONS_PER_SENDER_PER_EVENT, ReceivedReaction } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
-import { feedInboxQueueSchema, feedInboxSeenSchema } from '@/db/schema';
+import { feedInboxQueueSchema, feedInboxSeenSchema } from '@liftlog/database/schema';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { deliver, identity, inbox, InboxTestBed, makeInboxTestBed } from '@/store/feed/__test__/inbox-harness';
 

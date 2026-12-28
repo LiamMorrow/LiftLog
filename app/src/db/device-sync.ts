@@ -7,7 +7,7 @@ import {
   deviceSyncRemovedDevicesSchema,
   deviceSyncSchema,
   deviceSyncUnsentRecordsSchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import {
   DeviceSyncDriftCheck,
   DeviceSyncIdentity,
@@ -16,23 +16,23 @@ import {
   DeviceSyncReceiver,
   FeedAccountToDelete,
   InitialSyncPairingState,
-} from '@/models/device-sync-models';
-import { AesKey } from '@/models/encryption-models';
-import { AnyVersionDeviceSyncMessageJSON } from '@/models/storage/versions/any';
+} from '@liftlog/models/device-sync-models';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { AnyVersionDeviceSyncMessageJSON } from '@liftlog/models/storage/versions/any';
 import {
   fromAesKeyJSON,
   fromBase64Uint8ArrayJSON,
   toAesKeyJSON,
   toBase64Uint8ArrayJSON,
-} from '@/models/storage/versions/latest';
-import { fromJsonBytes } from '@/services/encryption-service';
+} from '@liftlog/models/storage/versions/latest';
+import { fromJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { Duration, Instant } from '@js-joda/core';
 import { and, asc, count, eq, isNull, lt, or } from 'drizzle-orm';
-import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
+import { Database } from '@liftlog/database/database';
 
 const UnfinishedMessageLifetime = Duration.ofDays(7);
 
-export function readDeviceSync(db: ExpoSQLiteDatabase) {
+export function readDeviceSync(db: Database) {
   const row = db.select().from(deviceSyncSchema).get();
   if (!row) {
     return undefined;
@@ -66,7 +66,7 @@ export function readDeviceSync(db: ExpoSQLiteDatabase) {
 }
 
 export function writeDeviceSyncIdentity(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   identity: DeviceSyncIdentity,
   pairingState: InitialSyncPairingState | undefined,
 ) {
@@ -83,24 +83,24 @@ export function writeDeviceSyncIdentity(
     .run();
 }
 
-export function writePairingState(db: ExpoSQLiteDatabase, pairingState: InitialSyncPairingState | undefined) {
+export function writePairingState(db: Database, pairingState: InitialSyncPairingState | undefined) {
   db.update(deviceSyncSchema)
     .set({ pairingState: pairingState ?? null })
     .run();
 }
 
-export function readFeedAccountToDelete(db: ExpoSQLiteDatabase): FeedAccountToDelete | undefined {
+export function readFeedAccountToDelete(db: Database): FeedAccountToDelete | undefined {
   const row = db.select({ account: deviceSyncSchema.feedAccountToDelete }).from(deviceSyncSchema).get();
   return row?.account ?? undefined;
 }
 
-export function writeFeedAccountToDelete(db: ExpoSQLiteDatabase, account: FeedAccountToDelete | undefined) {
+export function writeFeedAccountToDelete(db: Database, account: FeedAccountToDelete | undefined) {
   db.update(deviceSyncSchema)
     .set({ feedAccountToDelete: account ?? null })
     .run();
 }
 
-export function writeDeviceSyncReceiver(db: ExpoSQLiteDatabase, receiver: DeviceSyncReceiver) {
+export function writeDeviceSyncReceiver(db: Database, receiver: DeviceSyncReceiver) {
   const values = {
     name: receiver.name,
     aesKey: toAesKeyJSON(receiver.aesKey),
@@ -112,7 +112,7 @@ export function writeDeviceSyncReceiver(db: ExpoSQLiteDatabase, receiver: Device
     .run();
 }
 
-export function deleteDeviceSyncReceiver(tx: ExpoSQLiteDatabase, deviceSyncId: string) {
+export function deleteDeviceSyncReceiver(tx: Database, deviceSyncId: string) {
   tx.delete(deviceSyncOutboxSchema).where(eq(deviceSyncOutboxSchema.receiverDeviceSyncId, deviceSyncId)).run();
   tx.delete(deviceSyncUnsentRecordsSchema)
     .where(eq(deviceSyncUnsentRecordsSchema.receiverDeviceSyncId, deviceSyncId))
@@ -121,7 +121,7 @@ export function deleteDeviceSyncReceiver(tx: ExpoSQLiteDatabase, deviceSyncId: s
 }
 
 export function enqueueDeviceSyncMessage(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   receiverDeviceSyncId: string,
   contents: DeviceSyncMessageContents,
   encryptionKey?: AesKey,
@@ -135,7 +135,7 @@ export function enqueueDeviceSyncMessage(
     .run();
 }
 
-export function readReceiversToCheckForDrift(db: ExpoSQLiteDatabase, lastCheckedBefore: Instant): string[] {
+export function readReceiversToCheckForDrift(db: Database, lastCheckedBefore: Instant): string[] {
   const { deviceSyncId, lastDriftCheckAtMs } = deviceSyncReceiversSchema;
   return db
     .select({ id: deviceSyncId })
@@ -146,7 +146,7 @@ export function readReceiversToCheckForDrift(db: ExpoSQLiteDatabase, lastChecked
 }
 
 export function enqueueDriftCheck(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   receiverDeviceSyncId: string,
   driftCheck: DeviceSyncDriftCheck,
   now: Instant,
@@ -158,7 +158,7 @@ export function enqueueDriftCheck(
     .run();
 }
 
-export function readOldestQueuedMessageId(db: ExpoSQLiteDatabase): string | undefined {
+export function readOldestQueuedMessageId(db: Database): string | undefined {
   return db
     .select({ messageId: deviceSyncInboxQueueSchema.messageId })
     .from(deviceSyncInboxQueueSchema)
@@ -168,7 +168,7 @@ export function readOldestQueuedMessageId(db: ExpoSQLiteDatabase): string | unde
 }
 
 /** The receiver only switches to its new key once it has received the messages that are already queued. */
-export function keepKeyOfQueuedMessages(tx: ExpoSQLiteDatabase, { deviceSyncId, aesKey }: DeviceSyncReceiver) {
+export function keepKeyOfQueuedMessages(tx: Database, { deviceSyncId, aesKey }: DeviceSyncReceiver) {
   tx.update(deviceSyncOutboxSchema)
     .set({ encryptionKey: toAesKeyJSON(aesKey) })
     .where(
@@ -178,7 +178,7 @@ export function keepKeyOfQueuedMessages(tx: ExpoSQLiteDatabase, { deviceSyncId, 
 }
 
 export function writeRemovedDevice(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   removedDeviceSyncId: string,
   { identity, receivers }: { identity: DeviceSyncIdentity; receivers: Record<string, DeviceSyncReceiver> },
 ) {
@@ -192,7 +192,7 @@ export function writeRemovedDevice(
 
 /** Saves the part. The last part to arrive moves the whole message to the inbox queue. */
 export function saveDeviceSyncMessagePart(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   { messageId, partIndex, partCount, data }: DeviceSyncMessagePart,
 ) {
   const now = Instant.now();
@@ -234,7 +234,7 @@ function joinBytes(chunks: Uint8Array[]): Uint8Array {
   return joined;
 }
 
-export function clearDeviceSync(tx: ExpoSQLiteDatabase) {
+export function clearDeviceSync(tx: Database) {
   tx.delete(deviceSyncOutboxSchema).run();
   tx.delete(deviceSyncInboxQueueSchema).run();
   tx.delete(deviceSyncInboxPartsSchema).run();

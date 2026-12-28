@@ -1,4 +1,4 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
 import { selectActiveSession } from '@/store/stored-sessions';
 import { useStartWorkout } from '@/hooks/useStartWorkout';

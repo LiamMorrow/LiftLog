@@ -3,7 +3,7 @@ import { importBackupData, importFromExternal, selectPreferredWeightUnit } from 
 import { AddEffectFn } from '@/store/store';
 import { setStatsIsDirty } from '@/store/stats';
 import { getExternalImporter } from '@/services/csv-import';
-import { readExistingSessionIds } from '@/db/sessions';
+import { readExistingSessionIds } from '@liftlog/database/sessions';
 
 export function addImportExternalEffects(addEffect: AddEffectFn) {
   addEffect(

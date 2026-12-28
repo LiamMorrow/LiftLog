@@ -30,7 +30,7 @@ import {
   Rest,
   TimeCardioTarget,
   WeightedExerciseBlueprint,
-} from '@/models/blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import { useAppSelector } from '@/store';
 import { assertUnreachable } from '@/utils/assert-unreachable';
 import { KeysOfType } from '@/utils/types';
@@ -43,7 +43,7 @@ import { AppText } from '@/components/foundation/app-text';
 import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 import { clearCardioSetEdit } from '@/store/app';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 const distanceUnitOptions = DistanceUnits.map((value) => ({
   value,

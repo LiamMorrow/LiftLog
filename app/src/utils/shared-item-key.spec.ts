@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AesKey } from '@/models/encryption-models';
+import { AesKey } from '@liftlog/models/encryption-models';
 import { EncryptionService } from '@/services/encryption-service';
 import { fromSharedItemKeyFragment, toSharedItemKeyFragment } from '@/utils/shared-item-key';
 

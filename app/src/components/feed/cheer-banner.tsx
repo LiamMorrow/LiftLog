@@ -5,7 +5,7 @@ import { AppText } from '@/components/foundation/app-text';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import CloseIcon from '@expo/material-symbols/close.xml';
-import { ReceivedReaction } from '@/models/feed-models';
+import { ReceivedReaction } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { useTranslate } from '@tolgee/react';
 import { useEffect, useRef, useState } from 'react';

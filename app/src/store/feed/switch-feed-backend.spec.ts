@@ -4,16 +4,16 @@ import { applyFeedEffects } from '@/store/feed/effects';
 import { feedReducer, clearFeedState, createFeedIdentity, resetFeedAccount, setIdentity } from '@/store/feed';
 import { combineReducers } from '@reduxjs/toolkit';
 import { createTestDb } from '@/utils/__test__/test-db';
-import { enqueueOutboxMessages } from '@/db/feed-outbox';
+import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
 import {
   feedInboxSeenSchema,
   feedOutboxSchema,
   feedRevokedFollowSecretsSchema,
   feedUnpublishedSessionsSchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
-import { FeedIdentity } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { ApiResult, ApiErrorType } from '@/services/api-error';
 
 function makeIdentity(): FeedIdentity {

@@ -5,7 +5,7 @@ import RemoveIcon from '@expo/material-symbols/remove.xml';
 import AddIcon from '@expo/material-symbols/add.xml';
 import ExposureIcon from '@expo/material-symbols/exposure.xml';
 import { spacing } from '@/hooks/useAppTheme';
-import { shortFormatWeightUnit, Weight, WeightUnit } from '@/models/weight';
+import { shortFormatWeightUnit, Weight, WeightUnit } from '@liftlog/models/weight';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 

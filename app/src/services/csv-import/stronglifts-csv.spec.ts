@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getImportForStrongLifts } from '@/services/csv-import';
 import { parseStrongLiftsCsv } from '@/services/csv-import/stronglifts-csv';
 import { csvImportFixtureBytes, readCsvImportFixture } from '@/services/csv-import/__test__/fixtures';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 
 function importSample(csv?: string) {
   return getImportForStrongLifts(

@@ -17,11 +17,11 @@ import {
   CreateSharedItemRequest,
   CreateSharedItemResponse,
   GetSharedItemResponse,
-} from '@/models/feed-api-models';
+} from '@liftlog/models/feed-api-models';
 import { ApiResult } from '@/services/api-error';
 import { BackendApiService, Base64Response, RequestTarget } from '@/services/backend-api-service';
 import type { RootState } from '@/store/store';
-import { base64ToUint8Array } from '@/utils/base64';
+import { base64ToUint8Array } from '@liftlog/models/utils/base64';
 
 export class FeedApiService extends BackendApiService {
   constructor(getState: () => RootState) {

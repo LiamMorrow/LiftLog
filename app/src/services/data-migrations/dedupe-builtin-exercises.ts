@@ -1,9 +1,9 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { eq } from 'drizzle-orm';
 import { KeyValueStore } from '../key-value-store';
-import { dataMigrationsSchema, exercisesSchema } from '@/db/schema';
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { exerciseDescriptorMigrations } from '@/models/storage/versions/migrations';
+import { dataMigrationsSchema, exercisesSchema } from '@liftlog/database/schema';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
 import { loadCanonicalBuiltInExercises } from '@/services/exercise-catalog';
 
 export const dedupeBuiltInExercisesDataMigration = 'DEDUPE_BUILTIN_EXERCISES';

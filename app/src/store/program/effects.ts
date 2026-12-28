@@ -1,6 +1,6 @@
-import { BuiltInPrograms } from '@/models/built-in-programs';
-import { RemoteData } from '@/models/remote';
-import { ProgramBlueprint } from '@/models/blueprint-models';
+import { BuiltInPrograms } from '@liftlog/models/built-in-programs';
+import { RemoteData } from '@liftlog/models/remote';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
 import { AddEffectFn, AppDispatch, RootState } from '@/store/store';
 import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import {
@@ -13,13 +13,13 @@ import {
   setSavedPlans,
   setUpcomingSessions,
 } from '@/store/program';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { AsyncStream } from 'data-async-iterators';
 import { Logger } from '@/services/logger';
 import { activeProgramRecord, SyncedRecordId, toRecordIds } from '@/db/device-sync-records';
-import { programsSchema } from '@/db/schema';
-import { toLocalDateJSON } from '@/models/storage/versions/latest';
-import { programBlueprintMigrations } from '@/models/storage/versions/migrations';
+import { programsSchema } from '@liftlog/database/schema';
+import { toLocalDateJSON } from '@liftlog/models/storage/versions/latest';
+import { programBlueprintMigrations } from '@liftlog/models/storage/versions/migrations';
 import { LocalDate } from '@js-joda/core';
 import { toRecord } from '@/utils/reduce';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';

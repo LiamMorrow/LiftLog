@@ -1,4 +1,4 @@
-import { BackupData } from '@/models/backup';
+import { BackupData } from '@liftlog/models/backup';
 import { CsvImportOptions, sessionsFromNormalized } from '@/services/csv-import/csv-to-sessions';
 import { fitNotesRowsToNormalized, parseFitNotesCsv } from '@/services/csv-import/fitnotes-csv';
 import { parseStrongLiftsCsv, strongLiftsRowsToNormalized } from '@/services/csv-import/stronglifts-csv';

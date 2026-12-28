@@ -1,6 +1,6 @@
 import { cell, parseCsvTable, parseOptionalNumber } from '@/services/csv-import/csv-parse-utils';
 import { CsvImportOptions, NormalizedImportSession } from '@/services/csv-import/csv-to-sessions';
-import { Weight, WeightUnit } from '@/models/weight';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
 import { DateTimeFormatter, LocalDate } from '@js-joda/core';
 
 /** One exercise row from a StrongLifts CSV export (sets already expanded). */

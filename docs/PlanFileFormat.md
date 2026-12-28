@@ -161,7 +161,7 @@ Validating is worth doing, because when a field is wrong the app will only tell 
 
 ## Regenerating the schema
 
-Both the schema and the validator are generated from `app/src/models/storage/versions/latest/blueprint.ts`. After changing `blueprint.ts`:
+Both the schema and the validator are generated from `app/packages/models/src/storage/versions/latest/blueprint.ts`. After changing `blueprint.ts`:
 
 ```bash
 cd app && npm run json-schema

@@ -1,4 +1,4 @@
-import { ResolvedBackendForFeature } from '@/models/backend';
+import { ResolvedBackendForFeature } from '@liftlog/models/backend';
 import { HubConnectionBuilder, IRetryPolicy } from '@microsoft/signalr';
 
 export class HubConnectionFactory {

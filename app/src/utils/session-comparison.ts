@@ -1,6 +1,6 @@
-import { MovementKey } from '@/models/blueprint-models';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
-import { Weight } from '@/models/weight';
+import { MovementKey } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
 import BigNumber from 'bignumber.js';
 
 export type ExerciseMeasure =

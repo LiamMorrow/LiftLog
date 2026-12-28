@@ -47,6 +47,6 @@ Importing the result adds a _new_ plan rather than overwriting the original, so 
 | `skills/create-liftlog-plan/scripts/validate-plan.mjs`       | Validator. No dependencies, no network. Generated - see below. |
 | `skills/create-liftlog-plan/examples/`                       | A weighted plan and a cardio plan.                             |
 
-`ProgramBlueprint.json` and `validate-plan.mjs` are **generated** from the app's TypeScript models by `cd app && npm run json-schema`. Don't edit them by hand; change `app/src/models/storage/versions/latest/blueprint.ts` and regenerate.
+`ProgramBlueprint.json` and `validate-plan.mjs` are **generated** from the app's TypeScript models by `cd app && npm run json-schema`. Don't edit them by hand; change `app/packages/models/src/storage/versions/latest/blueprint.ts` and regenerate.
 
 For the format itself, see [docs/PlanFileFormat.md](../../docs/PlanFileFormat.md).

@@ -1,6 +1,6 @@
-import { DeviceSyncMessageResponse } from '@/models/device-sync-api-models';
-import { DeviceSyncIdentity, DeviceSyncReceiver, InitialSyncPairingState } from '@/models/device-sync-models';
-import { AesKey, RsaKeyPair } from '@/models/encryption-models';
+import { DeviceSyncMessageResponse } from '@liftlog/models/device-sync-api-models';
+import { DeviceSyncIdentity, DeviceSyncReceiver, InitialSyncPairingState } from '@liftlog/models/device-sync-models';
+import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
 import { selectBackendForFeature } from '@/store/backends';
 import type { RootState } from '@/store/store';
 import { PairingLink, toPairingUrl } from '@/utils/pairing-link';

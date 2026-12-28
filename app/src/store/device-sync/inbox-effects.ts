@@ -1,6 +1,6 @@
 import { saveDeviceSyncMessagePart } from '@/db/device-sync';
-import { DeviceSyncMessageResponse } from '@/models/device-sync-api-models';
-import { DeviceSyncMessagePart } from '@/models/device-sync-models';
+import { DeviceSyncMessageResponse } from '@liftlog/models/device-sync-api-models';
+import { DeviceSyncMessagePart } from '@liftlog/models/device-sync-models';
 import { ApiErrorType } from '@/services/api-error';
 import {
   deviceSyncMessageReceived,

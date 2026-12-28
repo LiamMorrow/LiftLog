@@ -3,9 +3,9 @@ import { Instant } from '@js-joda/core';
 import { FeedFollowService } from '@/services/feed-follow-service';
 import { EncryptionService } from '@/services/encryption-service';
 import { FeedApiService } from '@/services/feed-api';
-import { FeedIdentity } from '@/models/feed-models';
-import { AesKey } from '@/models/encryption-models';
-import { fromAesKeyJSON, FriendKeysJSON } from '@/models/storage/versions/latest';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { fromAesKeyJSON, FriendKeysJSON } from '@liftlog/models/storage/versions/latest';
 
 function capturingService(signatureLength = 1) {
   let sentBytes: Uint8Array | undefined;

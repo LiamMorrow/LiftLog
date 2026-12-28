@@ -4,7 +4,7 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { SegmentedList, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { BackendHeader, isSecretHeader } from '@/models/backend';
+import { BackendHeader, isSecretHeader } from '@liftlog/models/backend';
 import { useTranslate } from '@tolgee/react';
 import { AppText } from '@/components/foundation/app-text';
 

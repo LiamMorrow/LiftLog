@@ -1,4 +1,4 @@
-import { Backend } from '@/models/backend';
+import { Backend } from '@liftlog/models/backend';
 import { backupProbeHeader, probeBackendFeatures, probeBackupEndpoint } from '@/services/backend-probe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

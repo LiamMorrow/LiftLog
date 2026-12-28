@@ -1,4 +1,4 @@
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 export type StatAxis = 'reps' | 'load';
 

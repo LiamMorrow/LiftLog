@@ -1,5 +1,5 @@
-import { backendHeaderRecord, backupUrl } from '@/models/backend';
-import { RemoteData } from '@/models/remote';
+import { backendHeaderRecord, backupUrl } from '@liftlog/models/backend';
+import { RemoteData } from '@liftlog/models/remote';
 import { selectBackendForFeature } from '@/store/backends';
 import { AddEffectFn, RootState } from '@/store/store';
 import { executeRemoteBackup, remoteBackupSucceeded, setLastBackup } from '@/store/settings';

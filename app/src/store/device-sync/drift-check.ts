@@ -11,8 +11,8 @@ import {
   DeviceSyncRecordType,
   DeviceSyncRecordVersions,
   RecordVersion,
-} from '@/models/device-sync-models';
-import { toJsonBytes } from '@/services/encryption-service';
+} from '@liftlog/models/device-sync-models';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { flushDeviceSyncOutbox } from '@/store/device-sync';
 import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
 import { toUrlSafeHexString } from '@/utils/to-url-safe-hex-string';

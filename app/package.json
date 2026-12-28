@@ -32,6 +32,8 @@
     "@js-joda/core": "^6.1.0",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@legendapp/list": "^3.7.0",
+    "@liftlog/database": "*",
+    "@liftlog/models": "*",
     "@microsoft/signalr": "^10.0.0",
     "@pchmn/expo-material3-theme": "^1.4.0",
     "@reduxjs/toolkit": "^2.11.2",
@@ -122,6 +124,9 @@
     "vitest": "^5.1.0"
   },
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "expo": {
     "autolinking": {
       "android": {

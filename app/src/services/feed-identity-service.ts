@@ -1,7 +1,7 @@
 import { FeedApiService } from './feed-api';
-import { EncryptionService, joinNonceAndCiphertext } from './encryption-service';
-import { FeedIdentity } from '@/models/feed-models';
-import { PutUserDataRequest } from '@/models/feed-api-models';
+import { EncryptionService, joinNonceAndCiphertext } from '@/services/encryption-service';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { PutUserDataRequest } from '@liftlog/models/feed-api-models';
 import { ApiResult } from '@/services/api-error';
 import { match } from 'ts-pattern';
 

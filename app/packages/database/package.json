@@ -1,0 +1,16 @@
+{
+  "name": "@liftlog/database",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./drizzle/migrations": "./src/drizzle/migrations.js",
+    "./js-migrations": "./src/js-migrations/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@js-joda/core": "^6.1.0",
+    "@liftlog/models": "*",
+    "drizzle-orm": "^0.45.2",
+    "linq": "^4.0.3"
+  }
+}

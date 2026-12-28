@@ -1,15 +1,15 @@
-import { writeBackendAssignment } from '@/db/backends';
+import { writeBackendAssignment } from '@liftlog/database/backends';
 import { readDeviceSync } from '@/db/device-sync';
 import { endSyncedWorkout, readFeedAccount, toRecordIds } from '@/db/device-sync-records';
-import { upsert } from '@/db/helpers';
-import { readActiveProgramId, readPrograms, setActiveProgram, writeProgram } from '@/db/programs';
+import { upsert } from '@liftlog/database/helpers';
+import { readActiveProgramId, readPrograms, setActiveProgram, writeProgram } from '@liftlog/database/programs';
 import {
   deviceSyncInboxQueueSchema,
   deviceSyncReceiversSchema,
   deviceSyncRecordsSchema,
   exercisesSchema,
   feedIdentitySchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import {
   deleteSession,
   readSession,
@@ -17,19 +17,19 @@ import {
   readSessionsBetween,
   setActiveSession,
   writeSession,
-} from '@/db/sessions';
-import { ProgramBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
+} from '@liftlog/database/sessions';
+import { ProgramBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import {
   CreateDeviceSyncDeviceRequest,
   DeviceSyncMessageResponse,
   GetDeviceSyncMessagesRequest,
   GetDeviceSyncMessagesResponse,
   PutDeviceSyncMessageRequest,
-} from '@/models/device-sync-api-models';
-import { builtInBackendId } from '@/models/backend';
-import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@/models/exercise-models';
-import { FeedIdentity } from '@/models/feed-models';
-import { EmptySession, RecordedWeightedExercise, Session } from '@/models/session-models';
+} from '@liftlog/models/device-sync-api-models';
+import { builtInBackendId } from '@liftlog/models/backend';
+import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { EmptySession, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
 import { DeviceSyncEncryptionService } from '@/services/device-sync-encryption-service';
 import { EncryptionService } from '@/services/encryption-service';

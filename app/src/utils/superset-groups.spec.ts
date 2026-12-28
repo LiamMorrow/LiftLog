@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { createExerciseBlueprint, makeCardioBlueprint, makeSession } from '@/models/session-models/__test__/helpers';
+import {
+  createExerciseBlueprint,
+  makeCardioBlueprint,
+  makeSession,
+} from '@liftlog/models/session-models/__test__/helpers';
 import { groupSupersets } from './superset-groups';
 
 const labels = (supersetFlags: boolean[]) =>

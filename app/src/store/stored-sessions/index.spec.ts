@@ -23,12 +23,16 @@ import {
   setBuiltInExercises,
   setHiddenBuiltInIds,
 } from '@/store/stored-sessions';
-import { SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
-import { Weight } from '@/models/weight';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { UnknownAction } from '@reduxjs/toolkit';
-import { emptyPotentialSet, filledPotentialSet, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import {
+  emptyPotentialSet,
+  filledPotentialSet,
+  makeWeightedBlueprint,
+} from '@liftlog/models/session-models/__test__/helpers';
 
 function createSessionWithCompletionTime(sessionDate: LocalDate, completionTime: OffsetDateTime, name: string) {
   const blueprint = new SessionBlueprint(

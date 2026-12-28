@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Duration, OffsetDateTime } from '@js-joda/core';
 import { SessionUpdater, updateCardioSet } from '@/components/workout/session-exercise';
-import { CardioExerciseBlueprint } from '@/models/blueprint-models';
-import { makeCardioSetBlueprint, makeSession } from '@/models/session-models/__test__/helpers';
+import { CardioExerciseBlueprint } from '@liftlog/models/blueprint-models';
+import { makeCardioSetBlueprint, makeSession } from '@liftlog/models/session-models/__test__/helpers';
 
 vi.mock('expo-router', () => ({ useRouter: vi.fn() }));
 vi.mock('@/components/workout/weighted/weighted-exercise', () => ({ default: () => null }));

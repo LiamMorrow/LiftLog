@@ -33,7 +33,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'html', 'json-summary'],
       include: [
-        'src/models/**/*.{ts,tsx}',
+        'packages/*/src/**/*.{ts,tsx}',
         'src/services/**/*.{ts,tsx}',
         'src/store/**/*.{ts,tsx}',
         'src/utils/**/*.{ts,tsx}',
@@ -45,7 +45,7 @@ export default defineConfig({
         'src/**/__tests__/**',
         'src/**/test-assets/**',
         'src/gen/**',
-        'src/drizzle/**',
+        'packages/database/src/drizzle/**',
       ],
     },
   },

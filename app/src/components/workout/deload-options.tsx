@@ -2,7 +2,7 @@ import { PageActions } from '@/components/foundation/page-actions';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { SettingsPage } from '@/components/layout/settings-page';
-import { deloadSession, DeloadStyle } from '@/models/deload';
+import { deloadSession, DeloadStyle } from '@liftlog/models/deload';
 import { useAppSelector } from '@/store';
 import { setDeloadSetsPercent, setDeloadStyle, setDeloadWeightPercent } from '@/store/settings';
 import { updateStoredSession } from '@/store/stored-sessions';

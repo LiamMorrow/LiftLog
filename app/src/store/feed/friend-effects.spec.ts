@@ -16,19 +16,19 @@ import {
   setIdentity,
   shareBackWithFriend,
 } from '@/store/feed';
-import { RemoteData } from '@/models/remote';
-import { AesKey, RsaPublicKey } from '@/models/encryption-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { AesKey, RsaPublicKey } from '@liftlog/models/encryption-models';
 import { EncryptionService } from '@/services/encryption-service';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { addFriendEffects } from '@/store/feed/friend-effects';
 import { feedReducer } from '@/store/feed';
 import { backendsReducer } from '@/store/backends';
-import { builtInBackendId } from '@/models/backend';
+import { builtInBackendId } from '@liftlog/models/backend';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
-import { feedFollowRequestsSchema, feedRevokedFollowSecretsSchema } from '@/db/schema';
-import { readFriends } from '@/db/feed-friends';
-import { enqueueOutboxMessages } from '@/db/feed-outbox';
-import { readFriendRepairs, writeFriendRepairs } from '@/db/feed-friend-repair';
+import { feedFollowRequestsSchema, feedRevokedFollowSecretsSchema } from '@liftlog/database/schema';
+import { readFriends } from '@liftlog/database/feed-friends';
+import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
+import { readFriendRepairs, writeFriendRepairs } from '@liftlog/database/feed-friend-repair';
 import { addRepairEffects } from '@/store/feed/repair-effects';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import {

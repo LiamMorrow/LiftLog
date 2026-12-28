@@ -6,8 +6,12 @@ import { SegmentedListSelect } from '@/components/foundation/segmented-list-sele
 import { CardioExerciseEditor } from '@/components/exercise-editor/cardio-exercise-editor';
 import { ExerciseSearcher } from '@/components/exercises/exercise-searcher';
 import { ResistanceSelect, WeightedExerciseEditor } from '@/components/exercise-editor/weighted-exercise-editor';
-import { CardioExerciseBlueprint, ExerciseBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import {
+  CardioExerciseBlueprint,
+  ExerciseBlueprint,
+  WeightedExerciseBlueprint,
+} from '@liftlog/models/blueprint-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { match, P } from 'ts-pattern';
 import { useDerivedState } from '@/hooks/useDerivedState';
 import { useTranslate } from '@tolgee/react';

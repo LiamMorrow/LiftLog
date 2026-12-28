@@ -1,5 +1,6 @@
+import { formatWeight } from '@/utils/format-weight';
 import { usePreferredWeightSuffix, usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 /**
  * How a chart turns one axis's quantity into a number to plot and a string to show beside it.
@@ -18,7 +19,7 @@ export function useLoadAxis(): QuantityAxis<Weight> {
   const suffix = usePreferredWeightSuffix();
   return {
     toNumber: (value) => value.convertTo(unit).value.toNumber(),
-    format: (value) => value.shortLocaleFormat(0),
+    format: (value) => formatWeight(value, 0),
     formatNumber: (value) => `${value.toFixed(0)}${suffix}`,
   };
 }

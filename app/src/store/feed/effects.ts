@@ -28,7 +28,7 @@ import {
   upsertFeedItems,
   upsertReceivedReactions,
 } from '@/store/feed';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { addSharedItemEffects } from '@/store/feed/shared-item-effects';
 import { showSnackbar } from '@/store/app';
 import { addFeedItemEffects } from '@/store/feed/feed-items-effects';
@@ -49,20 +49,20 @@ import {
   feedRevokedFollowSecretsSchema,
   feedSentReactionsSchema,
   feedUnpublishedSessionsSchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import { eq, inArray, sql } from 'drizzle-orm';
-import { upsert } from '@/db/helpers';
-import { FeedIdentity, ReceivedReaction, SentReaction, SessionUserEvent } from '@/models/feed-models';
+import { upsert } from '@liftlog/database/helpers';
+import { FeedIdentity, ReceivedReaction, SentReaction, SessionUserEvent } from '@liftlog/models/feed-models';
 import { Dispatch } from '@reduxjs/toolkit';
 import { EncryptionService } from '@/services/encryption-service';
 import { Logger } from '@/services/logger';
 import { toRecord } from '@/utils/reduce';
-import { feedIdentityMigrations, sessionUserEventMigrations } from '@/models/storage/versions/migrations';
+import { feedIdentityMigrations, sessionUserEventMigrations } from '@liftlog/models/storage/versions/migrations';
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
-import { readFriends, writeFriends } from '@/db/feed-friends';
-import { enqueueOutboxMessages } from '@/db/feed-outbox';
+import { readFriends, writeFriends } from '@liftlog/database/feed-friends';
+import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
 import { feedAccountRecord, readFeedRecordIds, toRecordIds, uniqueRecordIds } from '@/db/device-sync-records';
-import { wipeFeedTables } from '@/db/wipe-feed-tables';
+import { wipeFeedTables } from '@liftlog/database/wipe-feed-tables';
 import { selectSyncsWithOtherDevices } from '@/store/device-sync';
 import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { createAndStoreFeedIdentity } from '@/store/feed/create-feed-identity';

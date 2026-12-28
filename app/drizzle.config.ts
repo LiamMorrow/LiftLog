@@ -1,8 +1,8 @@
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  schema: './src/db/schema.ts',
-  out: './src/drizzle',
+  schema: './packages/database/src/schema.ts',
+  out: './packages/database/src/drizzle',
   dialect: 'sqlite',
   driver: 'expo',
 });

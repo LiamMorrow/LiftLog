@@ -1,5 +1,5 @@
-import { AesKey } from '@/models/encryption-models';
-import { base64UrlToUint8Array, uint8ArrayToBase64Url } from '@/utils/base64';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { base64UrlToUint8Array, uint8ArrayToBase64Url } from '@liftlog/models/utils/base64';
 
 const CBC_HEX_KEY = /^[0-9a-f]{32}$/i;
 const GCM_BASE64URL_KEY_LENGTH = 22;

@@ -1,10 +1,10 @@
-import { Backend } from '@/models/backend';
+import { Backend } from '@liftlog/models/backend';
 import { LiftLog } from '@/gen/proto';
 import { whatsNewEntries, WhatsNewEntry } from '@/models/whats-new';
 import type { RootState } from '@/store';
-import { BackupData, FeedBackupData } from '@/models/backup';
+import { BackupData, FeedBackupData } from '@liftlog/models/backup';
 import type { ExternalImportFormat } from '@/services/csv-import';
-import { WeightUnit } from '@/models/weight';
+import { WeightUnit } from '@liftlog/models/weight';
 import { createAction, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SQLiteDatabase } from 'expo-sqlite';
 import {

@@ -1,6 +1,6 @@
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import { ExerciseEditor } from '@/components/exercise-editor/exercise-editor';
-import { ExerciseBlueprint } from '@/models/blueprint-models';
+import { ExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { useAppSelector } from '@/store';
 import { selectProgramSessionExercise, updateProgram } from '@/store/program';
 import { useTranslate } from '@tolgee/react';

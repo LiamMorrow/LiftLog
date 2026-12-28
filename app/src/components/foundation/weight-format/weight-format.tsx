@@ -1,6 +1,6 @@
 import { AppText, TextVariant } from '@/components/foundation/app-text';
 import { ColorChoice } from '@/hooks/useAppTheme';
-import { shortFormatWeightUnit, Weight } from '@/models/weight';
+import { shortFormatWeightUnit, Weight } from '@liftlog/models/weight';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 import { useTranslate } from '@tolgee/react';
 import { Text, TextStyle } from 'react-native';

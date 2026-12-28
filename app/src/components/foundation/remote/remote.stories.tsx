@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { fn } from 'storybook/test';
 import { AppText } from '@/components/foundation/app-text';
 import { Remote } from '@/components/foundation/remote';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 
 const meta = {
   title: 'Foundation/Remote',

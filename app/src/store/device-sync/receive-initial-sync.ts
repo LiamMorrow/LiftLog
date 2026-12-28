@@ -15,20 +15,30 @@ import {
   withoutOldChanges,
   writePatch,
 } from '@/db/device-sync-records';
-import { upsert } from '@/db/helpers';
-import { setActiveProgram } from '@/db/programs';
-import { deviceSyncInboxQueueSchema, exercisesSchema } from '@/db/schema';
-import { deleteAllSessions, deleteSession, readActiveSession, setActiveSession, writeSession } from '@/db/sessions';
-import { backendHeaderRecord } from '@/models/backend';
+import { upsert } from '@liftlog/database/helpers';
+import { setActiveProgram } from '@liftlog/database/programs';
+import { deviceSyncInboxQueueSchema, exercisesSchema } from '@liftlog/database/schema';
+import {
+  deleteAllSessions,
+  deleteSession,
+  readActiveSession,
+  setActiveSession,
+  writeSession,
+} from '@liftlog/database/sessions';
+import { backendHeaderRecord } from '@liftlog/models/backend';
 import {
   DeviceSyncFeedBackend,
   DeviceSyncMessage,
   DeviceSyncMessageContents,
   DeviceSyncPairingResult,
-} from '@/models/device-sync-models';
-import { ExerciseDescriptor, fromExerciseDescriptorJSON, toExerciseDescriptorJSON } from '@/models/exercise-models';
-import { deviceSyncMessageMigrations, exerciseDescriptorMigrations } from '@/models/storage/versions/migrations';
-import { UnsupportedVersionError } from '@/models/storage/versions/migrations/migrator';
+} from '@liftlog/models/device-sync-models';
+import {
+  ExerciseDescriptor,
+  fromExerciseDescriptorJSON,
+  toExerciseDescriptorJSON,
+} from '@liftlog/models/exercise-models';
+import { deviceSyncMessageMigrations, exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
+import { UnsupportedVersionError } from '@liftlog/models/storage/versions/migrations/migrator';
 import { ApiErrorType } from '@/services/api-error';
 import { RequestTarget } from '@/services/backend-api-service';
 import { builtInBackend, initializeBackendsStateSlice } from '@/store/backends';

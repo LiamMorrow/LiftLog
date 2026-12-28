@@ -1,6 +1,7 @@
-import { formatRepsTarget, uniformTarget } from '@/models/blueprint-models';
-import { RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { Weight } from '@/models/weight';
+import { formatWeight } from '@/utils/format-weight';
+import { formatRepsTarget, uniformTarget } from '@liftlog/models/blueprint-models';
+import { RecordedExercise, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
 import { formatDistance } from '@/utils/distance';
 import { formatCardioTarget } from '@/utils/format-cardio-target';
 import { formatTimeSpan } from '@/utils/format-time-span';
@@ -59,7 +60,7 @@ export function formatSessionVolume(session: Session): string | undefined {
     }
   }
 
-  return total?.shortLocaleFormat(0);
+  return total && formatWeight(total, 0);
 }
 
 interface SetRun {
@@ -90,7 +91,7 @@ function bodyweightWeightLabel(weight: Weight, bodyweightLabel: string): string 
     return bodyweightLabel;
   }
   const sign = weight.value.isGreaterThan(0) ? '+' : '';
-  return `${bodyweightLabel} ${sign}${weight.shortLocaleFormat()}`;
+  return `${bodyweightLabel} ${sign}${formatWeight(weight)}`;
 }
 
 /**
@@ -135,14 +136,14 @@ function formatPlanned(
 
   // The unit belongs to the range, not to each end of it.
   return heaviest.equals(lightest)
-    ? `${shape} @ ${heaviest.shortLocaleFormat()}`
-    : `${shape} @ ${lightest.shortLocaleFormat()}–${heaviest.shortLocaleFormat()}`;
+    ? `${shape} @ ${formatWeight(heaviest)}`
+    : `${shape} @ ${formatWeight(lightest)}–${formatWeight(heaviest)}`;
 }
 
 /** A signed weight for a bodyweight range end: `+10kg`, `-20kg`. */
 function signedWeight(weight: Weight): string {
   const sign = weight.value.isGreaterThan(0) ? '+' : '';
-  return `${sign}${weight.shortLocaleFormat()}`;
+  return `${sign}${formatWeight(weight)}`;
 }
 
 function weightOf(weight: Weight, showWeight: boolean, usesBodyweight: boolean, bodyweightLabel: string): string {
@@ -152,7 +153,7 @@ function weightOf(weight: Weight, showWeight: boolean, usesBodyweight: boolean, 
   if (usesBodyweight) {
     return bodyweightWeightLabel(weight, bodyweightLabel);
   }
-  return !weight.value.isZero() ? weight.shortLocaleFormat() : '';
+  return !weight.value.isZero() ? formatWeight(weight) : '';
 }
 
 function runsOf(sets: { label: string; weight: string }[]): SetRun[] {

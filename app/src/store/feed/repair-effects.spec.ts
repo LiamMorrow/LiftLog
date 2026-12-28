@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { putFriends, removeFriend, repairFriends } from '@/store/feed';
 import { addRepairEffects } from '@/store/feed/repair-effects';
-import { readFriendRepairs } from '@/db/feed-friend-repair';
-import { Friend } from '@/models/feed-models';
+import { readFriendRepairs } from '@liftlog/database/feed-friend-repair';
+import { Friend } from '@liftlog/models/feed-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { makeInboxTestBed, outboxRows } from '@/store/feed/__test__/inbox-harness';
 

@@ -1,7 +1,11 @@
 import { TitledSection } from '@/components/foundation/titled-section';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
-import { CardioExerciseBlueprint, ExerciseBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
+import {
+  CardioExerciseBlueprint,
+  ExerciseBlueprint,
+  WeightedExerciseBlueprint,
+} from '@liftlog/models/blueprint-models';
 import { useTranslate } from '@tolgee/react';
 
 export function SharedFieldsEditor({

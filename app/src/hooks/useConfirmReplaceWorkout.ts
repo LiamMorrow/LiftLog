@@ -1,5 +1,5 @@
 import { useConfirm } from '@/hooks/useConfirm';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
 import { selectSessionIdToRejoin } from '@/store/device-sync';
 import { selectActiveSession } from '@/store/stored-sessions';

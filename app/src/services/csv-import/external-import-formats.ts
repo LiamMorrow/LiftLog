@@ -1,4 +1,4 @@
-import { BackupData } from '@/models/backup';
+import { BackupData } from '@liftlog/models/backup';
 import { CsvImportOptions } from '@/services/csv-import/csv-to-sessions';
 import { getImportForFitNotes, getImportForStrongLifts } from '@/services/csv-import/importers';
 import type { TranslationKey } from '@tolgee/web';

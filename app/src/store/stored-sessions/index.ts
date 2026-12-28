@@ -1,8 +1,8 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { OffsetDateTime, ZoneId } from '@js-joda/core';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import Enumerable from 'linq';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 
 interface StoredSessionState {
   isHydrated: boolean;

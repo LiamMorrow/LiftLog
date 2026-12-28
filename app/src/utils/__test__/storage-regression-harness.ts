@@ -5,7 +5,7 @@ import { DayOfWeek, LocalDate } from '@js-joda/core';
 import { drizzle, ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { deserializeDatabaseAsync, openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
 import { vi } from 'vitest';
-import { exercisesSchema, programsSchema } from '@/db/schema';
+import { exercisesSchema, programsSchema } from '@liftlog/database/schema';
 import {
   readEarliestSessionDate,
   readExerciseHistory,
@@ -17,11 +17,11 @@ import {
   readSessionsBetween,
   readStartedSessionVolumes,
   writeSession,
-} from '@/db/sessions';
-import { MovementKey, ProgramBlueprint, ProgressionKey } from '@/models/blueprint-models';
-import { ExerciseDescriptor, fromExerciseDescriptorJSON } from '@/models/exercise-models';
-import { RecordedExercise, Session } from '@/models/session-models';
-import { exerciseDescriptorMigrations, programBlueprintMigrations } from '@/models/storage/versions/migrations';
+} from '@liftlog/database/sessions';
+import { MovementKey, ProgramBlueprint, ProgressionKey } from '@liftlog/models/blueprint-models';
+import { ExerciseDescriptor, fromExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
+import { RecordedExercise, Session } from '@liftlog/models/session-models';
+import { exerciseDescriptorMigrations, programBlueprintMigrations } from '@liftlog/models/storage/versions/migrations';
 import { DatabaseImportService } from '@/services/database-import-service';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
 import { SessionService } from '@/services/session-service';

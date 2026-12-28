@@ -1,4 +1,4 @@
-import { isLocalDateRange, isLocalDateRangeEqual, LocalDateRange } from '@/models/time-models';
+import { isLocalDateRange, isLocalDateRangeEqual, LocalDateRange } from '@liftlog/models/time-models';
 import { DayOfWeek, Period } from '@js-joda/core';
 
 export type SelectPickerValue = number | string | Period | undefined | DayOfWeek | LocalDateRange;

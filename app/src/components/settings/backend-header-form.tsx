@@ -17,7 +17,7 @@ import {
   isSecretHeader,
   parseBasicAuthHeaderValue,
   takesBasicAuth,
-} from '@/models/backend';
+} from '@liftlog/models/backend';
 import { useAppSelector } from '@/store';
 import { putBackend } from '@/store/backends';
 import SaveIcon from '@expo/material-symbols/save.xml';

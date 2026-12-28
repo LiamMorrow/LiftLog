@@ -1,10 +1,10 @@
-import { BackendFeature } from '@/models/backend';
+import { BackendFeature } from '@liftlog/models/backend';
 import { ApiErrorType, ApiResult, ResponseError } from '@/services/api-error';
 import { selectBackendForFeature } from '@/store/backends';
 import type { RootState } from '@/store/store';
 import type { FetchResponse } from 'expo/build/winter/fetch/FetchResponse';
 import { fetch } from 'expo/fetch';
-import { uint8ArrayToBase64 } from '@/utils/base64';
+import { uint8ArrayToBase64 } from '@liftlog/models/utils/base64';
 
 export type Base64Response<T> = T extends Uint8Array
   ? string

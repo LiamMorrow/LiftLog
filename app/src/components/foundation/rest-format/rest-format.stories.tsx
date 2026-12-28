@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Duration } from '@js-joda/core';
 import RestFormat from '@/components/foundation/rest-format';
-import { Rest } from '@/models/blueprint-models';
+import { Rest } from '@liftlog/models/blueprint-models';
 
 const meta = {
   title: 'Foundation/RestFormat',

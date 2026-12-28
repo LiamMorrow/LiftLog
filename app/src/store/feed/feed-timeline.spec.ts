@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Instant, LocalDate } from '@js-joda/core';
-import { FeedIdentity, SessionUserEvent } from '@/models/feed-models';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
-import { AesKey, RsaKeyPair } from '@/models/encryption-models';
+import { FeedIdentity, SessionUserEvent } from '@liftlog/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
 import { feedTimeline } from '@/store/feed/feed-timeline';
 
 function identity(overrides: Partial<FeedIdentity> = {}) {

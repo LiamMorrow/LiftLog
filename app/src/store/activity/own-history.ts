@@ -1,9 +1,10 @@
 import { DayOfWeek, LocalDate } from '@js-joda/core';
-import { SessionVolume } from '@/db/sessions';
+import { SessionVolume } from '@liftlog/database/sessions';
 import { VolumeScale } from '@/store/activity/activity-types';
 import { calculateStreak, StreakStats } from '@/store/activity/streak';
 import { volumeScaleOf } from '@/store/activity/volume';
-import { Performance, PersonalRecord, personalRecordsOf } from '@/store/stats/personal-records';
+import { PersonalRecord, personalRecordsOf } from '@/store/stats/personal-records';
+import type { Performance } from '@liftlog/database/performance';
 
 export interface DayActivity {
   sessionCount: number;

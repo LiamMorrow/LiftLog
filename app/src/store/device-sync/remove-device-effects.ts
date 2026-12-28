@@ -5,14 +5,14 @@ import {
   writePairingState,
   writeRemovedDevice,
 } from '@/db/device-sync';
-import { wipeFeedTables } from '@/db/wipe-feed-tables';
+import { wipeFeedTables } from '@liftlog/database/wipe-feed-tables';
 import {
   DeviceSyncIdentity,
   DeviceSyncPatch,
   DeviceSyncReceiver,
   DeviceSyncRemoveDevice,
-} from '@/models/device-sync-models';
-import { AesKey } from '@/models/encryption-models';
+} from '@liftlog/models/device-sync-models';
+import { AesKey } from '@liftlog/models/encryption-models';
 import { showSnackbar } from '@/store/app';
 import {
   deviceSyncReceiverGone,

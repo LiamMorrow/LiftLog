@@ -1,7 +1,7 @@
-import { SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
-import { PotentialSet, RecordedSet, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { Weight, WeightUnit } from '@/models/weight';
-import { uuidFromName } from '@/utils/uuid';
+import { SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
+import { PotentialSet, RecordedSet, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
+import { uuidFromName } from '@liftlog/models/utils/uuid';
 import { LocalDate, LocalTime, ZoneOffset } from '@js-joda/core';
 
 export type CsvImportOptions = {

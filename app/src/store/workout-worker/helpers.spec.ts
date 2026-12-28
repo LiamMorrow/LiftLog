@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { Duration, LocalDate } from '@js-joda/core';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Session } from '@/models/session-models/session';
-import { RestTimer } from '@/models/session-models/rest-timer';
-import { RecordedCardioExercise } from '@/models/session-models/recorded-cardio-exercise';
-import { RecordedWeightedExercise } from '@/models/session-models/recorded-weighted-exercise';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Session } from '@liftlog/models/session-models/session';
+import { RestTimer } from '@liftlog/models/session-models/rest-timer';
+import { RecordedCardioExercise } from '@liftlog/models/session-models/recorded-cardio-exercise';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models/recorded-weighted-exercise';
 import {
   emptyPotentialSet,
   filledPotentialSet,
@@ -13,9 +13,9 @@ import {
   makeRecordedExercise,
   makeWeightedBlueprint,
   tick,
-} from '@/models/session-models/__test__/helpers';
+} from '@liftlog/models/session-models/__test__/helpers';
 import { getCardioTimerInfo, getCurrentExerciseDetails, getTimerInfo } from '@/store/workout-worker/helpers';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 describe('rest timer after logged reps corrections', () => {
   const target = { min: 5, max: 10 };

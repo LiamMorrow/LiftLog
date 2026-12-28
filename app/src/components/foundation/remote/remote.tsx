@@ -1,7 +1,7 @@
 import { Loader } from '@/components/foundation/loader';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing } from '@/hooks/useAppTheme';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 import { NativeIcon } from '@/components/foundation/native-icon';

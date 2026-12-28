@@ -1,3 +1,4 @@
+import { backendFeatureNameKey } from '@/components/settings/backend-feature-name-key';
 import DnsIcon from '@expo/material-symbols/dns.xml';
 import ErrorIcon from '@expo/material-symbols/error.xml';
 import BoltIcon from '@expo/material-symbols/bolt.xml';
@@ -8,12 +9,11 @@ import PublicIcon from '@expo/material-symbols/public.xml';
 import { SettingsPage } from '@/components/layout/settings-page';
 import {
   Backend,
-  backendFeatureNameKey,
   backendFeatures,
   backendSupportsFeature,
   builtInBackendId,
   isBackendComplete,
-} from '@/models/backend';
+} from '@liftlog/models/backend';
 import { useAppSelector } from '@/store';
 import { useTranslate } from '@tolgee/react';
 import { useRouter } from 'expo-router';
@@ -21,7 +21,7 @@ import { BackendPicker } from '@/components/settings/backend-picker';
 import { useConfirm } from '@/hooks/useConfirm';
 import { putBackend, selectAllBackends, setBackendAssignment, switchFeedBackend } from '@/store/backends';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { AppText } from '@/components/foundation/app-text';
 import { useDispatch } from 'react-redux';
 import AddIcon from '@expo/material-symbols/add.xml';

@@ -19,7 +19,7 @@ import SessionSummaryTitle from '@/components/session-summary/session-summary-ti
 import SplitCardControl from '@/components/foundation/split-card-control';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { useAppSelector, useAppSelectorWhenFocused } from '@/store';
 import { deleteStoredSession, selectActiveSession } from '@/store/stored-sessions';
 import { rejoinWorkout, selectSessionIdToRejoin } from '@/store/device-sync';
@@ -34,7 +34,7 @@ import { AppText } from '@/components/foundation/app-text';
 import { useDispatch } from 'react-redux';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { WhatsNewBanner } from '@/components/onboarding/whats-new-banner';
-import { SharedSession } from '@/models/feed-models';
+import { SharedSession } from '@liftlog/models/feed-models';
 import { useStartWorkoutWithConfirmation } from '@/hooks/useStartWorkoutWithConfirmation';
 import { useSession } from '@/hooks/useSession';
 import { useStreakStats } from '@/hooks/useStreakStats';

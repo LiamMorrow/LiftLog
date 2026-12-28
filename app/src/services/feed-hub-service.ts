@@ -1,8 +1,8 @@
 import { HubConnection, HubConnectionState } from '@microsoft/signalr';
-import { AesEncryptedAndRsaSignedData } from '@/models/encryption-models';
-import { LiveFrameResponse, WatchLiveResponse } from '@/models/feed-api-models';
+import { AesEncryptedAndRsaSignedData } from '@liftlog/models/encryption-models';
+import { LiveFrameResponse, WatchLiveResponse } from '@liftlog/models/feed-api-models';
 import { HubConnectionFactory } from '@/services/hub-connection-factory';
-import { base64ToUint8Array, uint8ArrayToBase64 } from '@/utils/base64';
+import { base64ToUint8Array, uint8ArrayToBase64 } from '@liftlog/models/utils/base64';
 import { selectBackendForFeature } from '@/store/backends';
 import { selectFeedIdentityRemote } from '@/store/feed';
 import type { RootState } from '@/store/store';

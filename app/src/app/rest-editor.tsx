@@ -2,7 +2,7 @@ import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import Form from '@/components/foundation/form';
 import { RestEditor } from '@/components/exercise-editor/rest-editor';
 import { useRouteEditorSession } from '@/hooks/useRouteEditor';
-import { Rest } from '@/models/blueprint-models';
+import { Rest } from '@liftlog/models/blueprint-models';
 import { useTranslate } from '@tolgee/react';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';

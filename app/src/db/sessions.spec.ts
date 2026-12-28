@@ -1,4 +1,9 @@
-import { cardioSetsSchema, recordedExercisesSchema, sessionsSchema, weightedSetsSchema } from '@/db/schema';
+import {
+  cardioSetsSchema,
+  recordedExercisesSchema,
+  sessionsSchema,
+  weightedSetsSchema,
+} from '@liftlog/database/schema';
 import {
   deleteSession,
   readActiveSession,
@@ -16,21 +21,21 @@ import {
   readStartedSessionVolumes,
   setActiveSession,
   writeSession,
-} from '@/db/sessions';
+} from '@liftlog/database/sessions';
 import {
   CardioExerciseBlueprint,
   CardioExerciseSetBlueprint,
   movementKeyFor,
   Rest,
   SessionBlueprint,
-} from '@/models/blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import {
   freeformSessionName,
   RecordedCardioExercise,
   RecordedExercise,
   RecordedWeightedExercise,
   Session,
-} from '@/models/session-models';
+} from '@liftlog/models/session-models';
 import {
   emptyPotentialSet,
   filledPotentialSet,
@@ -39,14 +44,14 @@ import {
   makeSession,
   makeWeightedBlueprint,
   tickAt,
-} from '@/models/session-models/__test__/helpers';
-import { SessionGenerator } from '@/models/storage/generators';
-import { TemporalComparer } from '@/models/comparers';
+} from '@liftlog/models/session-models/__test__/helpers';
+import { SessionGenerator } from '@liftlog/models/storage/generators';
+import { TemporalComparer } from '@liftlog/models/comparers';
 import { sessionVolume } from '@/store/activity/volume';
 import { findPersonalRecords, performancesOf, PersonalRecord, personalRecordsOf } from '@/store/stats/personal-records';
 import { getSessionReferenceTime } from '@/store/stored-sessions';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { Duration, LocalDate, OffsetDateTime, ZoneId } from '@js-joda/core';
 import BigNumber from 'bignumber.js';
 import { eq, sql } from 'drizzle-orm';

@@ -1,4 +1,4 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { ActivityLevel, MAX_ACTIVITY_LEVEL, VolumeScale } from '@/store/activity/activity-types';
 
 /** Kilograms moved. Cardio contributes nothing, so a cardio-only session scores zero - see `levelFor`. */

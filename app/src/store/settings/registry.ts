@@ -1,6 +1,6 @@
-import { BackendId } from '@/models/backend';
-import type { DeloadStyle } from '@/models/deload';
-import { RemoteData } from '@/models/remote';
+import { BackendId } from '@liftlog/models/backend';
+import type { DeloadStyle } from '@liftlog/models/deload';
+import { RemoteData } from '@liftlog/models/remote';
 import { DayOfWeek, Instant } from '@js-joda/core';
 import { ActionCreatorWithPreparedPayload, createAction, UnknownAction } from '@reduxjs/toolkit';
 import {

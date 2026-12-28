@@ -13,19 +13,20 @@ import {
 } from '@/store/feed';
 import { deviceSyncReducer } from '@/store/device-sync';
 import { fetchChanges } from '@/store/device-sync/inbox-effects';
-import { DeviceSyncReceiver } from '@/models/device-sync-models';
+import { DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { storedSessionsReducer } from '@/store/stored-sessions';
-import { FeedIdentity, FEED_EVENT_RETENTION_SECONDS, Friend, SessionUserEvent } from '@/models/feed-models';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
-import { AesKey, RsaKeyPair } from '@/models/encryption-models';
+import { FeedIdentity, FEED_EVENT_RETENTION_SECONDS, Friend, SessionUserEvent } from '@liftlog/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
-import { EncryptionService, toJsonBytes } from '@/services/encryption-service';
+import { EncryptionService } from '@/services/encryption-service';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { FeedIdentityService } from '@/services/feed-identity-service';
-import { PutUserDataRequest, UserEventResponse } from '@/models/feed-api-models';
-import { SessionJSON } from '@/models/storage/versions/latest';
+import { PutUserDataRequest, UserEventResponse } from '@liftlog/models/feed-api-models';
+import { SessionJSON } from '@liftlog/models/storage/versions/latest';
 
 vi.mock('@/store/device-sync/inbox-effects', () => ({ fetchChanges: vi.fn() }));
 

@@ -1,10 +1,11 @@
 import { Instant } from '@js-joda/core';
 import { FeedApiService } from './feed-api';
-import { EncryptionService, toJsonBytes } from './encryption-service';
-import { FeedIdentity, Reaction } from '@/models/feed-models';
-import { RsaPublicKey } from '@/models/encryption-models';
+import { EncryptionService } from '@/services/encryption-service';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
+import { FeedIdentity, Reaction } from '@liftlog/models/feed-models';
+import { RsaPublicKey } from '@liftlog/models/encryption-models';
 import { FeedInboxDecryptionService } from './feed-inbox-decryption-service';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { ApiResult } from '@/services/api-error';
 import {
   InboxDeliveryJSON,
@@ -14,8 +15,8 @@ import {
   toBase64Uint8ArrayJSON,
   toInstantJson,
   toJsonString,
-} from '@/models/storage/versions/latest';
-import { OutboxMessage } from '@/db/feed-outbox';
+} from '@liftlog/models/storage/versions/latest';
+import { OutboxMessage } from '@liftlog/database/feed-outbox';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_SHARED_KEYS = 20;

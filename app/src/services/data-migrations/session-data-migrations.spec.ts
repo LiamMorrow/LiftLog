@@ -1,13 +1,13 @@
-import { exercisesSchema } from '@/db/schema';
-import { readSessions, readStartedSessionVolumes, writeSession } from '@/db/sessions';
-import { RecordedWeightedExercise } from '@/models/session-models';
+import { exercisesSchema } from '@liftlog/database/schema';
+import { readSessions, readStartedSessionVolumes, writeSession } from '@liftlog/database/sessions';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models';
 import {
   makeCardioBlueprint,
   makeRecordedExercise,
   makeSession,
   makeWeightedBlueprint,
-} from '@/models/session-models/__test__/helpers';
-import { Weight } from '@/models/weight';
+} from '@liftlog/models/session-models/__test__/helpers';
+import { Weight } from '@liftlog/models/weight';
 import { importExercisesFromWorkouts } from '@/services/data-migrations/import-exercises-from-workouts';
 import { migrateNilWeightUnits } from '@/services/data-migrations/migrate-nil-weight-units';
 import { DatabaseMigrationService } from '@/services/database-migration-service';

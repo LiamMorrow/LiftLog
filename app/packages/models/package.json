@@ -1,0 +1,27 @@
+{
+  "name": "@liftlog/models",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./blueprint-models": "./src/blueprint-models/index.ts",
+    "./session-models": "./src/session-models/index.ts",
+    "./storage/versions/any": "./src/storage/versions/any/index.ts",
+    "./storage/versions/initial": "./src/storage/versions/initial/index.ts",
+    "./storage/versions/latest": "./src/storage/versions/latest/index.ts",
+    "./storage/versions/libs": "./src/storage/versions/libs/index.ts",
+    "./storage/versions/migrations": "./src/storage/versions/migrations/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@js-joda/core": "^6.1.0",
+    "ajv": "^8.20.0",
+    "bignumber.js": "^11.1.5",
+    "linq": "^4.0.3",
+    "ts-pattern": "^5.9.0",
+    "uuid": "^14.0.1"
+  },
+  "devDependencies": {
+    "fast-check": "^4.5.3",
+    "vitest": "^5.1.0"
+  }
+}

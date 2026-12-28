@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import { showSnackbar } from '@/store/app';
 import { Card, CardContent } from '@/components/foundation/card';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -8,7 +9,12 @@ import EmptyInfo from '@/components/foundation/empty-info';
 import { useAppTheme, spacing } from '@/hooks/useAppTheme';
 import { T, useTranslate } from '@tolgee/react';
 import ItemList from '@/components/foundation/item-list';
-import { RecordedCardioExercise, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
+import {
+  RecordedCardioExercise,
+  RecordedExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
 import { CardioTimer } from '@/components/workout/cardio/cardio-timer';
 import WeightDisplay from '@/components/foundation/editors/weight-display';
 import BigNumber from 'bignumber.js';
@@ -24,9 +30,9 @@ import { ExerciseGroup, groupSupersets } from '@/utils/superset-groups';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import { OffsetDateTime } from '@js-joda/core';
 import { useAppSelector } from '@/store';
-import { readLatestExercises, readPreviousExercises } from '@/db/sessions';
+import { readLatestExercises, readPreviousExercises } from '@liftlog/database/sessions';
 import { nextRecordedExercise } from '@/services/session-service';
-import { deloadDifference } from '@/models/deload';
+import { deloadDifference } from '@liftlog/models/deload';
 import { DeloadNotice } from '@/components/workout/deload-notice';
 import { switchToNormalWorkout, updateStoredSession } from '@/store/stored-sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
@@ -85,7 +91,7 @@ export default function SessionComponent(props: {
     const difference = normal instanceof RecordedWeightedExercise ? deloadDifference(exercise, normal) : undefined;
     return match(difference)
       .with({ type: 'weight' }, ({ normal }) =>
-        t('workout.deload.normally_weight.label', { weight: normal.shortLocaleFormat() }),
+        t('workout.deload.normally_weight.label', { weight: formatWeight(normal) }),
       )
       .with({ type: 'sets' }, ({ normal }) => t('workout.deload.normally_sets.label', { count: normal }))
       .with(undefined, () => undefined)

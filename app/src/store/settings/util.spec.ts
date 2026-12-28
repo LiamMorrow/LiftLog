@@ -9,7 +9,7 @@ import {
   backendsSchema,
   deviceSyncReceiversSchema,
   deviceSyncSchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import { getBackupBytes } from '@/store/settings/util';
 import 'compression-streams-polyfill';
 

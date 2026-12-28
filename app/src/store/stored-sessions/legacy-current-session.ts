@@ -1,9 +1,9 @@
 import { LiftLog } from '@/gen/proto';
-import { Session } from '@/models/session-models';
-import { ProtobufToJsonV1Migrator } from '@/models/storage/versions/initial/protobuf-migrator';
-import { fromJsonString, JsonString } from '@/models/storage/versions/latest';
-import { AnyVersionSessionJSON } from '@/models/storage/versions/any';
-import { sessionMigrations } from '@/models/storage/versions/migrations/session';
+import { Session } from '@liftlog/models/session-models';
+import { ProtobufToJsonV1Migrator } from '@/services/legacy-protobuf/protobuf-migrator';
+import { fromJsonString, JsonString } from '@liftlog/models/storage/versions/latest';
+import { AnyVersionSessionJSON } from '@liftlog/models/storage/versions/any';
+import { sessionMigrations } from '@liftlog/models/storage/versions/migrations/session';
 import { KeyValueStore } from '@/services/key-value-store';
 import { Logger } from '@/services/logger';
 import { copyLogs, showSnackbar } from '@/store/app';

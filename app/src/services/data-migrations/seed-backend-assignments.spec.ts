@@ -1,5 +1,5 @@
-import { backendAssignmentsSchema } from '@/db/schema';
-import { builtInBackendId } from '@/models/backend';
+import { backendAssignmentsSchema } from '@liftlog/database/schema';
+import { builtInBackendId } from '@liftlog/models/backend';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
 import { seedBackendAssignments } from '@/services/data-migrations/seed-backend-assignments';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';

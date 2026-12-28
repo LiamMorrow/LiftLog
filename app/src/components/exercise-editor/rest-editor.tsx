@@ -1,6 +1,6 @@
 import { DurationInput } from '@/components/foundation/editors/number-inputs';
 import { spacing } from '@/hooks/useAppTheme';
-import { Rest } from '@/models/blueprint-models';
+import { Rest } from '@liftlog/models/blueprint-models';
 import { Duration } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
 import { useState } from 'react';

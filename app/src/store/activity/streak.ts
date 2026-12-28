@@ -1,5 +1,5 @@
 import { DayOfWeek, LocalDate } from '@js-joda/core';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { weekStart } from '@/store/activity/week-start';
 
 export type StreakState =

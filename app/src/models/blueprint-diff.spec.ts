@@ -12,7 +12,7 @@ import {
   Rest,
   SessionBlueprint,
   WeightedExerciseBlueprint,
-} from './blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import {
   applySessionBlueprintDiff,
   diffSessionBlueprints,
@@ -21,7 +21,7 @@ import {
   getChangeLabelKey,
 } from './blueprint-diff';
 import { UseTranslateResult } from '@tolgee/react';
-import { makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import { makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
 
 describe('diffSessionBlueprints', () => {
   const createWeightedExercise = (name: string, sets = 3, reps = 10): WeightedExerciseBlueprint =>

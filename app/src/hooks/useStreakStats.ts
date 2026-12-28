@@ -1,4 +1,4 @@
-import { readStartedSessionVolumes } from '@/db/sessions';
+import { readStartedSessionVolumes } from '@liftlog/database/sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { useToday } from '@/hooks/useToday';
 import { useAppSelector } from '@/store';

@@ -1,6 +1,11 @@
 import { Platform } from 'react-native';
 import { HealthExportService as HES } from './health-export-service-shared';
-import { RecordedCardioExercise, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
+import {
+  RecordedCardioExercise,
+  RecordedExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
 import {
   initialize,
   requestPermission,

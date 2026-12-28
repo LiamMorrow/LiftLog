@@ -10,7 +10,7 @@ work to find the docs relevant to your area, and update it whenever you add, rem
   Covers which to use, how to add to each, the startup hydration order, the SQL / JS / data migration
   order, why transactions must be synchronous, queue tables for network work (outbox and inbox queue),
   the relational session tables, and why Redux holds only the sessions being edited.
-- [Migrations.md](./Migrations.md) - the `createMigrations()` chain in `app/src/models/storage/versions/`
+- [Migrations.md](./Migrations.md) - the `createMigrations()` chain in `app/packages/models/src/storage/versions/`
   that brings previously-persisted JSON up to the shape the app expects. Sessions on the device are
   relational and change through SQL migrations instead. Read alongside `Storage.md`.
 - [WorkoutWorker.md](./WorkoutWorker.md) - the platform-specific, message-driven execution environment

@@ -1,13 +1,13 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { matchCardioTarget } from '@/models/blueprint-models';
-import { RecordedCardioExerciseSet } from '@/models/session-models';
+import { matchCardioTarget } from '@liftlog/models/blueprint-models';
+import { RecordedCardioExerciseSet } from '@liftlog/models/session-models';
 import { OffsetDateTime } from '@js-joda/core';
 import { ViewStyle } from 'react-native';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
 import { formatTimeSpan, TimerPane, TimerSegment } from '@/components/workout/timer-pane';
 import { CardioTimerControls } from '@/components/workout/cardio/cardio-timer-controls';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
-import { getShortUnit, toMetres } from '@/utils/unit';
+import { getShortUnit, toMetres } from '@liftlog/models/utils/unit';
 import { useTranslate } from '@tolgee/react';
 import { ColorChoice } from '@/hooks/useAppTheme';
 

@@ -4,7 +4,7 @@ import {
   RecordedExercise,
   RecordedWeightedExercise,
   Session,
-} from '@/models/session-models';
+} from '@liftlog/models/session-models';
 import { Updater } from '@/utils/types';
 import WeightedExercise from '@/components/workout/weighted/weighted-exercise';
 import { CardioExercise } from '@/components/workout/cardio/cardio-exercise';

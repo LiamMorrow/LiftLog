@@ -1,6 +1,6 @@
 import { ProgressionExample } from '@/components/exercise-editor/progressive-overload';
 import { useRouteEditorSession } from '@/hooks/useRouteEditor';
-import { WeightedExerciseBlueprint } from '@/models/blueprint-models';
+import { WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { useLocalSearchParams } from 'expo-router';
 
 export default function ProgressionExamplePage() {

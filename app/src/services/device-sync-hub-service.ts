@@ -1,11 +1,11 @@
-import { DeviceSyncMessageResponse } from '@/models/device-sync-api-models';
+import { DeviceSyncMessageResponse } from '@liftlog/models/device-sync-api-models';
 import { Base64Response } from '@/services/backend-api-service';
 import { HubConnectionFactory } from '@/services/hub-connection-factory';
 import { selectBackendForFeature } from '@/store/backends';
 import { selectSyncsWithOtherDevices } from '@/store/device-sync';
 import type { RootState } from '@/store/store';
 import { selectActiveSessionId } from '@/store/stored-sessions';
-import { base64ToUint8Array } from '@/utils/base64';
+import { base64ToUint8Array } from '@liftlog/models/utils/base64';
 import { HubConnection } from '@microsoft/signalr';
 import { AppState, Platform } from 'react-native';
 

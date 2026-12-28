@@ -1,5 +1,5 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import { dataMigrationsSchema } from '@/db/schema';
+import { dataMigrationsSchema } from '@liftlog/database/schema';
 import { importSessions, importSessionsDataMigration } from './data-migrations/import-sessions';
 import { KeyValueStore } from './key-value-store';
 import { PreferenceService } from './preference-service';

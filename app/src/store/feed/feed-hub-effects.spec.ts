@@ -21,11 +21,11 @@ import {
   LIVE_EVENT_STALE_SECONDS,
   LiveSessionUserEvent,
   SessionUserEvent,
-} from '@/models/feed-models';
-import { LiveFrameResponse } from '@/models/feed-api-models';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { toJsonBytes } from '@/services/encryption-service';
+} from '@liftlog/models/feed-models';
+import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 
 const FRIEND_ID = 'friend-1';
 

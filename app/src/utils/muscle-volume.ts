@@ -1,6 +1,6 @@
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { normalizeExerciseName, SessionBlueprint } from '@/models/blueprint-models';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { normalizeExerciseName, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 
 export const secondaryMuscleWeight = 0.5;
 

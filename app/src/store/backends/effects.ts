@@ -1,7 +1,7 @@
-import { writeBackend, writeBackendAssignment } from '@/db/backends';
+import { writeBackend, writeBackendAssignment } from '@liftlog/database/backends';
 import { feedAccountRecord, readFeedAccount } from '@/db/device-sync-records';
-import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@/db/schema';
-import { Backend } from '@/models/backend';
+import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@liftlog/database/schema';
+import { Backend } from '@liftlog/models/backend';
 import {
   clearBackendAssignment,
   initializeBackendsStateSlice,

@@ -3,7 +3,7 @@ name: add-storage-migration
 description: >-
   Use when changing the shape of any on-device persisted model (session, blueprint/program, feed,
   exercise-descriptor, ai-plan) or adding a new persisted model - i.e. any edit under
-  app/src/models/storage/versions/, or when a build<...>() chain stops compiling because a `latest/`
+  app/packages/models/src/storage/versions/, or when a build<...>() chain stops compiling because a `latest/`
   type changed. Covers the createMigrations() append-only chain, dependsOn for nested models, and the
   json-schema regen that must ship with the change.
 ---
@@ -12,7 +12,7 @@ description: >-
 
 LiftLog persists most models on-device as JSON, and sessions travel as JSON in feed items and backups.
 Stored data does not change when the app's types do, so every model has a **migration chain** that brings any previously-persisted shape up to the current one.
-Full reference: `docs/Migrations.md`. Code: `app/src/models/storage/versions/`.
+Full reference: `docs/Migrations.md`. Code: `app/packages/models/src/storage/versions/`.
 
 **Read `docs/Migrations.md` before doing anything non-trivial** (nested models, brand-new models, feed
 ingest/version-rejection). This skill is the fast path for the common case.
@@ -64,9 +64,9 @@ On the device, sessions are typed SQLite tables, not one JSON payload (see `docs
 a change to `latest/session.ts` needs **both** a `.add()` step **and** the table side:
 
 - If existing rows need new values, a **JS migration** pinned to the SQL migration that changes the
-  tables (`services/js-migrations/`). Not a data migration: data migrations do not run on restored
+  tables (`app/packages/database/src/js-migrations/`). Not a data migration: data migrations do not run on restored
   backups.
-- `services/js-migrations/explode-sessions.ts` maps the latest `SessionJSON` into the tables as they
+- `app/packages/database/src/js-migrations/explode-sessions.ts` maps the latest `SessionJSON` into the tables as they
   were at `0009_relational_sessions`. When `SessionJSON` changes, `explode-sessions.ts` stops compiling;
   keep `explode-sessions.ts` writing only the `0009` columns.
 - A change to an **exercise blueprint** also reaches `recorded_exercise` (columns, plus `plannedSets` /

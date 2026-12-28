@@ -2,7 +2,7 @@ import { FloatingEmoji, FloatingEmojiLayer } from '@/components/feed/floating-em
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { REACTION_EMOJIS, ReactionEmoji } from '@/models/feed-models';
+import { REACTION_EMOJIS, ReactionEmoji } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { cheerFeedItem, selectSentReactionsByEvent } from '@/store/feed';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

@@ -1,7 +1,7 @@
-import { deviceSyncOutboxSchema } from '@/db/schema';
-import { fromDeviceSyncMessageContentsJSON } from '@/models/device-sync-models';
-import { fromAesKeyJSON } from '@/models/storage/versions/latest';
-import { deviceSyncMessageContentsMigrations } from '@/models/storage/versions/migrations';
+import { deviceSyncOutboxSchema } from '@liftlog/database/schema';
+import { fromDeviceSyncMessageContentsJSON } from '@liftlog/models/device-sync-models';
+import { fromAesKeyJSON } from '@liftlog/models/storage/versions/latest';
+import { deviceSyncMessageContentsMigrations } from '@liftlog/models/storage/versions/migrations';
 import { flushDeviceSyncOutbox, selectSyncsWithOtherDevices, sendDeviceSyncChanges } from '@/store/device-sync';
 import { sendChanges } from '@/store/device-sync/send-changes';
 import { queueInitialSync, sendInitialSync } from '@/store/device-sync/send-initial-sync';

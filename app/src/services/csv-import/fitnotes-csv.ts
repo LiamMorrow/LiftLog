@@ -1,6 +1,6 @@
 import { cell, parseCsvTable, parseOptionalNumber } from '@/services/csv-import/csv-parse-utils';
 import { CsvImportOptions, NormalizedImportSession } from '@/services/csv-import/csv-to-sessions';
-import { WeightUnit } from '@/models/weight';
+import { WeightUnit } from '@liftlog/models/weight';
 import { LocalDate } from '@js-joda/core';
 
 /** One set row from a FitNotes-style workout history CSV export. */

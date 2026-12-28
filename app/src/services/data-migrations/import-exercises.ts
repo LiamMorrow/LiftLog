@@ -1,8 +1,8 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { KeyValueStore } from '../key-value-store';
-import { dataMigrationsSchema, exercisesSchema } from '@/db/schema';
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { exerciseDescriptorMigrations } from '@/models/storage/versions/migrations';
+import { dataMigrationsSchema, exercisesSchema } from '@liftlog/database/schema';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
 
 export const importExercisesDataMigration = 'IMPORT_EXERCISES';
 

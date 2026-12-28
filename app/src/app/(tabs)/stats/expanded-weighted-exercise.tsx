@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import { Card, CardContent } from '@/components/foundation/card';
 import { Remote } from '@/components/foundation/remote';
@@ -140,9 +141,7 @@ function OverallStatsGrid({ stats }: { stats: WeightedExerciseStatistics }) {
             icon={onReps ? BarChartIcon : WeightIcon}
             systemImage={onReps ? 'chart.bar' : 'scalemass'}
             value={
-              onReps
-                ? repsAxis.format(stats.series.reps.currentValue)
-                : stats.series.load.currentValue.shortLocaleFormat()
+              onReps ? repsAxis.format(stats.series.reps.currentValue) : formatWeight(stats.series.load.currentValue)
             }
           />,
           <SingleValueStatisticCard
@@ -150,9 +149,7 @@ function OverallStatsGrid({ stats }: { stats: WeightedExerciseStatistics }) {
             title={onReps ? t('stats.exercise.max_reps.label') : t('stats.exercise.max_weight.label')}
             icon={FitnessCenterIcon}
             systemImage="dumbbell"
-            value={
-              onReps ? repsAxis.format(stats.series.reps.maxValue) : stats.series.load.maxValue.shortLocaleFormat()
-            }
+            value={onReps ? repsAxis.format(stats.series.reps.maxValue) : formatWeight(stats.series.load.maxValue)}
           />,
           onReps ? (
             <SingleValueStatisticCard
@@ -168,7 +165,7 @@ function OverallStatsGrid({ stats }: { stats: WeightedExerciseStatistics }) {
               title={t('stats.exercise.total_lifted.label')}
               icon={AnchorIcon}
               systemImage="sum"
-              value={stats.totalVolumeStatistics.totalValue.shortLocaleFormat(0)}
+              value={formatWeight(stats.totalVolumeStatistics.totalValue, 0)}
             />
           ),
           // A 1RM needs a load and a rep count, so a reps-only exercise has none to offer.
@@ -180,7 +177,7 @@ function OverallStatsGrid({ stats }: { stats: WeightedExerciseStatistics }) {
                   title={t('stats.exercise.estimated_1rm.label')}
                   icon={FunctionIcon}
                   systemImage="function"
-                  value={stats.max1RMPerSessionStatistics.currentValue.shortLocaleFormat(0)}
+                  value={formatWeight(stats.max1RMPerSessionStatistics.currentValue, 0)}
                 />,
               ]),
           <SingleValueStatisticCard

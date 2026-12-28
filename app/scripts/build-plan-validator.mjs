@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const schemaPath = join(scriptDir, '../src/models/generated/program-blueprint.schema.json');
+const schemaPath = join(scriptDir, '../packages/models/src/generated/program-blueprint.schema.json');
 const outputPath = join(
   scriptDir,
   '../../plugins/liftlog-plan-builder/skills/create-liftlog-plan/scripts/validate-plan.mjs',

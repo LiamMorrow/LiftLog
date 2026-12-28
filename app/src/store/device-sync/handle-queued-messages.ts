@@ -1,14 +1,14 @@
 import { enqueueDeviceSyncMessage, writeDeviceSyncReceiver } from '@/db/device-sync';
-import { deviceSyncInboxQueueSchema } from '@/db/schema';
+import { deviceSyncInboxQueueSchema } from '@liftlog/database/schema';
 import {
   DeviceSyncAddDevice,
   DeviceSyncMessage,
   DeviceSyncMessageContents,
   DeviceSyncReceiver,
-} from '@/models/device-sync-models';
-import { AnyVersionDeviceSyncMessageJSON } from '@/models/storage/versions/any';
-import { deviceSyncMessageMigrations } from '@/models/storage/versions/migrations';
-import { UnsupportedVersionError } from '@/models/storage/versions/migrations/migrator';
+} from '@liftlog/models/device-sync-models';
+import { AnyVersionDeviceSyncMessageJSON } from '@liftlog/models/storage/versions/any';
+import { deviceSyncMessageMigrations } from '@liftlog/models/storage/versions/migrations';
+import { UnsupportedVersionError } from '@liftlog/models/storage/versions/migrations/migrator';
 import {
   flushDeviceSyncOutbox,
   putReceiver,

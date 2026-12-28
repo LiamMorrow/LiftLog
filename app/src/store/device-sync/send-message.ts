@@ -1,9 +1,9 @@
-import { DeviceSyncMessage, DeviceSyncMessageContents } from '@/models/device-sync-models';
-import { AesKey } from '@/models/encryption-models';
+import { DeviceSyncMessage, DeviceSyncMessageContents } from '@liftlog/models/device-sync-models';
+import { AesKey } from '@liftlog/models/encryption-models';
 import { ApiErrorType } from '@/services/api-error';
 import { deviceSyncReceiverGone } from '@/store/device-sync';
 import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { Instant } from '@js-joda/core';
 
 /** `refused` means that the receiver has a new key, or hasn't connected since it got one. */

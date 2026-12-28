@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import WeightDisplay from '@/components/foundation/editors/weight-display';
 import { EditDockHost, EditDockProvider } from '@/components/foundation/edit-dock';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 function DockedWeightDisplay({ isReadonly }: { isReadonly: boolean }) {
   const [weight, setWeight] = useState(new Weight(82.5, 'kilograms'));

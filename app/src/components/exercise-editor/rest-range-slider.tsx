@@ -1,5 +1,5 @@
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { Rest } from '@/models/blueprint-models';
+import { Rest } from '@liftlog/models/blueprint-models';
 import { formatTimeSpan } from '@/utils/format-time-span';
 import { Duration } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';

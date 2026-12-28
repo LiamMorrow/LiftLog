@@ -4,13 +4,17 @@ import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'path';
-import { FeedBackupData } from '@/models/backup';
-import { FeedIdentity } from '@/models/feed-models';
-import { ProgramBlueprint } from '@/models/blueprint-models';
-import { EmptySession, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { makeRecordedExercise, makeSession, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
-import { Weight } from '@/models/weight';
-import { uuid } from '@/utils/uuid';
+import { FeedBackupData } from '@liftlog/models/backup';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
+import { EmptySession, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import {
+  makeRecordedExercise,
+  makeSession,
+  makeWeightedBlueprint,
+} from '@liftlog/models/session-models/__test__/helpers';
+import { Weight } from '@liftlog/models/weight';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { upsertExercises, upsertStoredSessions } from '@/store/stored-sessions';
 import { upsertSavedPlans } from '@/store/program';
 import { showSnackbar } from '@/store/app';

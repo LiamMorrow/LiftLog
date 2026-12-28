@@ -1,4 +1,4 @@
-import { ReceivedReaction } from '@/models/feed-models';
+import { ReceivedReaction } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { selectReceivedReactionsByEvent } from '@/store/feed';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';

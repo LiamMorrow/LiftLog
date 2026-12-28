@@ -13,7 +13,7 @@ import {
   Rest,
   uniformTarget,
   WeightedExerciseBlueprint,
-} from '@/models/blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import { formatCardioTarget } from '@/utils/format-cardio-target';
 import { formatTimeSpan } from '@/utils/format-time-span';
 import CopyAll from '@expo/material-symbols/copy_all.xml';

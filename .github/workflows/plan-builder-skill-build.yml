@@ -7,7 +7,7 @@ on:
       - plugins/**
       - app/scripts/generate-json-schemas.js
       - app/scripts/build-plan-validator.mjs
-      - app/src/models/storage/versions/latest/blueprint.ts
+      - app/packages/models/src/storage/versions/latest/blueprint.ts
       - .github/workflows/plan-builder-skill-build.yml
 
 permissions:
@@ -36,11 +36,11 @@ jobs:
         run: npm run json-schema
         working-directory: ./app
       - name: Format the generated app schema
-        run: npx oxfmt --write src/models/generated
+        run: npx oxfmt --write packages/models/src/generated
         working-directory: ./app
       - name: Check the committed artifacts are up to date
         run: |
-          if ! git diff --exit-code -- docs/schemas app/src/models/generated plugins/liftlog-plan-builder; then
+          if ! git diff --exit-code -- docs/schemas app/packages/models/src/generated plugins/liftlog-plan-builder; then
             echo "::error::Generated schema or validator is out of date. Run 'cd app && npm run json-schema && npm run format' and commit the result."
             exit 1
           fi

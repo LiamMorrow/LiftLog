@@ -13,13 +13,13 @@ import {
   setIdentity,
   updateFeedIdentity,
 } from '@/store/feed';
-import { FeedIdentity, FEED_EVENT_RETENTION_DAYS, Friend, PreviousAesKey } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
-import { AesKey } from '@/models/encryption-models';
+import { FeedIdentity, FEED_EVENT_RETENTION_DAYS, Friend, PreviousAesKey } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { AesKey } from '@liftlog/models/encryption-models';
 import { InboxRecipient } from '@/services/feed-follow-service';
-import { enqueueOutboxMessages, OutboxMessage } from '@/db/feed-outbox';
-import { feedIdentitySchema, feedOutboxSchema } from '@/db/schema';
-import { feedIdentityMigrations } from '@/models/storage/versions/migrations';
+import { enqueueOutboxMessages, OutboxMessage } from '@liftlog/database/feed-outbox';
+import { feedIdentitySchema, feedOutboxSchema } from '@liftlog/database/schema';
+import { feedIdentityMigrations } from '@liftlog/models/storage/versions/migrations';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { identity, outboxRows } from '@/store/feed/__test__/inbox-harness';
 

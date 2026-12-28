@@ -15,10 +15,10 @@ import {
   DeviceSyncRotateKey,
   InitialSyncPairingState,
   PairInvite,
-} from '@/models/device-sync-models';
-import { RsaPublicKey } from '@/models/encryption-models';
-import { pairInviteMigrations } from '@/models/storage/versions/migrations';
-import { UnsupportedVersionError } from '@/models/storage/versions/migrations/migrator';
+} from '@liftlog/models/device-sync-models';
+import { RsaPublicKey } from '@liftlog/models/encryption-models';
+import { pairInviteMigrations } from '@liftlog/models/storage/versions/migrations';
+import { UnsupportedVersionError } from '@liftlog/models/storage/versions/migrations/migrator';
 import { Services } from '@/services';
 import { ApiErrorType } from '@/services/api-error';
 import {
@@ -41,7 +41,7 @@ import {
   showPairingCode,
 } from '@/store/device-sync';
 import type { AddEffectFn, AppDispatch, RootState } from '@/store/store';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { Instant } from '@js-joda/core';
 
 export interface DeviceSyncContext {

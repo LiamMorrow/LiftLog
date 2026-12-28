@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { CardioExerciseBlueprint, SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { CardioExerciseBlueprint, SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import {
   analyseMuscleVolume,
   indexDescriptorsByName,

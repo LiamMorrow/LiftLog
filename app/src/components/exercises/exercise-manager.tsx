@@ -19,7 +19,7 @@ import {
 } from '@/store/stored-sessions';
 import { RootState, useAppSelector, useAppSelectorWithArg } from '@/store';
 import { useDispatch, useStore } from 'react-redux';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { SwipeRow, type SwipeRowRef } from 'react-native-swipe-list-view';
 import { showSnackbar } from '@/store/app';
 import { useMountEffect } from '@/hooks/useMountEffect';

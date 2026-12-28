@@ -1,5 +1,5 @@
 import { activeSessionRecord, isChangedByAnotherDevice, toRecordIds } from '@/db/device-sync-records';
-import { readSession } from '@/db/sessions';
+import { readSession } from '@liftlog/database/sessions';
 import { readSyncedWorkoutId, writeLeftSessionId, writeSyncedWorkoutId } from '@/db/synced-workout';
 import {
   autoFinishSyncedWorkout,

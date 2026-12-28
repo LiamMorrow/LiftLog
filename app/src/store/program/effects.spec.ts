@@ -25,10 +25,10 @@ import programReducer, {
   selectNewWorkoutName,
 } from '@/store/program';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import { ProgramBlueprint, SessionBlueprint } from '@/models/blueprint-models';
-import { RemoteData } from '@/models/remote';
+import { ProgramBlueprint, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { diffSessionBlueprints, EmptySessionBlueprintDiff } from '@/models/blueprint-diff';
-import { programsSchema } from '@/db/schema';
+import { programsSchema } from '@liftlog/database/schema';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import type { RootState } from '@/store/store';
 

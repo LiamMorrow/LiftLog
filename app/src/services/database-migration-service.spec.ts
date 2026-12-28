@@ -1,6 +1,7 @@
-import { dataMigrationsSchema } from '@/db/schema';
-import { migrateDatabase, type MigrationBundle } from '@/services/database-migration-service';
-import { JsMigration } from '@/services/js-migrations';
+import { dataMigrationsSchema } from '@liftlog/database/schema';
+import { migrateDatabase } from '@/services/database-migration-service';
+import type { MigrationBundle } from '@liftlog/database/run-migrations';
+import { JsMigration } from '@liftlog/database/js-migrations';
 import { sql } from 'drizzle-orm';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';

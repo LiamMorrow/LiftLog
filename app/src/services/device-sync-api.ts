@@ -6,11 +6,11 @@ import {
   GetDeviceSyncMessagesRequest,
   GetDeviceSyncMessagesResponse,
   PutDeviceSyncMessageRequest,
-} from '@/models/device-sync-api-models';
+} from '@liftlog/models/device-sync-api-models';
 import { ApiResult } from '@/services/api-error';
 import { BackendApiService, Base64Response } from '@/services/backend-api-service';
 import type { RootState } from '@/store/store';
-import { base64ToUint8Array } from '@/utils/base64';
+import { base64ToUint8Array } from '@liftlog/models/utils/base64';
 
 export class DeviceSyncApiService extends BackendApiService {
   constructor(getState: () => RootState) {

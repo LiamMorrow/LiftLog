@@ -5,8 +5,8 @@ import {
   FeedIdentity,
   FeedUserEvent,
   SessionUserEvent,
-} from '@/models/feed-models';
-import { Session } from '@/models/session-models';
+} from '@liftlog/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
 
 function sortTime(item: FeedUserEvent) {
   return item.type === 'SessionUserEvent'

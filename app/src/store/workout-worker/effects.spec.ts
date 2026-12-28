@@ -9,14 +9,18 @@ import {
 import { applyWorkoutWorkerEffects } from '@/store/workout-worker/effects';
 import { RootState } from '@/store/store';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import { EmptySession, RestTimer, Session } from '@/models/session-models';
+import { EmptySession, RestTimer, Session } from '@liftlog/models/session-models';
 import { putStoredSession, setActiveSessionId } from '@/store/stored-sessions';
 import { setRestTimersEnabled } from '@/store/settings';
-import { WorkoutUpdatedEvent } from '@/models/workout-worker-messages';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { RecordedWeightedExercise } from '@/models/session-models/recorded-weighted-exercise';
-import { emptyPotentialSet, filledPotentialSet, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
-import { uuid } from '@/utils/uuid';
+import { WorkoutUpdatedEvent } from '@liftlog/models/workout-worker-messages';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models/recorded-weighted-exercise';
+import {
+  emptyPotentialSet,
+  filledPotentialSet,
+  makeWeightedBlueprint,
+} from '@liftlog/models/session-models/__test__/helpers';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 function broadcastEventTypes(testBed: ReturnType<typeof createAddEffectTestBed>): string[] {
   return testBed.dispatchedActions

@@ -1,6 +1,6 @@
 import { enqueueDeviceSyncMessage, writePairingState } from '@/db/device-sync';
 import { countRecordsToSend, deleteUnsentRecords, queueAllRecords, readNextPatch } from '@/db/device-sync-records';
-import { DeviceSyncAddDevice, DeviceSyncReceiver } from '@/models/device-sync-models';
+import { DeviceSyncAddDevice, DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
 import { setPairingProgress, setPairingState } from '@/store/device-sync';
 import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
 import { sendMessage } from '@/store/device-sync/send-message';

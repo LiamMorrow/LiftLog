@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { DayOfWeek, Instant, LocalDate } from '@js-joda/core';
 import { ownHistoryOf, selectFollowingActivity } from '@/store/activity';
-import { SessionUserEvent } from '@/models/feed-models';
+import { SessionUserEvent } from '@liftlog/models/feed-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { RootState } from '@/store/store';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import {
   createExerciseBlueprint,
   createSession,
   createSessionBlueprint,
-} from '@/models/session-models/__test__/helpers';
+} from '@liftlog/models/session-models/__test__/helpers';
 
 const today = LocalDate.of(2025, 4, 10);
 

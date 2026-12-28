@@ -1,11 +1,11 @@
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import SearchIcon from '@expo/material-symbols/search.xml';
 import { spacing } from '@/hooks/useAppTheme';
-import { ExerciseBlueprint } from '@/models/blueprint-models';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseBlueprint } from '@liftlog/models/blueprint-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { useAppSelector } from '@/store';
 import { clearExerciseSearchResult } from '@/store/app';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';

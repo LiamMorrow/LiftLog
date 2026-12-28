@@ -1,5 +1,5 @@
-import { PotentialSet } from '@/models/session-models';
-import { formatRepsTarget, Resistance, RepsTarget } from '@/models/blueprint-models';
+import { PotentialSet } from '@liftlog/models/session-models';
+import { formatRepsTarget, Resistance, RepsTarget } from '@liftlog/models/blueprint-models';
 import { ReactNode, useEffect } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, useAnimatedValue, View, ViewStyle } from 'react-native';
 import WeightFormat from '@/components/foundation/weight-format';

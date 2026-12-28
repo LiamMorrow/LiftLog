@@ -1,6 +1,6 @@
 import { useAppSelector } from '@/store';
 import { clearRouteEditorOutput, setRouteEditorInput, setRouteEditorOutput } from '@/store/app';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';

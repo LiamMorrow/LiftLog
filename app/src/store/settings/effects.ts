@@ -1,4 +1,4 @@
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { AddEffectFn } from '@/store/store';
 import {
   initializeSettingsStateSlice,
@@ -28,7 +28,7 @@ import { I18nManager, Platform } from 'react-native';
 import { detectSystemLanguage } from '@/utils/language-detector';
 import { supportedLanguages } from '@/services/tolgee';
 import { initializeStoredSessionsStateSlice } from '@/store/stored-sessions';
-import { builtInBackendId } from '@/models/backend';
+import { builtInBackendId } from '@liftlog/models/backend';
 import { getSystemLanguage, hasSystemLanguagePicker, setSystemLanguage } from '@/utils/system-language';
 import { PreferenceService } from '@/services/preference-service';
 

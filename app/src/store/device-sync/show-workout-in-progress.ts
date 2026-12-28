@@ -1,7 +1,7 @@
-import { readSession } from '@/db/sessions';
+import { readSession } from '@liftlog/database/sessions';
 import { readSyncedWorkoutId } from '@/db/synced-workout';
-import { ChangedRecord } from '@/models/device-sync-models';
-import { Session } from '@/models/session-models';
+import { ChangedRecord } from '@liftlog/models/device-sync-models';
+import { Session } from '@liftlog/models/session-models';
 import { setLeftSessionId } from '@/store/device-sync';
 import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
 import { closeSession, openSession, selectActiveSessionId, setActiveSessionId } from '@/store/stored-sessions';

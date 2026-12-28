@@ -4,12 +4,12 @@ import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { addOutboxEffects, OUTBOX_GIVE_UP_AFTER_MS, outboxBackoffMs } from '@/store/feed/outbox-effects';
 import { feedReducer, flushOutbox, setIdentity } from '@/store/feed';
-import { FeedIdentity } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { ApiError, ApiErrorType, ApiResult } from '@/services/api-error';
-import { enqueueOutboxMessages, OutboxMessage } from '@/db/feed-outbox';
-import { feedOutboxSchema } from '@/db/schema';
-import { PutInboxMessageRequest } from '@/models/feed-api-models';
+import { enqueueOutboxMessages, OutboxMessage } from '@liftlog/database/feed-outbox';
+import { feedOutboxSchema } from '@liftlog/database/schema';
+import { PutInboxMessageRequest } from '@liftlog/models/feed-api-models';
 
 const identity = { id: 'me', password: 'pw' } as FeedIdentity;
 

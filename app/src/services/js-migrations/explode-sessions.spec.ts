@@ -1,18 +1,19 @@
-import migrations from '@/drizzle/migrations';
-import { sessionLegacySchema } from '@/db/schema';
-import { readPerformances, readSessions, readStartedSessionVolumes } from '@/db/sessions';
-import { Rest } from '@/models/blueprint-models';
-import { RecordedCardioExercise, Session } from '@/models/session-models';
+import migrations from '@liftlog/database/drizzle/migrations';
+import { sessionLegacySchema } from '@liftlog/database/schema';
+import { readPerformances, readSessions, readStartedSessionVolumes } from '@liftlog/database/sessions';
+import { Rest } from '@liftlog/models/blueprint-models';
+import { RecordedCardioExercise, Session } from '@liftlog/models/session-models';
 import {
   makeCardioBlueprint,
   makeRecordedExercise,
   makeSession,
   makeWeightedBlueprint,
   tickAt,
-} from '@/models/session-models/__test__/helpers';
-import { Weight } from '@/models/weight';
-import { migrateDatabase, type MigrationBundle } from '@/services/database-migration-service';
-import { jsMigrations } from '@/services/js-migrations';
+} from '@liftlog/models/session-models/__test__/helpers';
+import { Weight } from '@liftlog/models/weight';
+import { migrateDatabase } from '@/services/database-migration-service';
+import type { MigrationBundle } from '@liftlog/database/run-migrations';
+import { jsMigrations } from '@liftlog/database/js-migrations';
 import { personalRecordsOf } from '@/store/stats/personal-records';
 import { sql } from 'drizzle-orm';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';

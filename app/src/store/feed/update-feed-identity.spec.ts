@@ -4,9 +4,9 @@ import { Instant } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { applyFeedEffects } from '@/store/feed/effects';
 import { feedReducer, setIdentity, updateFeedIdentity } from '@/store/feed';
-import { FeedIdentity } from '@/models/feed-models';
-import { AesKey } from '@/models/encryption-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
 
 const rsaKeyPair = {

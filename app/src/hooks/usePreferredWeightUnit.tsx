@@ -1,4 +1,4 @@
-import { WeightUnit } from '@/models/weight';
+import { WeightUnit } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 
 export function usePreferredWeightUnit(): WeightUnit {

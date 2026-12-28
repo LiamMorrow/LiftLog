@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LocalDate } from '@js-joda/core';
 import { configureStore } from '@reduxjs/toolkit';
-import { ProgramBlueprint, SessionBlueprint } from '@/models/blueprint-models';
-import { makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import { ProgramBlueprint, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
 import programReducer, {
   savePlan,
   selectProgramSession,

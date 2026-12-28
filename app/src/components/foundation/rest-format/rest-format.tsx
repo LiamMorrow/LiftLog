@@ -1,6 +1,6 @@
 import React from 'react';
 import { TextProps } from 'react-native';
-import { Rest } from '@/models/blueprint-models';
+import { Rest } from '@liftlog/models/blueprint-models';
 import { formatTimeSpan } from '@/utils/format-time-span';
 import { AppText } from '@/components/foundation/app-text';
 

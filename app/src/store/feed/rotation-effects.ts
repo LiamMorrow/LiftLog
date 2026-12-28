@@ -1,13 +1,13 @@
 import { Instant } from '@js-joda/core';
 import { AddEffectFn, AppDispatch, RootState } from '@/store/store';
 import { flushOutbox, rotateFeedKey, selectFeedIdentityRemote, setIdentity, updateFeedIdentity } from '@/store/feed';
-import { Friend } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
-import { OutboxMessage, replaceOutboxMessage } from '@/db/feed-outbox';
+import { Friend } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { OutboxMessage, replaceOutboxMessage } from '@liftlog/database/feed-outbox';
 import { feedAccountRecord, getNextChangedAt } from '@/db/device-sync-records';
-import { feedIdentitySchema } from '@/db/schema';
+import { feedIdentitySchema } from '@liftlog/database/schema';
 import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
-import { upsert } from '@/db/helpers';
+import { upsert } from '@liftlog/database/helpers';
 import { Services } from '@/services';
 
 export type KeyHolder = Friend & { mySecret: string };

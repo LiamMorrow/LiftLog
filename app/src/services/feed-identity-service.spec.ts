@@ -2,10 +2,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EncryptionService, splitNonceAndCiphertext } from '@/services/encryption-service';
 import { FeedIdentityService } from '@/services/feed-identity-service';
 import { ApiResult } from '@/services/api-error';
-import { FeedIdentity } from '@/models/feed-models';
+import { FeedIdentity } from '@liftlog/models/feed-models';
 import { getFeedShareUrl } from '@/store/feed';
-import { PutUserDataRequest } from '@/models/feed-api-models';
-import { AesAlgorithm, RsaKeyPair } from '@/models/encryption-models';
+import { PutUserDataRequest } from '@liftlog/models/feed-api-models';
+import { AesAlgorithm, RsaKeyPair } from '@liftlog/models/encryption-models';
 
 const encryptionService = new EncryptionService();
 let rsaKeyPair: RsaKeyPair;

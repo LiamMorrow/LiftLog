@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import NotesIcon from '@expo/material-symbols/notes.xml';
@@ -12,7 +13,7 @@ import {
   RecordedCardioExerciseSet,
   RecordedExercise,
   RecordedWeightedExercise,
-} from '@/models/session-models';
+} from '@liftlog/models/session-models';
 import { consecutiveRuns } from '@/utils/consecutive-runs';
 import { formatDistance } from '@/utils/distance';
 import { formatDuration } from '@/utils/format-duration';
@@ -208,7 +209,7 @@ function CardioSetValues(props: { set: RecordedCardioExerciseSet }) {
         />
       )}
       {blueprint.trackWeight && (
-        <CardioValue value={set.weight?.shortLocaleFormat()} label={t('weight.weight.label')} />
+        <CardioValue value={set.weight && formatWeight(set.weight)} label={t('weight.weight.label')} />
       )}
       {blueprint.trackSteps && <CardioValue value={set.steps?.toString()} label={t('exercise.steps.label')} />}
     </View>

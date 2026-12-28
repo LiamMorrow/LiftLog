@@ -6,11 +6,11 @@ import { createTestDb } from '@/utils/__test__/test-db';
 import { addInboxEffects } from '@/store/feed/inbox-effects';
 import { addFriendEffects } from '@/store/feed/friend-effects';
 import { feedReducer } from '@/store/feed';
-import { FeedIdentity, Friend, ReceivedReaction } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity, Friend, ReceivedReaction } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { ApiResult } from '@/services/api-error';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { DecryptedInboxMessage, FeedInboxDecryptionService } from '@/services/feed-inbox-decryption-service';
 import { FeedApiService } from '@/services/feed-api';
 import { FeedFollowService, InboxRecipient } from '@/services/feed-follow-service';
@@ -21,9 +21,9 @@ import {
   ReactionJSON,
   toBase64Uint8ArrayJSON,
   toJsonString,
-} from '@/models/storage/versions/latest';
-import { OutboxMessage } from '@/db/feed-outbox';
-import { feedOutboxSchema } from '@/db/schema';
+} from '@liftlog/models/storage/versions/latest';
+import { OutboxMessage } from '@liftlog/database/feed-outbox';
+import { feedOutboxSchema } from '@liftlog/database/schema';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 
 export const OWN_SESSION_ID = 'session-1';

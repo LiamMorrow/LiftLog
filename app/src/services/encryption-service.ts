@@ -7,7 +7,7 @@ import {
   RsaKeyPair,
   RsaPrivateKey,
   RsaPublicKey,
-} from '@/models/encryption-models';
+} from '@liftlog/models/encryption-models';
 import crypto from 'crypto';
 import type { webcrypto } from 'crypto';
 import { match } from 'ts-pattern';
@@ -17,13 +17,6 @@ const HashLengthBytes = 32;
 const SignatureLengthBytes = 256;
 const IvLengthBytes: Record<AesAlgorithm, number> = { 'AES-CBC': 16, 'AES-GCM': 12 };
 export const ShareSecretLengthBytes = 12;
-
-export function toJsonBytes(object: unknown): Uint8Array {
-  return new TextEncoder().encode(JSON.stringify(object));
-}
-export function fromJsonBytes<T>(jsonBytes: Uint8Array): T {
-  return JSON.parse(new TextDecoder().decode(jsonBytes)) as T;
-}
 
 export function joinNonceAndCiphertext(data: AesEncryptedAndRsaSignedData): Uint8Array {
   return new Uint8Array([...data.iv.value, ...data.encryptedPayload]);

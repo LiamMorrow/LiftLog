@@ -1,7 +1,12 @@
-import { PotentialSet, RecordedCardioExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { ExerciseBlueprint, MovementKey } from '@/models/blueprint-models';
-import { LocalDateRange } from '@/models/time-models';
-import { Weight, WeightUnit } from '@/models/weight';
+import {
+  PotentialSet,
+  RecordedCardioExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
+import { ExerciseBlueprint, MovementKey } from '@liftlog/models/blueprint-models';
+import { LocalDateRange } from '@liftlog/models/time-models';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
 import {
   GranularStatisticView,
   HeaviestLift,

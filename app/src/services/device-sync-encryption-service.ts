@@ -1,8 +1,9 @@
-import { DeviceSyncMessage, DeviceSyncMessagePart, PairInvite } from '@/models/device-sync-models';
-import { AesKey, RsaPrivateKey, RsaPublicKey } from '@/models/encryption-models';
-import { AnyVersionPairInviteJSON } from '@/models/storage/versions/any';
-import { DeviceSyncMessagePartJSON } from '@/models/storage/versions/latest';
-import { EncryptionService, fromJsonBytes, toJsonBytes } from '@/services/encryption-service';
+import { DeviceSyncMessage, DeviceSyncMessagePart, PairInvite } from '@liftlog/models/device-sync-models';
+import { AesKey, RsaPrivateKey, RsaPublicKey } from '@liftlog/models/encryption-models';
+import { AnyVersionPairInviteJSON } from '@liftlog/models/storage/versions/any';
+import { DeviceSyncMessagePartJSON } from '@liftlog/models/storage/versions/latest';
+import { EncryptionService } from '@/services/encryption-service';
+import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { toUrlSafeHexString } from '@/utils/to-url-safe-hex-string';
 
 const RsaChunkLengthBytes = 256;

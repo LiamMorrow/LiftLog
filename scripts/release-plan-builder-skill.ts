@@ -62,7 +62,7 @@ console.log(`  publishing:          ${sha.slice(0, 9)}  ->  ${await formatVersio
 
 if (currentSha) {
   const changes =
-    await $`git log --oneline ${`${currentSha}..${sha}`} -- ${SKILL_PATH} app/src/models/storage/versions/latest/blueprint.ts`;
+    await $`git log --oneline ${`${currentSha}..${sha}`} -- ${SKILL_PATH} app/packages/models/src/storage/versions/latest/blueprint.ts app/src/models/storage/versions/latest/blueprint.ts`;
   console.log(
     changes.stdout.trim() || "  (no skill or format changes since the published version)",
   );

@@ -1,4 +1,4 @@
-import { LocalDateRange } from '@/models/time-models';
+import { LocalDateRange } from '@liftlog/models/time-models';
 
 export interface DateRangePickerProps {
   visible: boolean;

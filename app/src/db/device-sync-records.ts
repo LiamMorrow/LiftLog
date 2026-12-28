@@ -1,9 +1,14 @@
-import { readFeedBackend, readLiftLogBackendId, writeBackend, writeBackendAssignment } from '@/db/backends';
-import { deleteFriends, writeFriends } from '@/db/feed-friends';
-import { readPayload, upsert } from '@/db/helpers';
-import { readActiveProgramId, readProgram, setActiveProgram, writeProgram } from '@/db/programs';
-import { deleteFriendRepairs } from '@/db/feed-friend-repair';
-import { deleteOutboxMessagesTo } from '@/db/feed-outbox';
+import {
+  readFeedBackend,
+  readLiftLogBackendId,
+  writeBackend,
+  writeBackendAssignment,
+} from '@liftlog/database/backends';
+import { deleteFriends, writeFriends } from '@liftlog/database/feed-friends';
+import { readPayload, upsert } from '@liftlog/database/helpers';
+import { readActiveProgramId, readProgram, setActiveProgram, writeProgram } from '@liftlog/database/programs';
+import { deleteFriendRepairs } from '@liftlog/database/feed-friend-repair';
+import { deleteOutboxMessagesTo } from '@liftlog/database/feed-outbox';
 import {
   deviceSyncReceiversSchema,
   deviceSyncRecordsSchema,
@@ -19,11 +24,17 @@ import {
   recordedExercisesSchema,
   sessionLegacySchema,
   sessionsSchema,
-} from '@/db/schema';
-import { deleteSession, isNotSyncedWorkout, readInactiveSessionIds, readSession, writeSession } from '@/db/sessions';
+} from '@liftlog/database/schema';
+import {
+  deleteSession,
+  isNotSyncedWorkout,
+  readInactiveSessionIds,
+  readSession,
+  writeSession,
+} from '@liftlog/database/sessions';
 import { readSyncedWorkoutId, writeSyncedWorkoutId } from '@/db/synced-workout';
-import { wipeFeedTables, wipeUnsyncedFeedTables } from '@/db/wipe-feed-tables';
-import { builtInBackendId } from '@/models/backend';
+import { wipeFeedTables, wipeUnsyncedFeedTables } from '@liftlog/database/wipe-feed-tables';
+import { builtInBackendId } from '@liftlog/models/backend';
 import {
   Changed,
   ChangedRecord,
@@ -33,21 +44,21 @@ import {
   DeviceSyncRecordType,
   DeviceSyncRecordVersions,
   RecordVersion,
-} from '@/models/device-sync-models';
-import { fromExerciseDescriptorJSON, toExerciseDescriptorJSON } from '@/models/exercise-models';
-import { equalBytes, FeedIdentity, Friend, ReceivedReaction, SentReaction } from '@/models/feed-models';
-import { Session } from '@/models/session-models';
+} from '@liftlog/models/device-sync-models';
+import { fromExerciseDescriptorJSON, toExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
+import { equalBytes, FeedIdentity, Friend, ReceivedReaction, SentReaction } from '@liftlog/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
 import {
   exerciseDescriptorMigrations,
   feedIdentityMigrations,
   friendMigrations,
   receivedReactionMigrations,
   sentReactionMigrations,
-} from '@/models/storage/versions/migrations';
-import { uuid } from '@/utils/uuid';
+} from '@liftlog/models/storage/versions/migrations';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { Instant } from '@js-joda/core';
 import { and, asc, count, desc, eq, ne, notInArray, or } from 'drizzle-orm';
-import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
+import { Database } from '@liftlog/database/database';
 import Enumerable from 'linq';
 
 const RecordsPerPatch = 50;
@@ -63,7 +74,7 @@ export const activeSessionRecord: SyncedRecordId = { type: 'activeSessionId', id
 export const activeProgramRecord: SyncedRecordId = { type: 'activeProgramId', id: SingleRecordId };
 export const feedAccountRecord: SyncedRecordId = { type: 'feed.account', id: SingleRecordId };
 
-export function readFeedAccount(db: ExpoSQLiteDatabase): DeviceSyncFeedAccount | undefined {
+export function readFeedAccount(db: Database): DeviceSyncFeedAccount | undefined {
   const row = db.select().from(feedIdentitySchema).get();
   const backend = readFeedBackend(db);
   return row && backend
@@ -72,7 +83,7 @@ export function readFeedAccount(db: ExpoSQLiteDatabase): DeviceSyncFeedAccount |
 }
 
 /** Returns true if there is another device to send the changes to. */
-export function recordChanges(tx: ExpoSQLiteDatabase, records: SyncedRecordId[]): boolean {
+export function recordChanges(tx: Database, records: SyncedRecordId[]): boolean {
   const device = tx.select().from(deviceSyncSchema).get();
   if (!device || !records.length || device.pairingState?.type === 'receiving-initial-sync') {
     return false;
@@ -100,7 +111,7 @@ export function recordChanges(tx: ExpoSQLiteDatabase, records: SyncedRecordId[])
 }
 
 /** Later than the last change to the record, even if the clock of this device is behind. */
-export function getNextChangedAt(db: ExpoSQLiteDatabase, record: SyncedRecordId): Instant {
+export function getNextChangedAt(db: Database, record: SyncedRecordId): Instant {
   const lastChangedAtMs = readRecordVersion(db, record)?.changedAtMs ?? 0;
   return Instant.ofEpochMilli(Math.max(Instant.now().toEpochMilli(), lastChangedAtMs + 1));
 }
@@ -119,11 +130,11 @@ function isNewerVersion(version: StoredVersion, otherVersion: StoredVersion | un
 }
 
 /** Also true for a record that was deleted. */
-export function hasRecordVersion(db: ExpoSQLiteDatabase, record: SyncedRecordId): boolean {
+export function hasRecordVersion(db: Database, record: SyncedRecordId): boolean {
   return readRecordVersion(db, record) !== undefined;
 }
 
-function readRecordVersion(db: ExpoSQLiteDatabase, { type, id }: SyncedRecordId) {
+function readRecordVersion(db: Database, { type, id }: SyncedRecordId) {
   return db
     .select()
     .from(deviceSyncRecordsSchema)
@@ -132,7 +143,7 @@ function readRecordVersion(db: ExpoSQLiteDatabase, { type, id }: SyncedRecordId)
 }
 
 /** Call this when a session is finished or deleted. Returns the records that changed. */
-export function endSyncedWorkout(tx: ExpoSQLiteDatabase, sessionId: string): SyncedRecordId[] {
+export function endSyncedWorkout(tx: Database, sessionId: string): SyncedRecordId[] {
   if (readSyncedWorkoutId(tx) !== sessionId) {
     return [];
   }
@@ -140,18 +151,13 @@ export function endSyncedWorkout(tx: ExpoSQLiteDatabase, sessionId: string): Syn
   return [activeSessionRecord];
 }
 
-export function isChangedByAnotherDevice(db: ExpoSQLiteDatabase, record: SyncedRecordId): boolean {
+export function isChangedByAnotherDevice(db: Database, record: SyncedRecordId): boolean {
   const device = db.select({ id: deviceSyncSchema.deviceSyncId }).from(deviceSyncSchema).get();
   const version = readRecordVersion(db, record);
   return !!device && !!version && version.changedBy !== device.id;
 }
 
-function writeRecordVersion(
-  tx: ExpoSQLiteDatabase,
-  { type, id }: SyncedRecordId,
-  changedAt: Instant,
-  changedBy: string,
-) {
+function writeRecordVersion(tx: Database, { type, id }: SyncedRecordId, changedAt: Instant, changedBy: string) {
   const version = { changedAtMs: changedAt.toEpochMilli(), changedBy };
   tx.insert(deviceSyncRecordsSchema)
     .values({ type, id, ...version })
@@ -160,13 +166,13 @@ function writeRecordVersion(
 }
 
 /** Marks every record on this device as unsent to the receiver, except the workout in progress. */
-export function queueAllRecords(tx: ExpoSQLiteDatabase, receiverDeviceSyncId: string, ownDeviceSyncId: string) {
+export function queueAllRecords(tx: Database, receiverDeviceSyncId: string, ownDeviceSyncId: string) {
   addMissingVersions(tx, readRecordIds(tx), ownDeviceSyncId);
   queueRecords(tx, receiverDeviceSyncId, tx.select().from(deviceSyncRecordsSchema).all());
 }
 
 /** The names of the exercises in the sessions that were not in the initial sync. */
-export function readKeptExerciseNames(db: ExpoSQLiteDatabase): string[] {
+export function readKeptExerciseNames(db: Database): string[] {
   const isSession = eq(deviceSyncRecordsSchema.type, 'sessions');
   const receivedIds = db.select({ id: deviceSyncRecordsSchema.id }).from(deviceSyncRecordsSchema).where(isSession);
   return db
@@ -178,7 +184,7 @@ export function readKeptExerciseNames(db: ExpoSQLiteDatabase): string[] {
 }
 
 /** Marks the sessions and exercises that were not in the initial sync as unsent to every receiver. */
-export function queueKeptRecords(tx: ExpoSQLiteDatabase, ownDeviceSyncId: string) {
+export function queueKeptRecords(tx: Database, ownDeviceSyncId: string) {
   const recordIds = [
     ...toRecordIds('sessions', readInactiveSessionIds(tx)),
     ...toRecordIds('exercises', readIds(tx, exercisesSchema)),
@@ -191,7 +197,7 @@ export function queueKeptRecords(tx: ExpoSQLiteDatabase, ownDeviceSyncId: string
 }
 
 /** These versions lose against any change. */
-function addMissingVersions(tx: ExpoSQLiteDatabase, records: SyncedRecordId[], ownDeviceSyncId: string) {
+function addMissingVersions(tx: Database, records: SyncedRecordId[], ownDeviceSyncId: string) {
   const neverChanged = { changedAtMs: Instant.EPOCH.toEpochMilli(), changedBy: ownDeviceSyncId };
   for (const rows of inInsertSizes(records)) {
     tx.insert(deviceSyncRecordsSchema)
@@ -203,7 +209,7 @@ function addMissingVersions(tx: ExpoSQLiteDatabase, records: SyncedRecordId[], o
 
 /** Marks every record that the receiver doesn't have, or has an older version of, as unsent. */
 export function queueRecordsToRepair(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   receiverDeviceSyncId: string,
   receiverVersions: DeviceSyncRecordVersions['versions'],
 ) {
@@ -219,7 +225,7 @@ export function queueRecordsToRepair(
 }
 
 function queueRecords(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   receiverDeviceSyncId: string,
   records: (typeof deviceSyncRecordsSchema.$inferSelect)[],
 ) {
@@ -232,10 +238,7 @@ function queueRecords(
 }
 
 /** The versions are ordered by id, because the drift check compares hashes of them. */
-export function readRecordVersions(
-  db: ExpoSQLiteDatabase,
-  options: SendOptions,
-): Record<DeviceSyncRecordType, RecordVersion[]> {
+export function readRecordVersions(db: Database, options: SendOptions): Record<DeviceSyncRecordType, RecordVersion[]> {
   const { type, id } = deviceSyncRecordsSchema;
   const rows = db
     .select()
@@ -264,7 +267,7 @@ function inInsertSizes<T>(rows: T[]): T[][] {
   return Enumerable.from(rows).buffer(RowsPerInsert).toArray();
 }
 
-function readRecordIds(db: ExpoSQLiteDatabase): SyncedRecordId[] {
+function readRecordIds(db: Database): SyncedRecordId[] {
   return [
     ...toRecordIds('sessions', readInactiveSessionIds(db)),
     activeSessionRecord,
@@ -275,7 +278,7 @@ function readRecordIds(db: ExpoSQLiteDatabase): SyncedRecordId[] {
   ];
 }
 
-export function readFeedRecordIds(db: ExpoSQLiteDatabase): SyncedRecordId[] {
+export function readFeedRecordIds(db: Database): SyncedRecordId[] {
   return [
     ...(readFeedAccount(db) ? [feedAccountRecord] : []),
     ...toRecordIds('feed.friends', readIds(db, feedFriendsSchema)),
@@ -293,7 +296,7 @@ export function uniqueRecordIds(records: SyncedRecordId[]): SyncedRecordId[] {
 }
 
 function readIds(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   schema:
     | typeof exercisesSchema
     | typeof programsSchema
@@ -321,14 +324,14 @@ interface SendOptions {
 }
 
 /** Without live sync, the workout in progress on this device is only sent once it is finished. */
-function selectUnsharedWorkoutId(db: ExpoSQLiteDatabase, { isLiveSyncOn }: SendOptions) {
+function selectUnsharedWorkoutId(db: Database, { isLiveSyncOn }: SendOptions) {
   return db
     .select({ id: sessionsSchema.id })
     .from(sessionsSchema)
     .where(and(eq(sessionsSchema.active, true), isLiveSyncOn ? isNotSyncedWorkout : undefined));
 }
 
-function isReadyToSend(db: ExpoSQLiteDatabase, receiverDeviceSyncId: string, options: SendOptions) {
+function isReadyToSend(db: Database, receiverDeviceSyncId: string, options: SendOptions) {
   return and(
     eq(deviceSyncUnsentRecordsSchema.receiverDeviceSyncId, receiverDeviceSyncId),
     or(
@@ -338,7 +341,7 @@ function isReadyToSend(db: ExpoSQLiteDatabase, receiverDeviceSyncId: string, opt
   );
 }
 
-export function countRecordsToSend(db: ExpoSQLiteDatabase, receiverDeviceSyncId: string, options: SendOptions): number {
+export function countRecordsToSend(db: Database, receiverDeviceSyncId: string, options: SendOptions): number {
   const row = db
     .select({ count: count() })
     .from(deviceSyncUnsentRecordsSchema)
@@ -348,7 +351,7 @@ export function countRecordsToSend(db: ExpoSQLiteDatabase, receiverDeviceSyncId:
 }
 
 export function readNextPatch(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   receiverDeviceSyncId: string,
   options: SendOptions,
   initialSync?: { recordCount: number },
@@ -386,7 +389,7 @@ export function readNextPatch(
 }
 
 function readPatch(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   records: UnsentRecord[],
   { openWorkout }: SendOptions,
   initialSync?: Pick<DeviceSyncPatch, 'isEndOfInitialSync' | 'initialSyncProgress'>,
@@ -441,7 +444,7 @@ function readPatch(
 }
 
 /** Keeps a record that has changed since the patch was built, because the receiver still needs the change. */
-export function deleteUnsentRecords(tx: ExpoSQLiteDatabase, receiverDeviceSyncId: string, records: UnsentRecord[]) {
+export function deleteUnsentRecords(tx: Database, receiverDeviceSyncId: string, records: UnsentRecord[]) {
   for (const { type, id, unsentChangedAtMs } of records) {
     tx.delete(deviceSyncUnsentRecordsSchema)
       .where(
@@ -456,7 +459,7 @@ export function deleteUnsentRecords(tx: ExpoSQLiteDatabase, receiverDeviceSyncId
   }
 }
 
-export function deleteSyncedDataExceptSessions(tx: ExpoSQLiteDatabase) {
+export function deleteSyncedDataExceptSessions(tx: Database) {
   tx.delete(sessionLegacySchema).run();
   tx.delete(exercisesSchema).run();
   tx.delete(programsSchema).run();
@@ -467,7 +470,7 @@ export function deleteSyncedDataExceptSessions(tx: ExpoSQLiteDatabase) {
 }
 
 /** Leaves out every record that has a later change on this device. */
-export function withoutOldChanges(db: ExpoSQLiteDatabase, patch: DeviceSyncPatch): DeviceSyncPatch {
+export function withoutOldChanges(db: Database, patch: DeviceSyncPatch): DeviceSyncPatch {
   const isNewer = (record: SyncedRecordId, { changedAt, changedBy }: { changedAt: Instant; changedBy: string }) => {
     return isNewerVersion({ changedAtMs: changedAt.toEpochMilli(), changedBy }, readRecordVersion(db, record));
   };
@@ -498,7 +501,7 @@ export function withoutOldChanges(db: ExpoSQLiteDatabase, patch: DeviceSyncPatch
  * The feed key that this device generated, if another device generated a different key at the same time and the
  * other key won.
  */
-export function findLostFeedKey(db: ExpoSQLiteDatabase, patch: DeviceSyncPatch, ownDeviceSyncId: string) {
+export function findLostFeedKey(db: Database, patch: DeviceSyncPatch, ownDeviceSyncId: string) {
   const current = readFeedAccount(db)?.identity;
   const incoming = patch.feed?.account?.value;
   if (!current || !incoming || incoming === 'deleted' || incoming.identity.id !== current.id) {
@@ -511,7 +514,7 @@ export function findLostFeedKey(db: ExpoSQLiteDatabase, patch: DeviceSyncPatch, 
 }
 
 /** Writes every record without checking for conflicts. */
-export function writePatch(tx: ExpoSQLiteDatabase, patch: DeviceSyncPatch) {
+export function writePatch(tx: Database, patch: DeviceSyncPatch) {
   writeRecords(patch.sessions, {
     write: (_, session) => writeSession(tx, session),
     remove: (id) => deleteSession(tx, id),
@@ -538,7 +541,7 @@ export function writePatch(tx: ExpoSQLiteDatabase, patch: DeviceSyncPatch) {
   writeRecordVersions(tx, patch, { hasActiveProgram });
 }
 
-function writeFeedPatch(tx: ExpoSQLiteDatabase, feed: DeviceSyncFeedPatch) {
+function writeFeedPatch(tx: Database, feed: DeviceSyncFeedPatch) {
   if (feed.account) {
     writeFeedAccount(tx, feed.account.value);
   }
@@ -560,7 +563,7 @@ function writeFeedPatch(tx: ExpoSQLiteDatabase, feed: DeviceSyncFeedPatch) {
   });
 }
 
-function writeFeedAccount(tx: ExpoSQLiteDatabase, account: DeviceSyncFeedAccount | 'deleted') {
+function writeFeedAccount(tx: Database, account: DeviceSyncFeedAccount | 'deleted') {
   if (account === 'deleted' || account.identity.id !== readFeedAccount(tx)?.identity.id) {
     wipeUnsyncedFeedTables(tx);
   }
@@ -593,7 +596,7 @@ function writeRecords<T>(
 }
 
 function writeRecordVersions(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   patch: DeviceSyncPatch,
   { hasActiveProgram }: { hasActiveProgram: boolean },
 ) {

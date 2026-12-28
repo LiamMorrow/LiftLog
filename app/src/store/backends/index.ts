@@ -9,7 +9,7 @@ import {
   builtInBackendId,
   isBackendComplete,
   ResolvedBackendForFeature,
-} from '@/models/backend';
+} from '@liftlog/models/backend';
 import { apiBaseUrl } from '@/services/api-consts';
 import { SettingsRootState } from '@/store/settings';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';

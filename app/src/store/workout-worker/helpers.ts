@@ -1,7 +1,12 @@
-import { Rest } from '@/models/blueprint-models';
-import { RecordedCardioExercise, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { toDurationJSON, toInstantJson } from '@/models/storage/versions/latest';
-import { CardioTimerInfo, CurrentExerciseDetails, RestTimerInfo } from '@/models/workout-worker-messages';
+import { Rest } from '@liftlog/models/blueprint-models';
+import {
+  RecordedCardioExercise,
+  RecordedExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
+import { toDurationJSON, toInstantJson } from '@liftlog/models/storage/versions/latest';
+import { CardioTimerInfo, CurrentExerciseDetails, RestTimerInfo } from '@liftlog/models/workout-worker-messages';
 import { Duration } from '@js-joda/core';
 
 export function workoutUpdatedEvent(session: Session, restTimersEnabled: boolean) {

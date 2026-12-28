@@ -1,18 +1,18 @@
 import { findLostFeedKey, readFeedAccount, withoutOldChanges, writePatch } from '@/db/device-sync-records';
-import { upsert } from '@/db/helpers';
-import { readActiveProgramId, readPrograms } from '@/db/programs';
-import { feedIdentitySchema } from '@/db/schema';
+import { upsert } from '@liftlog/database/helpers';
+import { readActiveProgramId, readPrograms } from '@liftlog/database/programs';
+import { feedIdentitySchema } from '@liftlog/database/schema';
 import { readSyncedWorkoutId } from '@/db/synced-workout';
 import {
   ChangedRecord,
   DeviceSyncFeedAccount,
   DeviceSyncFeedPatch,
   DeviceSyncPatch,
-} from '@/models/device-sync-models';
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { AesKey } from '@/models/encryption-models';
-import { RemoteData } from '@/models/remote';
-import { Session } from '@/models/session-models';
+} from '@liftlog/models/device-sync-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { Session } from '@liftlog/models/session-models';
 import { initializeBackendsStateSlice } from '@/store/backends';
 import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
 import { showWorkoutInProgress } from '@/store/device-sync/show-workout-in-progress';

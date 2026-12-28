@@ -3,7 +3,7 @@ import { AppText } from '@/components/foundation/app-text';
 import WeightFormat from '@/components/foundation/weight-format';
 import { formatExerciseSummary } from '@/components/session-summary/format-exercise-summary';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { shortFormatWeightUnit } from '@/models/weight';
+import { shortFormatWeightUnit } from '@liftlog/models/weight';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 import { ExerciseChange, ExerciseComparison, ExerciseMeasure } from '@/utils/session-comparison';
 import { useTranslate } from '@tolgee/react';

@@ -1,5 +1,5 @@
 import SelectPicker, { SelectPickerOption } from '@/components/foundation/select-picker';
-import { isLocalDateRangeEqual, LocalDateRange } from '@/models/time-models';
+import { isLocalDateRangeEqual, LocalDateRange } from '@liftlog/models/time-models';
 import { LocalDate, Period } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
 import { useState } from 'react';

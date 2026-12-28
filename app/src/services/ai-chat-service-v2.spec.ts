@@ -1,4 +1,4 @@
-import { Backend } from '@/models/backend';
+import { Backend } from '@liftlog/models/backend';
 import { AiChatServiceV2 } from '@/services/ai-chat-service-v2';
 import { HubConnectionFactory } from '@/services/hub-connection-factory';
 import { RootState } from '@/store';

@@ -8,7 +8,7 @@ import { TitledSection } from '@/components/foundation/titled-section';
 import { SettingsPage } from '@/components/layout/settings-page';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useFormatDate } from '@/hooks/useFormatDate';
-import { DeviceSyncReceiver } from '@/models/device-sync-models';
+import { DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
 import { useAppSelector } from '@/store';
 import { removeDevice, selectCanRemoveDevices, stopSyncingThisDevice } from '@/store/device-sync';
 import { setLiveSyncEnabled } from '@/store/settings';

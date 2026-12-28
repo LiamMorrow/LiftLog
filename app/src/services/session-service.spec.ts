@@ -1,13 +1,18 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { deloadSession } from '@/models/deload';
+import { deloadSession } from '@liftlog/models/deload';
 import { SessionService } from '@/services/session-service';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
-import { setActiveSession, writeSession } from '@/db/sessions';
-import { ProgressionRule, SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
+import { setActiveSession, writeSession } from '@liftlog/database/sessions';
+import { ProgressionRule, SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import BigNumber from 'bignumber.js';
-import { freeformSessionName, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { makeRecordedExercise, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
-import { Weight } from '@/models/weight';
+import {
+  freeformSessionName,
+  RecordedExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
+import { makeRecordedExercise, makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
+import { Weight } from '@liftlog/models/weight';
 import { LocalDate } from '@js-joda/core';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';

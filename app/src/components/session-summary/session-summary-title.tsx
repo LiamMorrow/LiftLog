@@ -1,7 +1,7 @@
 import { formatSessionVolume } from '@/components/session-summary/format-exercise-summary';
 import ItemTitle from '@/components/foundation/item-title';
 import { AppText } from '@/components/foundation/app-text';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { LocalDate } from '@js-joda/core';
 import { ReactNode } from 'react';
 import { View } from 'react-native';
