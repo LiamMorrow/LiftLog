@@ -1,7 +1,7 @@
 import { formatWeight } from '@/utils/format-weight';
 import { formatRepsTarget, uniformTarget } from '@liftlog/models/blueprint-models';
 import { RecordedExercise, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
-import { Weight } from '@liftlog/models/weight';
+import { shortFormatWeightUnit, Weight } from '@liftlog/models/weight';
 import { formatDistance } from '@/utils/distance';
 import { formatCardioTarget } from '@/utils/format-cardio-target';
 import { formatTimeSpan } from '@/utils/format-time-span';
@@ -41,6 +41,50 @@ export function formatExerciseSummary(
     : exercise.sets.map((set) => formatCardioTarget(set.blueprint.target));
 
   return collapse(sets.filter((set) => set.length > 0)).join(' · ');
+}
+
+/** What was done in a workout, as plain text to send to someone. Exercises that were never started are left out. */
+export function formatSessionAsText(
+  session: Session,
+  options: { date: string; bodyweightLabel: string; footer: string },
+): string {
+  const exercises = session.recordedExercises
+    .filter((exercise) => exercise.isStarted)
+    .map((exercise) => {
+      const sets =
+        exercise instanceof RecordedWeightedExercise
+          ? formatSetsAsText(exercise, options.bodyweightLabel)
+          : formatExerciseSummary(exercise, { ...options, isFilled: true, showWeight: true });
+      return sets ? `${exercise.blueprint.name}: ${sets}` : exercise.blueprint.name;
+    });
+  return [`${session.blueprint.name}\n${options.date}`, exercises.join('\n'), options.footer]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Every set's reps, grouped by weight: `7/7/8 @ 86 kg, 7/8 @ 35 kg`. */
+function formatSetsAsText(exercise: RecordedWeightedExercise, bodyweightLabel: string): string {
+  const groups: { weight: string; reps: number[] }[] = [];
+  for (const { set, weight } of exercise.potentialSets) {
+    if (!set) continue;
+    const text = weightAsText(exercise, weight, bodyweightLabel);
+    const previous = groups.at(-1);
+    if (previous?.weight === text) {
+      previous.reps.push(set.repsCompleted);
+    } else {
+      groups.push({ weight: text, reps: [set.repsCompleted] });
+    }
+  }
+  return groups.map(({ weight, reps }) => reps.join('/') + (weight && ` @ ${weight}`)).join(', ');
+}
+
+function weightAsText(exercise: RecordedWeightedExercise, weight: Weight, bodyweightLabel: string): string {
+  const usesBodyweight = exercise.blueprint.resistance === 'bodyweight';
+  if (!exercise.tracksResistance || weight.value.isZero()) {
+    return usesBodyweight ? bodyweightLabel : '';
+  }
+  const load = `${localeDisplayFormatBigNumber(weight.value)} ${shortFormatWeightUnit(weight.unit)}`;
+  return usesBodyweight ? `${bodyweightLabel} ${weight.value.isGreaterThan(0) ? '+' : ''}${load}` : load;
 }
 
 /** Kilograms-and-pounds arithmetic is not a thing, so the session's own unit wins. */

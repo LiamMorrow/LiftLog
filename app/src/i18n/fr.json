@@ -260,6 +260,8 @@
   "workout.resume.button": "Reprendre l'entraînement",
   "workout.session_in_progress.message": "Une séance d'entraînement est déjà en cours, en commencer une nouvelle sans sauvegarder ?",
   "workout.sessions.title": "Séances",
+  "workout.share_as_text.button": "Partager en texte",
+  "workout.shared_text.powered_by.label": "Propulsé par LiftLog",
   "workout.start.button": "Commencer l'entraînement",
   "workout.start_this.button": "Commencez cet entraînement",
   "workout.superset_next_exercise.button": "Superset avec l'exercice suivant",

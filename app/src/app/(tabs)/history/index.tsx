@@ -3,6 +3,9 @@ import { useConfirm } from '@/hooks/useConfirm';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import ShareIcon from '@expo/material-symbols/share.xml';
+import LinkIcon from '@expo/material-symbols/link.xml';
+import NotesIcon from '@expo/material-symbols/notes.xml';
+import Menu from '@/components/foundation/menu';
 import PlayCircleIcon from '@expo/material-symbols/play_circle.xml';
 import EditIcon from '@expo/material-symbols/edit.xml';
 import AddIcon from '@expo/material-symbols/add.xml';
@@ -16,6 +19,7 @@ import { PrStrip } from '@/components/exercises/pr-badges';
 import { WhoElseTrained } from '@/components/feed/who-else-trained';
 import { ReactionSummary } from '@/components/feed/reaction-summary';
 import LimitedHtml from '@/components/foundation/limited-html';
+import { formatSessionAsText } from '@/components/session-summary/format-exercise-summary';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
 import SplitCardControl from '@/components/foundation/split-card-control';
@@ -26,6 +30,7 @@ import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Session } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
+import { shareString } from '@/store/app';
 import { OwnHistoryProvider, useOwnHistory } from '@/components/history/own-history-provider';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { readSessionsBetween } from '@liftlog/database/sessions';
@@ -118,7 +123,19 @@ function History() {
       push('/(tabs)/(session)/session', { withAnchor: true });
     });
   };
-  const handleSharePress = (session: Session) => {
+  const shareAsText = (session: Session) => {
+    dispatch(
+      shareString({
+        title: t('workout.shared_item.title'),
+        value: formatSessionAsText(session, {
+          date: formatDate(session.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          bodyweightLabel: t('exercise.short_bodyweight.label'),
+          footer: t('workout.shared_text.powered_by.label'),
+        }),
+      }),
+    );
+  };
+  const shareLink = (session: Session) => {
     dispatch(
       encryptAndShare({
         item: new SharedSession(session),
@@ -182,12 +199,28 @@ function History() {
               <Card
                 actions={
                   <>
-                    <NativeIconButton
-                      icon={ShareIcon}
-                      systemImage="square.and.arrow.up"
-                      colors={{ content: colors.primary }}
-                      label={t('workout.share_workout.button')}
-                      onPress={() => handleSharePress(session)}
+                    <Menu
+                      trigger={{
+                        icon: ShareIcon,
+                        systemImage: 'square.and.arrow.up',
+                        colors: { content: colors.primary },
+                        label: t('workout.share_workout.button'),
+                        testID: 'history-share-workout',
+                      }}
+                      items={[
+                        {
+                          label: t('workout.share_as_text.button'),
+                          icon: NotesIcon,
+                          systemImage: 'text.alignleft',
+                          onPress: () => shareAsText(session),
+                        },
+                        {
+                          label: t('generic.share_link.button'),
+                          icon: LinkIcon,
+                          systemImage: 'link',
+                          onPress: () => shareLink(session),
+                        },
+                      ]}
                     />
                     <NativeIconButton
                       icon={PlayCircleIcon}
