@@ -43,7 +43,7 @@ export function FloatingPane({ children, testID }: FloatingPaneProps) {
             paddingRight: spacing[2],
             gap: spacing[1],
           },
-          isPinned ? { backgroundColor: colors.surfaceContainerHigh } : undefined,
+          isPinned ? { backgroundColor: colors.cardBackground } : undefined,
           Platform.OS === 'android' && !isPinned
             ? {
                 backgroundColor: colors.surfaceContainerHigh,

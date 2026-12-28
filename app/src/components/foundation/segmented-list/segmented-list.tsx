@@ -128,6 +128,7 @@ export function SegmentedListItem(props: { isFirst: boolean; isLast: boolean; ch
 
 const styles = StyleSheet.create({
   item: {
+    borderRadius: rounding.cardRadius,
     overflow: 'hidden',
   },
   row: {
@@ -162,17 +163,17 @@ const styles = StyleSheet.create({
   },
   onlyItem: {},
   firstItem: {
-    borderBottomLeftRadius: rounding.segmentedBetweenRadius,
-    borderBottomRightRadius: rounding.segmentedBetweenRadius,
+    borderBottomLeftRadius: rounding.segmentedListBetweenRadius,
+    borderBottomRightRadius: rounding.segmentedListBetweenRadius,
   },
   middleItem: {
-    borderTopLeftRadius: rounding.segmentedBetweenRadius,
-    borderTopRightRadius: rounding.segmentedBetweenRadius,
-    borderBottomLeftRadius: rounding.segmentedBetweenRadius,
-    borderBottomRightRadius: rounding.segmentedBetweenRadius,
+    borderTopLeftRadius: rounding.segmentedListBetweenRadius,
+    borderTopRightRadius: rounding.segmentedListBetweenRadius,
+    borderBottomLeftRadius: rounding.segmentedListBetweenRadius,
+    borderBottomRightRadius: rounding.segmentedListBetweenRadius,
   },
   lastItem: {
-    borderTopLeftRadius: rounding.segmentedBetweenRadius,
-    borderTopRightRadius: rounding.segmentedBetweenRadius,
+    borderTopLeftRadius: rounding.segmentedListBetweenRadius,
+    borderTopRightRadius: rounding.segmentedListBetweenRadius,
   },
 });

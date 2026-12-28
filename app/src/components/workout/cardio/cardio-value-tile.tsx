@@ -63,10 +63,7 @@ export function CardioValueTile<T>({
       </AppText>
     </View>
   );
-  const tileStyle = [
-    styles.tile,
-    { backgroundColor: filled ? colors.secondaryContainer : colors.surfaceContainerHighest },
-  ];
+  const tileStyle = [styles.tile, { backgroundColor: filled ? colors.secondaryContainer : colors.tileBackground }];
 
   // The seed colour is the user's and can land anywhere on the wheel, so filled and empty are
   // separated by a tonal step rather than by hue.
@@ -103,7 +100,7 @@ export function CardioValueTile<T>({
 const styles = StyleSheet.create({
   tile: {
     minWidth: spacing[20],
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[2],
     paddingVertical: spacing[2],
     alignItems: 'center',
     justifyContent: 'center',

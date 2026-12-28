@@ -49,7 +49,6 @@ function ExerciseListItem({ exerciseId, onDelete }: { exerciseId: string; onDele
           alignItems: 'flex-end',
           justifyContent: 'center',
           flex: 1,
-          paddingVertical: 4,
         }}
       >
         <TouchableRipple
@@ -72,7 +71,7 @@ function ExerciseListItem({ exerciseId, onDelete }: { exerciseId: string; onDele
         // Otherwise delete button can show through when there is no desc
         description={exercise.muscles.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') || ' '}
         descriptionNumberOfLines={1}
-        style={{ backgroundColor: colors.surface }}
+        style={{ backgroundColor: colors.cardBackground }}
         onPress={() => {
           if (!rowRef.current?.isOpen) {
             push(getExerciseDescriptorEditorHref(exerciseId));
@@ -146,7 +145,7 @@ export default function ExerciseManager() {
   return (
     <PageList
       narrow
-      fullBleed
+      rows="segmented"
       data={filteredExerciseIds}
       estimatedItemSize={64}
       recycleItems

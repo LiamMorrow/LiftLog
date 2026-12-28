@@ -33,7 +33,7 @@ export function ExerciseSearch(props: { requestId: string; exerciseName: string 
       <Stack.Screen options={{ title: t('generic.search.button') }} />
       <PageList
         narrow
-        fullBleed
+        rows="segmented"
         data={filteredExerciseIds}
         keyExtractor={(id) => id}
         header={
@@ -71,7 +71,7 @@ function SuggestedExerciseSearchListItem(props: {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   return (
-    <View style={{ padding: spacing.pageHorizontalMargin }}>
+    <View style={{ paddingBottom: spacing[2] }}>
       <NativeButton
         variant="outlined"
         icon={AddIcon}

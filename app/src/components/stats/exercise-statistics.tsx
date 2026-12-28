@@ -13,7 +13,7 @@ import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticBarChart } from '@/components/stats/statistic-bar-chart';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
 import { useLoadAxis, useRepsAxis } from '@/components/stats/quantity-axis';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { spacing } from '@/hooks/useAppTheme';
 import { useAppSelectorWithArg } from '@/store';
 import { selectExerciseView, WeightedExerciseStatistics } from '@/store/stats';
 import { T, useTranslate } from '@tolgee/react';
@@ -71,14 +71,9 @@ function LoadedStatsFilled({ stats }: { stats: WeightedExerciseStatistics }) {
 }
 
 function StatCardWithTitle(props: { title: string; children: ReactNode }) {
-  const { colors } = useAppTheme();
   return (
     <TitledSection title={props.title}>
-      <Card
-        style={{
-          backgroundColor: colors.surfaceContainer,
-        }}
-      >
+      <Card>
         <CardContent style={{ paddingVertical: spacing[8] }}>{props.children}</CardContent>
       </Card>
     </TitledSection>

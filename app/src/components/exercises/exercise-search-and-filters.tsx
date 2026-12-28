@@ -33,7 +33,7 @@ export default function ExerciseSearchAndFilters({
     t('exercise.filters.none_applied.label');
 
   return (
-    <View style={{ gap: spacing[2] }}>
+    <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
       <SearchField
         value={searchText}
         selectTextOnFocus
@@ -41,11 +41,10 @@ export default function ExerciseSearchAndFilters({
         onChangeText={setSearchText}
         autoCapitalize={'words'}
         autoCorrect={false}
-        style={{ marginHorizontal: spacing.pageHorizontalMargin }}
         testID="exercise-search-input"
       />
 
-      <Card style={{ marginHorizontal: spacing.pageHorizontalMargin }}>
+      <Card>
         <View
           style={{
             flexDirection: 'row',

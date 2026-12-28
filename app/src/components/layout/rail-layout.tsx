@@ -23,7 +23,7 @@ export function RailLayout({ rail, children }: { rail: ReactNode; children: Reac
     <View style={styles.row}>
       {rail ? (
         <View style={styles.rail}>
-          <View style={[styles.railBackground, { end: coveredMargin, backgroundColor: colors.surface }]} />
+          <View style={[styles.railBackground, { end: coveredMargin, backgroundColor: colors.pageBackground }]} />
           {rail}
         </View>
       ) : undefined}

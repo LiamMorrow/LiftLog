@@ -22,8 +22,6 @@ interface PageListProps<Item> {
   floatingChildren?: ReactNode;
   /** Limits the header and the items to a width that is easy to read across on a tablet. */
   narrow?: boolean;
-  /** Leaves the side margins to the header and the items, which lets the ripple of an item reach the edge. */
-  fullBleed?: boolean;
   testID?: string;
 }
 
@@ -43,7 +41,6 @@ export function PageList<Item>({
   onRefresh,
   floatingChildren,
   narrow,
-  fullBleed,
   testID,
 }: PageListProps<Item>) {
   const renderRow = (props: LegendListRenderItemProps<Item>) =>
@@ -73,7 +70,7 @@ export function PageList<Item>({
           ListHeaderComponent={header}
           ListEmptyComponent={empty}
           ItemSeparatorComponent={() => <View style={{ height: rows ? rowGaps[rows] : 0 }} />}
-          contentContainerStyle={fullBleed ? { ...contentStyle, paddingHorizontal: 0 } : contentStyle}
+          contentContainerStyle={contentStyle}
         />
       )}
     </PageFrame>

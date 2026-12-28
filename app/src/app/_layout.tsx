@@ -112,7 +112,7 @@ function Layout() {
           sheetAllowedDetents: [0.6, 0.95],
           sheetGrabberVisible: true,
           sheetCornerRadius: 28,
-          contentStyle: { backgroundColor: colors.surface },
+          contentStyle: { backgroundColor: colors.pageBackground },
           headerShown: false,
         }}
       />

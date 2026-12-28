@@ -178,7 +178,7 @@ export function PrStrip({ records, scope }: ScopedRecords) {
             key={exerciseOrd}
             accessibilityLabel={exerciseName}
             trigger={(open) => (
-              <View style={{ borderRadius: 8, overflow: 'hidden', backgroundColor: colors.surface }}>
+              <View style={{ borderRadius: 8, overflow: 'hidden', backgroundColor: colors.tileBackground }}>
                 <TouchableRipple
                   onPress={open}
                   accessibilityRole="button"

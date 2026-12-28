@@ -21,7 +21,7 @@ export function SideSafeArea({ children }: { children: ReactNode }) {
   return (
     <SafeAreaView
       edges={{ left: 'additive', right: 'additive', top: 'off', bottom: 'off' }}
-      style={{ flex: 1, backgroundColor: colors.surface }}
+      style={{ flex: 1, backgroundColor: colors.pageBackground }}
     >
       <SidesAreClearContext value={true}>{content}</SidesAreClearContext>
     </SafeAreaView>

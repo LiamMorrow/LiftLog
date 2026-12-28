@@ -96,12 +96,12 @@ function ChangeChip({ change, measure }: { change: ExerciseChange; measure: Exer
     .with({ kind: 'better' }, ({ amount }) => ({
       text: `+${formatAmount(amount)}`,
       ink: colors.green,
-      background: colors.surface,
+      background: colors.tileBackground,
     }))
     .with({ kind: 'worse' }, ({ amount }) => ({
       text: `−${formatAmount(amount)}`,
       ink: colors.onSurfaceVariant,
-      background: colors.surface,
+      background: colors.tileBackground,
     }))
     .with({ kind: 'new' }, () => ({
       text: t('workout.post_workout.new.label'),

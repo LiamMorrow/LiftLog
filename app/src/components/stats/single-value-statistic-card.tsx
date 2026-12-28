@@ -1,5 +1,5 @@
 import { NativeIcon } from '@/components/foundation/native-icon';
-import { Card } from '@/components/foundation/card';
+import { Card, CardContent } from '@/components/foundation/card';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { ReactNode } from 'react';
 import { ImageSourcePropType, View } from 'react-native';
@@ -16,12 +16,7 @@ export default function SingleValueStatisticCard(props: {
   const { colors } = useAppTheme();
   return (
     <Card style={{ flex: 1 }} onPress={props.onPress}>
-      <View
-        style={{
-          gap: spacing[1],
-          padding: spacing[4],
-        }}
-      >
+      <CardContent style={{ gap: spacing[1] }}>
         <View
           style={{
             flexDirection: 'row',
@@ -35,7 +30,7 @@ export default function SingleValueStatisticCard(props: {
           </AppText>
         </View>
         <AppText>{props.value}</AppText>
-      </View>
+      </CardContent>
     </Card>
   );
 }

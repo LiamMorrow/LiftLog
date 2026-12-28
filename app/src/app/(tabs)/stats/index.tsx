@@ -17,7 +17,6 @@ import { TileGrid } from '@/components/foundation/tile-grid';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
 import { useLoadAxis } from '@/components/stats/quantity-axis';
-import { useAppTheme } from '@/hooks/useAppTheme';
 import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 import { fetchOverallStats, GranularStatisticView, selectOverallView, setOverallViewTime } from '@/store/stats';
@@ -105,7 +104,6 @@ function LoadedStats({
 
 function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
   const { t } = useTranslate();
-  const { colors } = useAppTheme();
   const loadAxis = useLoadAxis();
   const showBodyweight = useAppSelector((x) => x.settings.showBodyweight);
   const [showBodyweightGraph, setShowBodyweightGraph] = useState(false);
@@ -160,11 +158,7 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
 
       {showBodyweightGraph && canShowBodyweightGraph && (
         <TitledSection title={t('exercise.bodyweight.label')}>
-          <Card
-            style={{
-              backgroundColor: colors.surfaceContainer,
-            }}
-          >
+          <Card>
             <CardContent>
               <StatisticLineChart statistics={stats.bodyweightStats} axis={loadAxis} />
             </CardContent>

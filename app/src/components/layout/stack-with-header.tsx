@@ -12,7 +12,7 @@ export default function StackWithHeader({ children }: { children?: ReactNode }) 
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
         headerTitleAlign: 'center',
-        headerStyle: headerOverlapsContent ? undefined : { backgroundColor: colors.surface },
+        headerStyle: headerOverlapsContent ? undefined : { backgroundColor: colors.pageBackground },
         gestureEnabled: true,
         headerTransparent: headerOverlapsContent,
       }}

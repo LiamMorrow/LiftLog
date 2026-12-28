@@ -75,7 +75,12 @@ export function TimerPane({ time, status, accent, segments, controls, banner, ji
         {controls}
       </View>
       <View style={{ paddingBottom: spacing[2] }}>
-        <ProgressBar segments={segments} colors={colors} trackColor={colors.outlineVariant} />
+        <ProgressBar
+          segments={segments}
+          colors={colors}
+          trackColor={colors.outlineVariant}
+          gapColor={isPinned ? colors.cardBackground : colors.surfaceContainerHigh}
+        />
       </View>
     </FloatingPane>
   );
@@ -92,13 +97,14 @@ interface ProgressBarProps {
   segments: TimerSegment[];
   colors: ReturnType<typeof useAppTheme>['colors'];
   trackColor: string;
+  gapColor: string;
 }
 
 /**
  * One continuous track. The segments are its colours laid end to end, each sized by its `flex`, and a
  * single curtain hides whatever the combined progress has not yet reached.
  */
-function ProgressBar({ segments, colors, trackColor }: ProgressBarProps) {
+function ProgressBar({ segments, colors, trackColor, gapColor }: ProgressBarProps) {
   const totalFlex = segments.reduce((sum, segment) => sum + segment.flex, 0);
   // Segments fill in order, so the filled length is the flex-weighted sum of their individual progress.
   const progress =
@@ -156,7 +162,7 @@ function ProgressBar({ segments, colors, trackColor }: ProgressBarProps) {
                   bottom: 0,
                   right: 0,
                   width: pipWidth,
-                  backgroundColor: colors.surfaceContainerHigh,
+                  backgroundColor: gapColor,
                 }}
               />
             )}

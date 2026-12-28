@@ -12,7 +12,7 @@ export function ActivityLegend() {
   const { t } = useTranslate();
   const { colors } = useAppTheme();
 
-  const swatches = [colors.surfaceContainer, ...ACTIVITY_LEVELS.map((level) => levelColor(level, colors).background)];
+  const swatches = [colors.cardBackground, ...ACTIVITY_LEVELS.map((level) => levelColor(level, colors).background)];
 
   return (
     <View

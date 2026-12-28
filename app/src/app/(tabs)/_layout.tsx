@@ -25,7 +25,7 @@ export default function TabsLayout() {
       hidden={isRailShown}
       indicatorColor={colors.secondaryContainer}
       rippleColor={colors.onSecondaryContainer + '1A'}
-      backgroundColor={isRailShown ? colors.surface : colors.surfaceContainer}
+      backgroundColor={colors.pageBackground}
       labelVisibilityMode="labeled"
       {...itemColors}
     >

@@ -9,7 +9,8 @@ export const rounding = {
   roundedRectangleRadius: 10,
   roundedRectangleFocusRingRadius: 15,
   segmentedBetweenRadius: 2,
-  cardRadius: 12,
+  segmentedListBetweenRadius: 4,
+  cardRadius: 16,
 };
 
 export const spacing = {
@@ -57,6 +58,14 @@ export type ActivityRampColors = ColorPair<'activityLevel1'> &
 
 export type AppThemeColors = Material3Scheme &
   ActivityRampColors & {
+    /** The page and the bars around the page. */
+    pageBackground: string;
+    /** Cards, rows and panels that sit on the page. */
+    cardBackground: string;
+    /** Tiles, chips and badges on a card. */
+    tileBackground: string;
+    /** The lower half of a two-part tile, and tiles that open an editor. */
+    tileBackgroundHigh: string;
     orange: string;
     onOrange: string;
     red: string;
@@ -150,6 +159,19 @@ export const AppThemeProvider: React.FC<AppThemeProviderProps> = ({ children }) 
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [colorSchemeSeed]);
   const schemedTheme = colorScheme === 'dark' ? newTheme.dark : newTheme.light;
+  const surfaces = isDark
+    ? {
+        pageBackground: trueBlack ? '#000000' : schemedTheme.surfaceDim,
+        cardBackground: schemedTheme.surfaceContainer,
+        tileBackground: schemedTheme.surfaceContainerHigh,
+        tileBackgroundHigh: schemedTheme.surfaceContainerHighest,
+      }
+    : {
+        pageBackground: schemedTheme.surfaceContainer,
+        cardBackground: schemedTheme.surfaceBright,
+        tileBackground: schemedTheme.surfaceContainer,
+        tileBackgroundHigh: schemedTheme.surfaceContainerHigh,
+      };
 
   /* The seedColor is passed into the expo ui host to and is platform dependent
    * On android, the seedColor is used to generate the tonal pallette, and therefore should be the same as the source color.
@@ -163,6 +185,7 @@ export const AppThemeProvider: React.FC<AppThemeProviderProps> = ({ children }) 
   const appTheme = {
     colors: {
       ...schemedTheme,
+      ...surfaces,
       ...colorPair('orange', 'ffffa500', schemedTheme.primary, isDark),
       ...colorPair('red', 'ffff0000', schemedTheme.primary, isDark),
       ...colorPair('yellow', 'ffffff00', schemedTheme.primary, isDark),
@@ -188,7 +211,7 @@ export const AppThemeProvider: React.FC<AppThemeProviderProps> = ({ children }) 
   const navigationTheme = {
     ...baseNavigationThem,
     colors: {
-      background: schemedTheme.background,
+      background: surfaces.pageBackground,
       border: schemedTheme.outline,
       card: schemedTheme.surfaceContainer,
       notification: schemedTheme.surface,

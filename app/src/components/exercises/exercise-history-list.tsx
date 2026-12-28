@@ -1,7 +1,7 @@
 import { formatWeight } from '@/utils/format-weight';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { NativeIcon } from '@/components/foundation/native-icon';
-import NotesIcon from '@expo/material-symbols/notes.xml';
+import NotesIcon from '@expo/material-symbols/sticky_note_2.xml';
 import { SegmentedListItem } from '@/components/foundation/segmented-list';
 import { AppText } from '@/components/foundation/app-text';
 import WeightFormat from '@/components/foundation/weight-format';
@@ -106,7 +106,7 @@ function MonthHeader(props: { month: LocalDate }) {
     <AppText
       variant="labelLarge"
       color="onSurfaceVariant"
-      style={{ backgroundColor: colors.surface, paddingTop: spacing[3], paddingBottom: spacing[1] }}
+      style={{ backgroundColor: colors.pageBackground, paddingTop: spacing[3], paddingBottom: spacing[1] }}
     >
       {formatDate(props.month, { month: 'long', year: 'numeric' })}
     </AppText>

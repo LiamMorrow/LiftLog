@@ -15,7 +15,7 @@ import { getExerciseHistoryHref } from '@/components/exercises/exercise-history'
 import { Updater } from '@/utils/types';
 import Analytics from '@expo/material-symbols/analytics.xml';
 import Edit from '@expo/material-symbols/edit.xml';
-import Notes from '@expo/material-symbols/notes.xml';
+import StickyNote from '@expo/material-symbols/sticky_note_2.xml';
 import History from '@expo/material-symbols/history.xml';
 import Delete from '@expo/material-symbols/delete.xml';
 import ArrowUpward from '@expo/material-symbols/arrow_upward.xml';
@@ -71,8 +71,8 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
       {!props.isReadonly ? (
         <NativeIconButton
           testID="exercise-notes-btn"
-          icon={Notes}
-          systemImage="text.alignleft"
+          icon={StickyNote}
+          systemImage="square.and.pencil"
           label={t('generic.notes.label')}
           onPress={() => setNotesDialogOpen(true)}
         />
@@ -119,8 +119,8 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
             : []),
           {
             label: t('generic.notes.label'),
-            icon: Notes,
-            systemImage: 'note.text',
+            icon: StickyNote,
+            systemImage: 'square.and.pencil',
             onPress: () => setNotesDialogOpen(true),
           },
           ...(showStats
@@ -162,12 +162,14 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
       style={{
         flexDirection: 'column',
         gap: spacing[4],
-        paddingBlock: spacing[4],
+        paddingTop: spacing[2],
+        paddingBottom: spacing[4],
+        paddingHorizontal: spacing[3],
         width: '100%',
       }}
       testID="weighted-exercise"
     >
-      <View>
+      <View style={{ gap: spacing[1] }}>
         <View
           style={{
             flexDirection: 'row',

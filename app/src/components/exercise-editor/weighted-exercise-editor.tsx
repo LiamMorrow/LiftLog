@@ -1,6 +1,7 @@
 import AirlineSeatReclineExtraIcon from '@expo/material-symbols/airline_seat_recline_extra.xml';
 import DirectionsRunIcon from '@expo/material-symbols/directions_run.xml';
 import LinkIcon from '@expo/material-symbols/link.xml';
+import { Card, CardContent } from '@/components/foundation/card';
 import FixedIncrementer from '@/components/foundation/editors/fixed-incrementer';
 import RestFormat from '@/components/foundation/rest-format';
 import SegmentedPicker from '@/components/foundation/segmented-picker';
@@ -77,32 +78,36 @@ export function WeightedExerciseEditor({
   return (
     <>
       <TitledSection title={t('exercise.sets_and_reps.title')}>
-        <SegmentedPicker
-          value={mode}
-          options={[
-            { value: 'fixed', label: t('exercise.reps_mode.fixed.label'), testID: 'reps-mode-fixed' },
-            { value: 'range', label: t('exercise.reps_mode.range.label'), testID: 'reps-mode-range' },
-            { value: 'perSet', label: t('exercise.reps_mode.per_set.label'), testID: 'reps-mode-per-set' },
-          ]}
-          onChange={changeMode}
-        />
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', width: '100%', gap: spacing[4] }}>
-          <View style={{ flex: 1 }}>
-            <FixedIncrementer
-              label={t('exercise.sets.label')}
-              onValueChange={(value) => updateExercise(exercise.withSets(value))}
-              value={exercise.plannedSets.length}
-              testID="exercise-sets"
+        <Card>
+          <CardContent style={{ gap: spacing[4] }}>
+            <SegmentedPicker
+              value={mode}
+              options={[
+                { value: 'fixed', label: t('exercise.reps_mode.fixed.label'), testID: 'reps-mode-fixed' },
+                { value: 'range', label: t('exercise.reps_mode.range.label'), testID: 'reps-mode-range' },
+                { value: 'perSet', label: t('exercise.reps_mode.per_set.label'), testID: 'reps-mode-per-set' },
+              ]}
+              onChange={changeMode}
             />
-          </View>
-          {repsConfig.type === 'perSet' ? (
-            <PerSetRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
-          ) : repsConfig.type === 'range' ? (
-            <RangeRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
-          ) : (
-            <FixedRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
-          )}
-        </View>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', width: '100%', gap: spacing[4] }}>
+              <View style={{ flex: 1 }}>
+                <FixedIncrementer
+                  label={t('exercise.sets.label')}
+                  onValueChange={(value) => updateExercise(exercise.withSets(value))}
+                  value={exercise.plannedSets.length}
+                  testID="exercise-sets"
+                />
+              </View>
+              {repsConfig.type === 'perSet' ? (
+                <PerSetRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
+              ) : repsConfig.type === 'range' ? (
+                <RangeRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
+              ) : (
+                <FixedRepsEditor repsConfig={repsConfig} setRepsConfig={setRepsConfig} />
+              )}
+            </View>
+          </CardContent>
+        </Card>
       </TitledSection>
 
       <TitledSection title={restTimersEnabled ? t('exercise.between_sets.title') : t('workout.superset.label')}>

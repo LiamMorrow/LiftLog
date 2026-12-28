@@ -118,7 +118,7 @@ export default function AiPlanner() {
           />
           <View
             style={{
-              backgroundColor: colors.surface,
+              backgroundColor: colors.pageBackground,
               paddingHorizontal: spacing.pageHorizontalMargin,
               paddingTop: COMPOSER_GAP,
               paddingBottom: pageBottomInset + COMPOSER_GAP,

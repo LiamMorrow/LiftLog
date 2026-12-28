@@ -1,7 +1,7 @@
 import AssignmentTurnedInIcon from '@expo/material-symbols/assignment_turned_in.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
 import HistoryIcon from '@expo/material-symbols/history.xml';
-import NotesIcon from '@expo/material-symbols/notes.xml';
+import NotesIcon from '@expo/material-symbols/sticky_note_2.xml';
 import VisibilityIcon from '@expo/material-symbols/visibility.xml';
 import { RootState, useAppSelector } from '@/store';
 import {

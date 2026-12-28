@@ -99,7 +99,9 @@ export function FeedItem({ eventId }: { eventId: string }) {
                   )}
                 </View>
                 <PrRecordList {...records} />
-                <View style={{ paddingTop: spacing[2], borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
+                <View
+                  style={{ paddingTop: spacing[2], borderTopWidth: 1, borderTopColor: colors.surfaceContainerHighest }}
+                >
                   {isOwnItem ? (
                     <ReactionSummary eventId={feedItem.eventId} animateOnMount />
                   ) : (

@@ -373,7 +373,7 @@ function EditPane(props: {
     <View
       testID="edit-dock"
       style={{
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: colors.cardBackground,
         borderTopLeftRadius: spacing[4],
         borderTopRightRadius: spacing[4],
         borderBottomLeftRadius: isInSlot ? spacing[4] : 0,
@@ -394,7 +394,7 @@ function EditPane(props: {
             right: 0,
             bottom: -spacing[8],
             height: spacing[8],
-            backgroundColor: colors.surfaceContainer,
+            backgroundColor: colors.cardBackground,
           }}
         />
       ) : undefined}

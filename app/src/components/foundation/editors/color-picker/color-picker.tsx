@@ -1,3 +1,4 @@
+import { Card, CardContent } from '@/components/foundation/card';
 import { FormPage } from '@/components/layout/form-page';
 import { NativeButton } from '@/components/foundation/native-button';
 import { ColorSliders } from '@/components/foundation/editors/color-sliders';
@@ -46,7 +47,7 @@ export function ColorPicker(props: { initialSeed: ColorSchemeSeed; onSave: (seed
 
 /** Shows the palette the seed generates, so its effect is visible before committing. */
 function PalettePreview({ seed }: { seed: HexColor }) {
-  const { colors, colorScheme } = useAppTheme();
+  const { colorScheme } = useAppTheme();
   const scheme = createMaterial3Theme(seed)[colorScheme];
   const swatches = [
     scheme.primary,
@@ -58,22 +59,17 @@ function PalettePreview({ seed }: { seed: HexColor }) {
   ];
 
   return (
-    <View
-      style={{
-        backgroundColor: colors.surfaceContainer,
-        borderRadius: spacing[3],
-        padding: spacing[4],
-        gap: spacing[3],
-      }}
-    >
-      <AppText variant="labelLarge" color="onSurfaceVariant">
-        <T keyName="settings.theme.custom.preview" />
-      </AppText>
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        {swatches.map((color, i) => (
-          <View key={i} style={{ flex: 1, height: spacing[10], borderRadius: spacing[2], backgroundColor: color }} />
-        ))}
-      </View>
-    </View>
+    <Card>
+      <CardContent style={{ gap: spacing[3] }}>
+        <AppText variant="labelLarge" color="onSurfaceVariant">
+          <T keyName="settings.theme.custom.preview" />
+        </AppText>
+        <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+          {swatches.map((color, i) => (
+            <View key={i} style={{ flex: 1, height: spacing[10], borderRadius: spacing[2], backgroundColor: color }} />
+          ))}
+        </View>
+      </CardContent>
+    </Card>
   );
 }

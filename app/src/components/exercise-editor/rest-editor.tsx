@@ -1,3 +1,5 @@
+import { spacing } from '@/hooks/useAppTheme';
+import { Card, CardContent } from '@/components/foundation/card';
 import { DurationInput } from '@/components/foundation/editors/number-inputs';
 import { Rest } from '@liftlog/models/blueprint-models';
 import { Duration } from '@js-joda/core';
@@ -50,18 +52,22 @@ export function RestEditor(props: RestEditorProps) {
   ] as const;
   return (
     <>
-      <SegmentedPicker
-        value={buttonValue}
-        onChange={handleValueChange}
-        equalWidth={false}
-        options={[
-          { value: 'short', label: t('rest.short.label') },
-          { value: 'medium', label: t('rest.medium.label') },
-          { value: 'long', label: t('rest.long.label') },
-          { value: 'custom', label: t('generic.custom.label') },
-        ]}
-      />
-      <RestRangeSlider rest={rest} onChange={updateCustomRest} />
+      <Card>
+        <CardContent style={{ gap: spacing[4] }}>
+          <SegmentedPicker
+            value={buttonValue}
+            onChange={handleValueChange}
+            equalWidth={false}
+            options={[
+              { value: 'short', label: t('rest.short.label') },
+              { value: 'medium', label: t('rest.medium.label') },
+              { value: 'long', label: t('rest.long.label') },
+              { value: 'custom', label: t('generic.custom.label') },
+            ]}
+          />
+          <RestRangeSlider rest={rest} onChange={updateCustomRest} />
+        </CardContent>
+      </Card>
       <SegmentedGroup>
         {durationRows.map(({ key, label }) => (
           <SegmentListFormElement

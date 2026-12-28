@@ -1,14 +1,12 @@
 import { formatWeight } from '@/utils/format-weight';
 import { showSnackbar } from '@/store/app';
 import { Card, CardContent } from '@/components/foundation/card';
-import { NativeIcon } from '@/components/foundation/native-icon';
-import NotesIcon from '@expo/material-symbols/notes.xml';
 import { useDispatch } from 'react-redux';
 import { View } from 'react-native';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { useAppTheme, spacing } from '@/hooks/useAppTheme';
 import { T, useTranslate } from '@tolgee/react';
-import ItemList from '@/components/foundation/item-list';
+import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import {
   RecordedCardioExercise,
   RecordedExercise,
@@ -24,7 +22,7 @@ import { EditDockHost, EditDockProvider } from '@/components/foundation/edit-doc
 import { SessionExercise, updateCardioSet } from '@/components/workout/session-exercise';
 import { CheerBanner } from '@/components/feed/cheer-banner';
 import { useArrivingCheers } from '@/hooks/useArrivingCheers';
-import { ReactNode } from 'react';
+import { Fragment, ReactNode } from 'react';
 import { SupersetGroup } from '@/components/workout/superset-group';
 import { ExerciseGroup, groupSupersets } from '@/utils/superset-groups';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
@@ -122,20 +120,9 @@ export default function SessionComponent(props: {
   };
 
   const notesComponent = session.blueprint.notes ? (
-    <Card>
-      <CardContent
-        style={{
-          gap: spacing[4],
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-      >
-        <NativeIcon icon={NotesIcon} systemImage="text.alignleft" size={20} />
-        <View style={{ flex: 1 }}>
-          <AppText variant="bodyLarge">{session.blueprint.notes}</AppText>
-        </View>
-      </CardContent>
-    </Card>
+    <AppText variant="bodyMedium" color="onSurfaceVariant">
+      {session.blueprint.notes}
+    </AppText>
   ) : null;
 
   const emptyInfo = (
@@ -169,7 +156,8 @@ export default function SessionComponent(props: {
         />
       );
     });
-    return group.isSuperset ? <SupersetGroup>{exercises}</SupersetGroup> : exercises;
+    const cards = <SegmentedGroup>{exercises}</SegmentedGroup>;
+    return group.isSuperset ? <SupersetGroup>{cards}</SupersetGroup> : cards;
   };
 
   const bodyweight = props.showBodyweight ? (
@@ -179,6 +167,7 @@ export default function SessionComponent(props: {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          paddingHorizontal: spacing[3],
         }}
       >
         <AppText variant="titleLarge">{t('exercise.bodyweight.label')}</AppText>
@@ -188,6 +177,7 @@ export default function SessionComponent(props: {
           updateWeight={(bodyweight) => updateSession((s) => s.with({ bodyweight }))}
           increment={new BigNumber('0.1')}
           label={t('exercise.bodyweight.label')}
+          isReadonly={isReadonly}
         />
       </CardContent>
     </Card>
@@ -260,7 +250,7 @@ export default function SessionComponent(props: {
 
   const workoutSummary = (
     <Card onPress={isActiveWorkout ? props.openPostWorkoutSummary : undefined}>
-      <CardContent>
+      <CardContent style={{ paddingHorizontal: spacing[3] }}>
         <View
           style={{
             flexDirection: 'row',
@@ -303,7 +293,11 @@ export default function SessionComponent(props: {
       ) : undefined}
       {notesComponent}
       {session.recordedExercises.length ? (
-        <ItemList verticalPadding={false} items={groupSupersets(session.recordedExercises)} renderItem={renderGroup} />
+        <View style={{ gap: spacing[2] }}>
+          {groupSupersets(session.recordedExercises).map((group, index) => (
+            <Fragment key={index}>{renderGroup(group)}</Fragment>
+          ))}
+        </View>
       ) : (
         emptyInfo
       )}

@@ -235,7 +235,7 @@ export function WelcomeWizard() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBackground }}>
       <View style={[styles.container]}>
         <Pager fill page={currentPage} onPageChange={setCurrentPage}>
           {renderCrashReportsPage()}
