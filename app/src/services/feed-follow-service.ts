@@ -40,9 +40,10 @@ export class FeedFollowService {
     identity: FeedIdentity,
     recipient: InboxRecipient,
     payload: InboxPayload<T>,
+    sentAt = Instant.now(),
   ): Promise<OutboxMessage> {
     const messageId = uuid();
-    const delivery: InboxDeliveryJSON = { messageId, sentAt: toInstantJson(Instant.now()) };
+    const delivery: InboxDeliveryJSON = { messageId, sentAt: toInstantJson(sentAt) };
     const payloadJson = toJsonString({ ...(payload as object), ...delivery }) as unknown as Extract<
       InboxMessageJSON,
       { type: T }
@@ -79,12 +80,20 @@ export class FeedFollowService {
     });
   }
 
-  friendKeysMessage(identity: FeedIdentity, recipient: InboxRecipient, mySecret: string): Promise<OutboxMessage> {
+  friendKeysMessage(
+    identity: FeedIdentity,
+    recipient: InboxRecipient,
+    mySecret: string,
+    sentAt?: Instant,
+  ): Promise<OutboxMessage> {
     const keys = [identity.aesKey, ...identity.previousAesKeys.map((x) => x.key)].slice(0, MAX_SHARED_KEYS);
-    return this.buildMessage('FriendKeys', identity, recipient, {
-      aesKeys: keys.map(toAesKeyJSON),
-      followSecret: mySecret,
-    });
+    return this.buildMessage(
+      'FriendKeys',
+      identity,
+      recipient,
+      { aesKeys: keys.map(toAesKeyJSON), followSecret: mySecret },
+      sentAt,
+    );
   }
 
   friendRejectMessage(identity: FeedIdentity, recipient: InboxRecipient): Promise<OutboxMessage> {

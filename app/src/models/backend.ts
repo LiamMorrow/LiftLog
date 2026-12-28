@@ -10,7 +10,7 @@ export type BackendId = string;
  */
 export type BackendKind = 'liftlog' | 'backupEndpoint';
 
-export type BackendFeature = 'feed' | 'aiPlanner' | 'backup';
+export type BackendFeature = 'feed' | 'aiPlanner' | 'backup' | 'deviceSync';
 
 /** Everything `/features` can report, including `sharing`, which no app feature is assigned to. */
 export type ReportedBackendFeature = BackendFeature | 'sharing';
@@ -20,9 +20,10 @@ export const backendFeatureNameKey: Record<ReportedBackendFeature, TranslationKe
   sharing: 'backends.feature.sharing',
   aiPlanner: 'backends.feature.ai_planner',
   backup: 'backends.feature.backup',
+  deviceSync: 'backends.feature.device_sync',
 };
 
-export const backendFeatures: BackendFeature[] = ['feed', 'aiPlanner', 'backup'];
+export const backendFeatures: BackendFeature[] = ['feed', 'aiPlanner', 'backup', 'deviceSync'];
 
 export function canBeSetToNoBackend(feature: BackendFeature): boolean {
   return feature === 'backup';
@@ -65,7 +66,7 @@ export function backendSupportsFeature(backend: Backend, feature: BackendFeature
   return backend.kind === 'liftlog' || feature === 'backup';
 }
 
-export function backendHeaderRecord(backend: Backend): Record<string, string> {
+export function backendHeaderRecord(backend: Pick<Backend, 'headers'>): Record<string, string> {
   return Object.fromEntries(
     backend.headers.filter((h) => h.name.trim() && h.value).map((h) => [h.name.trim(), h.value]),
   );

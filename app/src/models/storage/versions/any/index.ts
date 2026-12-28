@@ -15,6 +15,9 @@ import {
   aiPlanMigrations,
   receivedReactionMigrations,
   sentReactionMigrations,
+  deviceSyncMessageContentsMigrations,
+  deviceSyncMessageMigrations,
+  pairInviteMigrations,
 } from '@/models/storage/versions/migrations';
 
 export type AnyVersionSessionJSON = typeof sessionMigrations.$anyType;
@@ -36,3 +39,7 @@ export type AnyVersionSentReactionJSON = typeof sentReactionMigrations.$anyType;
 export type AnyVersionSharedItemJSON = typeof sharedItemMigrations.$anyType;
 
 export type AnyVersionAiPlanJSON = typeof aiPlanMigrations.$anyType;
+
+export type AnyVersionDeviceSyncMessageContentsJSON = typeof deviceSyncMessageContentsMigrations.$anyType;
+export type AnyVersionDeviceSyncMessageJSON = typeof deviceSyncMessageMigrations.$anyType;
+export type AnyVersionPairInviteJSON = typeof pairInviteMigrations.$anyType;

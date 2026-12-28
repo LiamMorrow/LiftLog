@@ -3,7 +3,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { addReactionEffects } from '@/store/feed/reaction-effects';
-import feedReducer, { cheerFeedItem, flushOutbox, setSentReaction } from '@/store/feed';
+import { feedReducer, cheerFeedItem, flushOutbox, setSentReaction } from '@/store/feed';
 import { FeedIdentity, MAX_REACTION_COUNT, Reaction, SentReaction, SessionUserEvent } from '@/models/feed-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { RemoteData } from '@/models/remote';

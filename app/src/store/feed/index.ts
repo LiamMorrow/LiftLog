@@ -326,4 +326,4 @@ export const inboxNudged = createAction('inboxNudged');
 /** One tap. Taps are coalesced in the effect, so a flurry of them becomes a single encrypted message. */
 export const cheerFeedItem = createAction<{ eventId: string; emoji: ReactionEmoji } & FeedAction>('cheerFeedItem');
 
-export default feedSlice.reducer;
+export const feedReducer = feedSlice.reducer;

@@ -28,7 +28,7 @@ import { readLatestExercises, readPreviousExercises } from '@/db/sessions';
 import { nextRecordedExercise } from '@/services/session-service';
 import { deloadDifference } from '@/models/deload';
 import { DeloadNotice } from '@/components/workout/deload-notice';
-import { switchToNormalWorkout } from '@/store/stored-sessions';
+import { switchToNormalWorkout, updateStoredSession } from '@/store/stored-sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { PageActions } from '@/components/foundation/page-actions';
 import AddIcon from '@expo/material-symbols/add.xml';
@@ -93,6 +93,8 @@ export default function SessionComponent(props: {
   };
   const addExercise = useAddExercise(editableSessionId);
   const updateSession = (reducer: (session: Session) => Session) => props.updateSession?.(reducer);
+  const saveTimerCheckpoint = (update: (session: Session) => Session) =>
+    dispatch(updateStoredSession({ sessionId: session.id, update, isTimerCheckpoint: true }));
   const resetTimer = (time: OffsetDateTime | undefined) => {
     updateSession((s) => s.withRestTimerAt(time));
   };
@@ -221,7 +223,7 @@ export default function SessionComponent(props: {
       banner={cheerBanner}
       set={runningCardio.set}
       onPersist={() =>
-        updateCardioSet(updateSession, runningCardio.exerciseIndex, runningCardio.setIndex, (s) =>
+        updateCardioSet(saveTimerCheckpoint, runningCardio.exerciseIndex, runningCardio.setIndex, (s) =>
           s.withTimerReanchored(OffsetDateTime.now()),
         )
       }

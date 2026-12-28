@@ -8,8 +8,8 @@ import {
 } from '@reduxjs/toolkit';
 import { settingsReducer } from './settings';
 import programReducer from './program';
-import appReducer from './app';
-import feedReducer from './feed';
+import { appReducer } from './app';
+import { feedReducer } from './feed';
 import { storedSessionsReducer } from './stored-sessions';
 import { statsReducer } from '@/store/stats';
 import { createServices, Services } from '@/services';
@@ -17,11 +17,13 @@ import { aiPlannerReducer } from '@/store/ai-planner';
 import { backendsReducer } from '@/store/backends';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { SQLiteDatabase } from 'expo-sqlite';
+import { deviceSyncReducer } from '@/store/device-sync';
 
 const rootReducer = combineReducers({
   aiPlanner: aiPlannerReducer,
   settings: settingsReducer,
   program: programReducer,
+  deviceSync: deviceSyncReducer,
   feed: feedReducer,
   app: appReducer,
   storedSessions: storedSessionsReducer,

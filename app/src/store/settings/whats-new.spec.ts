@@ -7,7 +7,8 @@ import {
 } from '@/store/settings';
 import programReducer from '@/store/program';
 import { backendsReducer } from '@/store/backends';
-import feedReducer from '@/store/feed';
+import { deviceSyncReducer } from '@/store/device-sync';
+import { feedReducer } from '@/store/feed';
 import { FeedIdentity } from '@/models/feed-models';
 import { RemoteData } from '@/models/remote';
 import { makeFriend } from '@/store/feed/__test__/friends';
@@ -24,6 +25,7 @@ const stateWith = (
     settings: { ...settingsReducer(undefined, { type: '@@INIT' }), ...settings },
     program: programReducer(undefined, { type: '@@INIT' }),
     backends: backendsReducer(undefined, { type: '@@INIT' }),
+    deviceSync: deviceSyncReducer(undefined, { type: '@@INIT' }),
     feed: {
       ...feedReducer(undefined, { type: '@@INIT' }),
       identity: identity ? RemoteData.success(identity) : RemoteData.notAsked(),

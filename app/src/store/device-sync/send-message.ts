@@ -1,0 +1,55 @@
+import { DeviceSyncMessage, DeviceSyncMessageContents } from '@/models/device-sync-models';
+import { AesKey } from '@/models/encryption-models';
+import { ApiErrorType } from '@/services/api-error';
+import { deviceSyncReceiverGone } from '@/store/device-sync';
+import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
+import { uuid } from '@/utils/uuid';
+import { Instant } from '@js-joda/core';
+
+/** `refused` means that the receiver has a new key, or hasn't connected since it got one. */
+export type SendMessageResult = 'sent' | 'receiver-gone' | 'rejected' | 'refused' | 'try-again' | 'stopped-syncing';
+
+export async function sendMessage(
+  { dispatch, getState, extra: { deviceSyncApiService, deviceSyncEncryptionService, logger } }: DeviceSyncContext,
+  receiverDeviceSyncId: string,
+  contents: DeviceSyncMessageContents,
+  receiverKey: AesKey,
+  { replacesMessagesAbout: subject }: { replacesMessagesAbout?: string | undefined } = {},
+): Promise<SendMessageResult> {
+  const ownDeviceSyncId = getState().deviceSync.identity?.deviceSyncId;
+  if (!ownDeviceSyncId) {
+    return 'stopped-syncing';
+  }
+  const message = new DeviceSyncMessage(uuid(), ownDeviceSyncId, Instant.now(), contents);
+  const inboxToken = await deviceSyncEncryptionService.getInboxTokenAsync(receiverKey);
+  const encryptedParts = await deviceSyncEncryptionService.encryptMessageAsync(message, receiverKey);
+  const replaceKey =
+    subject && encryptedParts.length === 1
+      ? await deviceSyncEncryptionService.getReplaceKeyAsync(ownDeviceSyncId, subject, receiverKey)
+      : undefined;
+
+  for (const encryptedMessage of encryptedParts) {
+    const result = await deviceSyncApiService.putMessageAsync({
+      toDeviceId: receiverDeviceSyncId,
+      inboxToken,
+      encryptedMessage,
+      replaceKey,
+    });
+    if (getState().deviceSync.identity?.deviceSyncId !== ownDeviceSyncId) {
+      return 'stopped-syncing';
+    }
+    if (result.isSuccess()) {
+      continue;
+    }
+    logger.warn(`Could not send a ${contents.type} message`, result.error);
+    if (result.error?.type === ApiErrorType.NotFound) {
+      dispatch(deviceSyncReceiverGone({ deviceSyncId: receiverDeviceSyncId }));
+      return 'receiver-gone';
+    }
+    if (result.error?.type === ApiErrorType.Unauthorized) {
+      return 'refused';
+    }
+    return result.error?.type === ApiErrorType.BadRequest ? 'rejected' : 'try-again';
+  }
+  return 'sent';
+}

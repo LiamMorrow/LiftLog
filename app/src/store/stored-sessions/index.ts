@@ -83,6 +83,8 @@ const storedSessionsSlice = createSlice({
       action: PayloadAction<{
         sessionId: string;
         update: (session: Session) => Session;
+        /** Saves the progress of a running timer, which other devices work out for themselves. */
+        isTimerCheckpoint?: boolean;
       }>,
     ) {
       const session = state.openSessions[action.payload.sessionId] as Session | undefined;

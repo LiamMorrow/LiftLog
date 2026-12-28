@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { clearFeedState, createFeedIdentity, resetFeedAccount, setIdentity } from '@/store/feed';
+import { feedReducer, clearFeedState, createFeedIdentity, resetFeedAccount, setIdentity } from '@/store/feed';
 import { combineReducers } from '@reduxjs/toolkit';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { enqueueOutboxMessages } from '@/db/feed-outbox';

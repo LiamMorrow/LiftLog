@@ -65,6 +65,10 @@ export function indexDescriptorsByName(exercises: Record<string, ExerciseDescrip
   return index;
 }
 
+export function findDescriptorByName(index: DescriptorIndex, name: string) {
+  return index.get(matchKey(name));
+}
+
 function contributionVolume(contribution: MuscleContribution) {
   return contribution.sets * (contribution.secondary ? secondaryMuscleWeight : 1);
 }

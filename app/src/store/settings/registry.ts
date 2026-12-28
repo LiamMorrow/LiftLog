@@ -72,6 +72,7 @@ export const preferenceRegistry = {
   showPreviousRepsInWorkout: pref({ default: true, codec: boolCodec }),
   keepScreenAwakeDuringWorkout: pref({ default: true, codec: boolCodec }),
   showPostWorkoutSummary: pref({ default: true, codec: boolCodec }),
+  liveSyncEnabled: pref({ default: false, codec: boolCodec }),
   deloadStyle: pref<DeloadStyle>({ default: 'lighterWeight', codec: deloadStyleCodec }),
   deloadWeightPercent: pref({ default: 60, codec: intCodec }),
   deloadSetsPercent: pref({ default: 50, codec: intCodec }),

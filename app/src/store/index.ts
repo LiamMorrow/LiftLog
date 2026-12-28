@@ -14,14 +14,29 @@ import { applyFeedEffects } from '@/store/feed/effects';
 import { applyStatsEffects } from '@/store/stats/effects';
 import { applyAiPlannerEffects } from '@/store/ai-planner/effects';
 import { applyBackendsEffects } from '@/store/backends/effects';
+import { applyDeviceSyncEffects } from '@/store/device-sync/effects';
 import { clearAllListeners, Store } from '@reduxjs/toolkit';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { useIsFocused } from 'expo-router';
 import { SQLiteDatabase } from 'expo-sqlite';
+import { DevSettings } from 'react-native';
 
 export { RootState };
 
+let appStore: ReturnType<typeof createAppStore> | undefined;
+
+/** Android can close and reopen the app's screen while its code keeps running, and both have to use the same store. */
 export function resolveStore(db: ExpoSQLiteDatabase, expoDb: SQLiteDatabase) {
+  return (appStore ??= createAppStore(db, expoDb));
+}
+
+if (__DEV__) {
+  const { hot } = module as { hot?: { dispose(callback: () => void): void } };
+  // A hot reload would create a second store and leave the first one connected.
+  hot?.dispose(() => DevSettings.reload('The store changed'));
+}
+
+function createAppStore(db: ExpoSQLiteDatabase, expoDb: SQLiteDatabase) {
   const { store, services, addEffect } = createStore(db, expoDb);
   store.dispatch(clearAllListeners());
   applyProgramEffects(addEffect);
@@ -34,6 +49,7 @@ export function resolveStore(db: ExpoSQLiteDatabase, expoDb: SQLiteDatabase) {
   applyStatsEffects(addEffect);
   applyAiPlannerEffects(addEffect);
   applyBackendsEffects(addEffect);
+  applyDeviceSyncEffects(addEffect);
 
   store.dispatch(initializeAppStateSlice());
   return { store, services };

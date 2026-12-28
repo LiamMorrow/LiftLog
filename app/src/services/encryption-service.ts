@@ -44,6 +44,12 @@ function aesParams(key: AesKey, iv: Uint8Array): webcrypto.AesCbcParams | webcry
     .exhaustive();
 }
 
+function assertIsAesGcm(key: AesKey) {
+  if (key.algorithm !== 'AES-GCM') {
+    throw new Error(`Encrypting without a signature is only allowed for AES-GCM keys, not ${key.algorithm}`);
+  }
+}
+
 export class EncryptionService {
   async generateAesKey(algorithm: AesAlgorithm = 'AES-GCM'): Promise<AesKey> {
     const params: webcrypto.AesKeyGenParams = {
@@ -135,14 +141,36 @@ export class EncryptionService {
     };
   }
 
+  /** Returns the nonce followed by the ciphertext, which includes the authentication tag. */
+  async encryptAesGcmAsync(data: Uint8Array, key: AesKey): Promise<Uint8Array> {
+    assertIsAesGcm(key);
+    const iv = randomIv(key.algorithm);
+    const params = aesParams(key, iv);
+    const cryptoKey = await crypto.subtle.importKey('raw', key.value, params, false, ['encrypt']);
+    const encryptedPayload = new Uint8Array(await crypto.subtle.encrypt(params, cryptoKey, data));
+    return joinNonceAndCiphertext({ iv: { value: iv }, encryptedPayload });
+  }
+
+  async decryptAesGcmAsync(nonceAndCiphertext: Uint8Array, key: AesKey): Promise<Uint8Array> {
+    assertIsAesGcm(key);
+    const { iv, encryptedPayload } = splitNonceAndCiphertext(nonceAndCiphertext);
+    const params = aesParams(key, iv.value);
+    const cryptoKey = await crypto.subtle.importKey('raw', key.value, params, false, ['decrypt']);
+    return new Uint8Array(await crypto.subtle.decrypt(params, cryptoKey, encryptedPayload));
+  }
+
   generateShareSecret(): Uint8Array {
     return crypto.getRandomValues(new Uint8Array(ShareSecretLengthBytes));
   }
 
   async shareTagAsync(shareSecret: Uint8Array, publicKey: RsaPublicKey): Promise<Uint8Array> {
+    return this.hmacSha256Async(shareSecret, publicKey.spkiPublicKeyBytes);
+  }
+
+  async hmacSha256Async(keyBytes: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
     const params: webcrypto.HmacImportParams = { name: 'HMAC', hash: 'SHA-256' };
-    const key = await crypto.subtle.importKey('raw', shareSecret, params, false, ['sign']);
-    return new Uint8Array(await crypto.subtle.sign('HMAC', key, publicKey.spkiPublicKeyBytes));
+    const key = await crypto.subtle.importKey('raw', keyBytes, params, false, ['sign']);
+    return new Uint8Array(await crypto.subtle.sign('HMAC', key, data));
   }
 
   async sha256(data: Uint8Array): Promise<Uint8Array> {

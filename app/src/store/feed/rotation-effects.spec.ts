@@ -4,7 +4,8 @@ import { Instant } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { addRotationEffects } from '@/store/feed/rotation-effects';
-import feedReducer, {
+import {
+  feedReducer,
   flushOutbox,
   putFriends,
   removeFriends,

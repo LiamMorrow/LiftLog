@@ -134,6 +134,20 @@
       "when": 1794116817386,
       "tag": "0018_session_deload",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798282033645,
+      "tag": "0019_device_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798284478478,
+      "tag": "0020_device_sync_inbox_part",
+      "breakpoints": true
     }
   ]
 }

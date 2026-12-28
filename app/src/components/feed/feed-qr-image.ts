@@ -22,6 +22,7 @@ export interface FeedQrCodeContent {
   name: string | undefined;
   caption: string;
   themeColor: string;
+  errorCorrectionLevel?: 'M' | 'Q';
 }
 
 /**
@@ -29,9 +30,15 @@ export interface FeedQrCodeContent {
  * in the centre. Tones are fixed rather than taken from the light or dark scheme, so the code always
  * scans as dark on light.
  */
-export function renderFeedQrCode({ link, name, caption, themeColor }: FeedQrCodeContent): SkImage {
+export function renderFeedQrCode({
+  link,
+  name,
+  caption,
+  themeColor,
+  errorCorrectionLevel = 'Q',
+}: FeedQrCodeContent): SkImage {
   const palette = qrPalette(themeColor);
-  const modules = create(link, { errorCorrectionLevel: 'Q' }).modules;
+  const modules = create(link, { errorCorrectionLevel }).modules;
   const count = modules.size;
   const cell = QR_SIZE / count;
   const textTop = PADDING + QR_SIZE + PADDING / 2;

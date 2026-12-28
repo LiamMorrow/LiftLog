@@ -3,7 +3,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { addOutboxEffects, OUTBOX_GIVE_UP_AFTER_MS, outboxBackoffMs } from '@/store/feed/outbox-effects';
-import feedReducer, { flushOutbox, setIdentity } from '@/store/feed';
+import { feedReducer, flushOutbox, setIdentity } from '@/store/feed';
 import { FeedIdentity } from '@/models/feed-models';
 import { RemoteData } from '@/models/remote';
 import { ApiError, ApiErrorType, ApiResult } from '@/services/api-error';

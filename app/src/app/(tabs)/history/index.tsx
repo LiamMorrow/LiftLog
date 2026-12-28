@@ -30,13 +30,7 @@ import { readSessionsBetween } from '@/db/sessions';
 import { TemporalComparer } from '@/models/comparers';
 import Enumerable from 'linq';
 import { addUnpublishedSessionId, encryptAndShare, removeReactionsForEvents } from '@/store/feed';
-import {
-  deleteStoredSession,
-  getSessionReferenceTime,
-  openSession,
-  putStoredSession,
-  selectActiveSession,
-} from '@/store/stored-sessions';
+import { deleteStoredSession, getSessionReferenceTime, openSession, putStoredSession } from '@/store/stored-sessions';
 import { uuid } from '@/utils/uuid';
 import { LocalDate, YearMonth } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
@@ -49,6 +43,7 @@ import { NativeIcon } from '@/components/foundation/native-icon';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { useDispatch } from 'react-redux';
 import { useFormatDate } from '@/hooks/useFormatDate';
+import { useConfirmReplaceWorkout } from '@/hooks/useConfirmReplaceWorkout';
 import { useStartWorkout } from '@/hooks/useStartWorkout';
 import { SharedSession } from '@/models/feed-models';
 
@@ -90,7 +85,7 @@ function History() {
   const listedMonthName = formatDate(listedYearMonth.atDay(1), { month: 'long' });
   const streakToolbarItem = useStreakToolbarItem(streakStats);
   const { push } = useRouter();
-  const currentWorkoutSession = useAppSelector(selectActiveSession);
+  const confirmReplaceWorkout = useConfirmReplaceWorkout();
   const startWorkoutSession = useStartWorkout();
   const onSelectSession = (session: Session) => {
     dispatch(openSession(session));
@@ -119,20 +114,10 @@ function History() {
     });
 
   const startWorkout = (session: Session) => {
-    const start = () => {
-      startWorkoutSession(session.withNothingCompleted().with({ date: LocalDate.now(), id: uuid() }));
+    const newSession = session.withNothingCompleted().with({ date: LocalDate.now(), id: uuid() });
+    confirmReplaceWorkout(newSession, () => {
+      startWorkoutSession(newSession);
       push('/(tabs)/(session)/session', { withAnchor: true });
-    };
-    if (!currentWorkoutSession) {
-      start();
-      return;
-    }
-    confirm({
-      title: t('workout.replace_current.confirm.title'),
-      message: t('workout.replace_in_progress.confirm.body'),
-      okText: t('generic.replace.button'),
-      destructive: true,
-      onOk: start,
     });
   };
   const handleSharePress = (session: Session) => {

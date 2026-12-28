@@ -43,14 +43,8 @@ import { addFeedHubEffects } from '@/store/feed/feed-hub-effects';
 import { ApiErrorType, ApiResult } from '@/services/api-error';
 import { Platform } from 'react-native';
 import {
-  feedFollowRequestsSchema,
-  feedFriendsSchema,
   feedIdentitySchema,
-  feedInboxQueueSchema,
-  feedInboxSeenSchema,
-  feedFriendRepairSchema,
   feedItemsSchema,
-  feedOutboxSchema,
   feedReactionsSchema,
   feedRevokedFollowSecretsSchema,
   feedSentReactionsSchema,
@@ -58,7 +52,6 @@ import {
 } from '@/db/schema';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { upsert } from '@/db/helpers';
-import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { FeedIdentity, ReceivedReaction, SentReaction, SessionUserEvent } from '@/models/feed-models';
 import { Dispatch } from '@reduxjs/toolkit';
 import { EncryptionService } from '@/services/encryption-service';
@@ -68,6 +61,10 @@ import { feedIdentityMigrations, sessionUserEventMigrations } from '@/models/sto
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
 import { readFriends, writeFriends } from '@/db/feed-friends';
 import { enqueueOutboxMessages } from '@/db/feed-outbox';
+import { feedAccountRecord, readFeedRecordIds, toRecordIds, uniqueRecordIds } from '@/db/device-sync-records';
+import { wipeFeedTables } from '@/db/wipe-feed-tables';
+import { selectSyncsWithOtherDevices } from '@/store/device-sync';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { createAndStoreFeedIdentity } from '@/store/feed/create-feed-identity';
 
 export function applyFeedEffects(addEffect: AddEffectFn) {
@@ -142,8 +139,12 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
       }
     },
   );
-  addEffect(clearFeedState, async (_, { extra: { db } }) => {
-    db.transaction((tx) => wipeFeedTables(tx));
+  addEffect(clearFeedState, (_, { dispatch, extra: { db } }) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      const deletedRecords = readFeedRecordIds(tx);
+      wipeFeedTables(tx);
+      return deletedRecords;
+    });
   });
 
   addEffect(
@@ -175,7 +176,8 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
         ...keyHolders(friends).map((friend) => feedFollowService.friendKeysMessage(identity, friend, friend.mySecret)),
       ]);
 
-      db.transaction((tx) => {
+      commitSyncedChange(db, dispatch, (tx) => {
+        const replacedRecords = readFeedRecordIds(tx);
         wipeFeedTables(tx);
         upsert(tx, feedIdentitySchema, [{ id: 0, payload: identity.toJSON() }]);
         upsert(
@@ -185,21 +187,22 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
         );
         writeFriends(tx, friends);
         enqueueOutboxMessages(tx, outbox);
+        return uniqueRecordIds([...replacedRecords, ...readFeedRecordIds(tx)]);
       });
       dispatch(initializeFeedStateSlice());
     },
   );
 
-  addEffect(setIdentity, async (action, { extra: { db } }) => {
+  addEffect(setIdentity, (action, { dispatch, extra: { db } }) => {
     if (!action.payload.isSuccess()) {
       return;
     }
-    upsert(db, feedIdentitySchema, [
-      {
-        id: 0,
-        payload: action.payload.data.toJSON(),
-      },
-    ]);
+    const payload = action.payload.data.toJSON();
+    commitSyncedChange(db, dispatch, (tx) => {
+      const before = tx.select().from(feedIdentitySchema).get()?.payload;
+      upsert(tx, feedIdentitySchema, [{ id: 0, payload }]);
+      return JSON.stringify(before) === JSON.stringify(payload) ? [] : [feedAccountRecord];
+    });
   });
 
   addEffect(upsertFeedItems, async (action, { extra: { db } }) => {
@@ -218,30 +221,58 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
     }
     await db.delete(feedItemsSchema).where(inArray(feedItemsSchema.id, action.payload));
   });
-  addEffect(upsertReceivedReactions, async (action, { extra: { db } }) => {
-    upsert(
-      db,
-      feedReactionsSchema,
-      action.payload.map((x) => ({ id: x.id, payload: x.toJSON() })),
-    );
+  addEffect(upsertReceivedReactions, (action, { dispatch, extra: { db } }) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      upsert(
+        tx,
+        feedReactionsSchema,
+        action.payload.map((x) => ({ id: x.id, payload: x.toJSON() })),
+      );
+      return toRecordIds(
+        'feed.receivedReactions',
+        action.payload.map((x) => x.id),
+      );
+    });
   });
-  addEffect(setSentReaction, async (action, { extra: { db } }) => {
-    upsert(db, feedSentReactionsSchema, [{ id: action.payload.id, payload: action.payload.toJSON() }]);
+  addEffect(setSentReaction, (action, { dispatch, extra: { db } }) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      upsert(tx, feedSentReactionsSchema, [{ id: action.payload.id, payload: action.payload.toJSON() }]);
+      return toRecordIds('feed.sentReactions', [action.payload.id]);
+    });
   });
-  addEffect(removeSentReaction, async (action, { extra: { db } }) => {
-    await db.delete(feedSentReactionsSchema).where(eq(feedSentReactionsSchema.id, action.payload));
+  addEffect(removeSentReaction, (action, { dispatch, extra: { db } }) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      tx.delete(feedSentReactionsSchema).where(eq(feedSentReactionsSchema.id, action.payload)).run();
+      return toRecordIds('feed.sentReactions', [action.payload]);
+    });
   });
   // Rows are keyed by reactionId, so deleting a session's cheers has to match on the payload's eventId.
-  addEffect(removeReactionsForEvents, async (action, { extra: { db } }) => {
+  addEffect(removeReactionsForEvents, (action, { dispatch, extra: { db } }) => {
     if (!action.payload.length) {
       return;
     }
-    await db
-      .delete(feedReactionsSchema)
-      .where(inArray(sql`json_extract(${feedReactionsSchema.payload}, '$.eventId')`, action.payload));
-    await db
-      .delete(feedSentReactionsSchema)
-      .where(inArray(sql`json_extract(${feedSentReactionsSchema.payload}, '$.eventId')`, action.payload));
+    commitSyncedChange(db, dispatch, (tx) => {
+      const received = tx
+        .delete(feedReactionsSchema)
+        .where(inArray(sql`json_extract(${feedReactionsSchema.payload}, '$.eventId')`, action.payload))
+        .returning({ id: feedReactionsSchema.id })
+        .all();
+      const sent = tx
+        .delete(feedSentReactionsSchema)
+        .where(inArray(sql`json_extract(${feedSentReactionsSchema.payload}, '$.eventId')`, action.payload))
+        .returning({ id: feedSentReactionsSchema.id })
+        .all();
+      return [
+        ...toRecordIds(
+          'feed.receivedReactions',
+          received.map((x) => x.id),
+        ),
+        ...toRecordIds(
+          'feed.sentReactions',
+          sent.map((x) => x.id),
+        ),
+      ];
+    });
   });
   addEffect(removeRevokableFollowSecret, async (action, { extra: { db } }) => {
     await db.delete(feedRevokedFollowSecretsSchema).where(eq(feedRevokedFollowSecretsSchema.secret, action.payload));
@@ -373,7 +404,8 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
         return;
       }
 
-      if (result.error.type === ApiErrorType.NotFound) {
+      const isWaitingForNewAccount = selectSyncsWithOtherDevices(getState()) && !action.payload.fromUserAction;
+      if (result.error.type === ApiErrorType.NotFound && !isWaitingForNewAccount) {
         dispatch(
           resetFeedAccount({
             fromUserAction: action.payload.fromUserAction,
@@ -405,24 +437,6 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
   addReactionEffects(addEffect);
   addLiveSessionEffects(addEffect);
   addFeedHubEffects(addEffect);
-}
-
-function wipeFeedTables(tx: ExpoSQLiteDatabase) {
-  for (const table of [
-    feedIdentitySchema,
-    feedFriendsSchema,
-    feedFollowRequestsSchema,
-    feedItemsSchema,
-    feedReactionsSchema,
-    feedSentReactionsSchema,
-    feedRevokedFollowSecretsSchema,
-    feedOutboxSchema,
-    feedInboxQueueSchema,
-    feedInboxSeenSchema,
-    feedFriendRepairSchema,
-  ]) {
-    tx.delete(table).run();
-  }
 }
 
 function revertedFields(before: FeedIdentity, updates: Partial<FeedIdentity>): Partial<FeedIdentity> {

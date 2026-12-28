@@ -1,5 +1,6 @@
 import {
   cardioSetsSchema,
+  deviceSyncSchema,
   effectiveWeightedSetsView,
   recordedExercisesSchema,
   sessionsSchema,
@@ -338,7 +339,10 @@ function sessionsFromRows(rows: {
 
 type SetsTable = typeof weightedSetsSchema | typeof cardioSetsSchema;
 
-const isFinished = eq(sessionsSchema.active, false);
+/** True for every session except the workout in progress across devices. */
+export const isNotSyncedWorkout = sql`${sessionsSchema.id} is not (select ${deviceSyncSchema.activeSessionId} from ${deviceSyncSchema})`;
+// This device can have a workout from another device that it doesn't show as its own workout in progress.
+const isFinished = and(eq(sessionsSchema.active, false), isNotSyncedWorkout);
 const isNotDeload = eq(sessionsSchema.deload, false);
 
 const ofExercise = (sets: SetsTable) =>
@@ -395,6 +399,16 @@ export function readSessions(db: ExpoSQLiteDatabase): { sessions: Session[]; act
 
 export function readSession(db: ExpoSQLiteDatabase, id: string): Session | undefined {
   return readSessionsWhere(db, eq(sessionsSchema.id, id)).at(0);
+}
+
+/** The ids of every session except the workout in progress. */
+export function readInactiveSessionIds(db: ExpoSQLiteDatabase): string[] {
+  return db
+    .select({ id: sessionsSchema.id })
+    .from(sessionsSchema)
+    .where(eq(sessionsSchema.active, false))
+    .all()
+    .map((x) => x.id);
 }
 
 export function readActiveSession(db: ExpoSQLiteDatabase): Session | undefined {
@@ -776,6 +790,13 @@ export function writeSession(tx: ExpoSQLiteDatabase, session: Session) {
 export function deleteSession(tx: ExpoSQLiteDatabase, sessionId: string) {
   deleteChildren(tx, sessionId);
   tx.delete(sessionsSchema).where(eq(sessionsSchema.id, sessionId)).run();
+}
+
+export function deleteAllSessions(tx: ExpoSQLiteDatabase) {
+  tx.delete(weightedSetsSchema).run();
+  tx.delete(cardioSetsSchema).run();
+  tx.delete(recordedExercisesSchema).run();
+  tx.delete(sessionsSchema).run();
 }
 
 export function setActiveSession(tx: ExpoSQLiteDatabase, session: Session | undefined) {

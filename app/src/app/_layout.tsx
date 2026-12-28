@@ -14,6 +14,8 @@ import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { requireOptionalNativeModule } from 'expo';
 import { useEffect } from 'react';
+import { useDeviceSyncInbox } from '@/hooks/useDeviceSyncInbox';
+import { useDeviceSyncUpdatePrompt } from '@/hooks/useDeviceSyncUpdatePrompt';
 import { useSystemLanguageSync } from '@/hooks/useSystemLanguageSync';
 import { featureFlags } from 'react-native-screens';
 import * as SplashScreen from 'expo-splash-screen';
@@ -64,6 +66,8 @@ function Layout() {
   const { colors } = useAppTheme();
   const router = useRouter();
   useSystemLanguageSync();
+  useDeviceSyncInbox();
+  useDeviceSyncUpdatePrompt();
   useEffect(() => {
     if (process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true') {
       router.push('/storybook');
@@ -90,6 +94,7 @@ function Layout() {
       <Stack.Screen name="exercise-editor" options={{}} />
       <Stack.Screen name="exercise-descriptor-editor" />
       <Stack.Screen name="backend-header" />
+      <Stack.Screen name="device-sync/pair" />
       <Stack.Screen
         name="exercise-history"
         options={{

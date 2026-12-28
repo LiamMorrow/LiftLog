@@ -123,4 +123,4 @@ export const {
   clearRouteEditorOutput,
 } = appSlice.actions;
 
-export default appSlice.reducer;
+export const appReducer = appSlice.reducer;

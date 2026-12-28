@@ -4,7 +4,9 @@ import { flushOutbox, rotateFeedKey, selectFeedIdentityRemote, setIdentity, upda
 import { Friend } from '@/models/feed-models';
 import { RemoteData } from '@/models/remote';
 import { OutboxMessage, replaceOutboxMessage } from '@/db/feed-outbox';
+import { feedAccountRecord, getNextChangedAt } from '@/db/device-sync-records';
 import { feedIdentitySchema } from '@/db/schema';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { upsert } from '@/db/helpers';
 import { Services } from '@/services';
 
@@ -47,6 +49,7 @@ async function rotateOnce(
     return 'done';
   }
   const rotated = before.withRotatedAesKey(await encryptionService.generateAesKey(), Instant.now());
+  const rotatedAt = getNextChangedAt(db, feedAccountRecord);
   const built = new Map<string, { mySecret: string; message: OutboxMessage }>();
 
   for (;;) {
@@ -64,16 +67,17 @@ async function rotateOnce(
       for (const holder of unbuilt) {
         built.set(holder.id, {
           mySecret: holder.mySecret,
-          message: await feedFollowService.friendKeysMessage(rotated, holder, holder.mySecret),
+          message: await feedFollowService.friendKeysMessage(rotated, holder, holder.mySecret, rotatedAt),
         });
       }
       continue;
     }
 
     const committed = current.with({ aesKey: rotated.aesKey, previousAesKeys: rotated.previousAesKeys });
-    db.transaction((tx) => {
+    commitSyncedChange(db, dispatch, (tx) => {
       upsert(tx, feedIdentitySchema, [{ id: 0, payload: committed.toJSON() }]);
       holders.forEach((x) => replaceOutboxMessage(tx, built.get(x.id)!.message));
+      return [feedAccountRecord];
     });
     dispatch(setIdentity(RemoteData.success(committed)));
     dispatch(updateFeedIdentity({ updates: {}, fromUserAction: false }));

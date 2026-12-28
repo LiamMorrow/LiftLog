@@ -14,10 +14,18 @@ export function SettingsPage(props: {
   actions?: ReactNode;
   scrollRef?: Ref<ScrollViewInstance>;
   modal?: boolean;
+  centered?: boolean;
+  avoidKeyboard?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <FullHeightScrollView scrollRef={props.scrollRef} floatingChildren={props.actions} modal={props.modal}>
+    <FullHeightScrollView
+      scrollRef={props.scrollRef}
+      floatingChildren={props.actions}
+      modal={props.modal}
+      centered={props.centered}
+      avoidKeyboard={props.avoidKeyboard}
+    >
       <Stack.Screen options={{ title: props.title }} />
       {props.caption ? <PageCaption value={props.caption} /> : undefined}
       <Form>

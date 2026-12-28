@@ -1,5 +1,6 @@
 import ArrowDownwardIcon from '@expo/material-symbols/arrow_downward.xml';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
+import DevicesIcon from '@expo/material-symbols/devices.xml';
 import DnsIcon from '@expo/material-symbols/dns.xml';
 import HeartCheckIcon from '@expo/material-symbols/heart_check.xml';
 import PodcastsIcon from '@expo/material-symbols/podcasts.xml';
@@ -83,6 +84,18 @@ export const whatsNewEntries: WhatsNewEntry[] = [
     systemImage: 'arrow.down',
     titleKey: 'whats_new.deloads.title',
     bodyKey: 'whats_new.deloads.body',
+  },
+  {
+    id: 6,
+    icon: DevicesIcon,
+    systemImage: 'ipad.and.iphone',
+    titleKey: 'whats_new.device_sync.title',
+    bodyKey: 'whats_new.device_sync.body',
+    cta: {
+      labelKey: 'whats_new.device_sync.cta',
+      route: '/settings/device-sync',
+    },
+    condition: (state) => Object.keys(state.deviceSync.receivers).length === 0,
   },
 ];
 

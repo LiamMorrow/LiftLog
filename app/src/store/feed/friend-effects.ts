@@ -34,6 +34,8 @@ import { ApiErrorType, ApiResult } from '@/services/api-error';
 import { FeedApiService } from '@/services/feed-api';
 import { FeedFollowService } from '@/services/feed-follow-service';
 import { deleteOutboxMessagesTo, enqueueOutboxMessages, OutboxMessage } from '@/db/feed-outbox';
+import { toRecordIds } from '@/db/device-sync-records';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { deleteFriends, queueFollowSecretRevocationsIn, writeFriends } from '@/db/feed-friends';
 import { deleteFriendRepairs, markRepairsAnswered } from '@/db/feed-friend-repair';
 import { feedFollowRequestsSchema } from '@/db/schema';
@@ -64,7 +66,7 @@ export function commitFriendChange(
     rotate = false,
     answeredRepairs = [],
   } = change;
-  db.transaction((tx) => {
+  commitSyncedChange(db, dispatch, (tx) => {
     clearOutboxTo.forEach((id) => deleteOutboxMessagesTo(tx, id));
     deleteFriends(tx, remove);
     deleteFriendRepairs(tx, remove);
@@ -73,6 +75,7 @@ export function commitFriendChange(
     enqueueOutboxMessages(tx, outbox);
     queueFollowSecretRevocationsIn(tx, revoke);
     inTransaction?.(tx);
+    return toRecordIds('feed.friends', [...new Set([...remove, ...put.map((x) => x.id)])]);
   });
   if (remove.length) {
     dispatch(removeFriends(remove));
