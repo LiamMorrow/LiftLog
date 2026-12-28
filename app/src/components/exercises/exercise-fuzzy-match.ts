@@ -19,12 +19,26 @@ function isOneTypoApart(a: string, b: string) {
   );
 }
 
+/**
+ * Whether each letter comes later in the same word as the one before, or starts a later word: `rdl`, `ohp`, `db`.
+ * A vowel after the first letter means a word (`dips`), not an abbreviation.
+ */
+function isAbbreviationOf(queryWord: string, words: string[]) {
+  return (
+    /^[a-z][^\Waeiou]{1,3}$/.test(queryWord) &&
+    new RegExp('(?:^| )' + queryWord.split('').join('(?:[^ ]*|.* )')).test(words.join(' '))
+  );
+}
+
 function wordScore(queryWord: string, words: string[]) {
   if (words.includes(queryWord)) {
     return 4;
   }
   if (words.some((word) => word.startsWith(queryWord))) {
     return 3;
+  }
+  if (isAbbreviationOf(queryWord, words)) {
+    return 2.5;
   }
   if (words.join('').includes(queryWord)) {
     return 2;
@@ -46,8 +60,7 @@ export function fuzzyMatchScore(query: string, candidate: string) {
 
   const scores = queryWords.map((word) => wordScore(word, words));
   if (scores.includes(null)) {
-    const initials = words.map((word) => word[0]).join('');
-    return queryText.length > 1 && initials.startsWith(queryText) ? 1 : null;
+    return null;
   }
 
   const average = scores.reduce<number>((sum, score) => sum + score!, 0) / scores.length;
