@@ -1,0 +1,23 @@
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
+abstract class NativeBuildSlot implements BuildService<BuildServiceParameters.None> {}
+
+def nativeBuildSlot = gradle.sharedServices.registerIfAbsent('nativeBuildSlot', NativeBuildSlot) {
+  maxParallelUsages = 1
+}
+
+allprojects { project ->
+  tasks.matching { it.name.startsWith('buildCMake') }.configureEach {
+    usesService(nativeBuildSlot)
+  }
+
+  if (project.name == 'shopify_react-native-skia') {
+    plugins.withId('com.android.library') {
+      android.defaultConfig.externalNativeBuild.cmake.arguments(
+        '-DCMAKE_JOB_POOLS=skiaCompile=2',
+        '-DCMAKE_JOB_POOL_COMPILE=skiaCompile'
+      )
+    }
+  }
+}
