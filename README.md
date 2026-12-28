@@ -21,16 +21,14 @@ LiftLog also supports privacy focused, end to end encrypted, social feeds to tra
 
 ### Key Features
 
-- 🗿 Intuitive UI which lets you log your progression, without getting in your way
-- 📱 Entirely device local workouts
-- 📱 Runs on Android and iOS. There is no web build; the last web version is at [this commit](https://github.com/LiamMorrow/LiftLog/commit/d77d94e5eeffd3a9a81af6f61f47e9c57fb91738)
-- 🔒 End-to-end encrypted social feeds
-- 🔄 Optional end-to-end encrypted [sync between your devices](./docs/DeviceSyncGuide.md)
-- 💻 [Command line tool and MCP server](#-command-line-and-ai-apps) to read and edit your data on a computer, or with an AI app such as Claude
-- 🎨 Material Design 3 / Liquid glass
-- 🌐 Internationalization with Tolgee/Weblate (10+ languages)
-- 🧠 AI planner tailors gym plans to your goals and body (requires running your own server, or purchasing pro).
-- ⚡ Fast, modern UI
+- 🗿 Fast, intuitive logging that stays out of your way
+- 📱 Runs on Android and iOS, with Material Design 3 and Liquid Glass
+- 💾 Workouts stored on your device, with no sign up
+- 🔄 Optional, end-to-end encrypted [sync between your devices](./docs/DeviceSyncGuide.md)
+- 🔒 Optional, end-to-end encrypted social feeds
+- 💻 [Command line tool and MCP server](#-command-line-and-ai-apps) to read and edit your data from a computer or an AI app
+- 🧠 AI planner that tailors gym plans to your goals and body. Requires Pro or running your own server.
+- 🌐 Available in 20+ languages
 
 ---
 
@@ -66,9 +64,9 @@ Want to help translate? [Create an account on Weblate!](https://translate.liftlo
 
 ### Prerequisites
 
-1. **Node.js** (v24): [Download here](https://nodejs.org/)
-2. **Android Studio** (for Android) ([Setup](https://reactnative.dev/docs/environment-setup))
-3. **Xcode** (for iOS, macOS only) ([Setup](https://reactnative.dev/docs/environment-setup?os=macos&platform=ios))
+1. [**Node.js**](https://nodejs.org/) v24
+2. [**Android Studio**](https://reactnative.dev/docs/environment-setup) to build for Android
+3. [**Xcode**](https://reactnative.dev/docs/environment-setup?os=macos&platform=ios) to build for iOS. Requires macOS.
 
 ### Run the App
 
@@ -76,7 +74,7 @@ Want to help translate? [Create an account on Weblate!](https://translate.liftlo
 cd app
 npm install
 npm run android   # For Android
-npm run ios       # For iOS (macOS only)
+npm run ios       # For iOS, requires macOS
 ```
 
 ### Run the Backend API
@@ -106,7 +104,7 @@ This directory contains the backend api, which handles the feed, device sync, ai
 For documentation on running the backend for local development, see [the README](./backend/README.md)
 
 - **Dotnet WebAPI** for feeds, device sync, AI plans, and backups
-- **End-to-end encrypted feeds and device sync** (AES)
+- **End-to-end encrypted feeds and device sync**
 
 ### Website ([site/](./site))
 
@@ -128,7 +126,7 @@ For documentation on running the backend for local development, see [the README]
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) (or open an issue/PR).
+Contributions, issues, and feature requests are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 AI/LLM-assisted contributions are welcome, but issues and feature requests should be written in your own words - see the [AI Usage Policy](./CONTRIBUTING.md#ai-usage-policy).
 
