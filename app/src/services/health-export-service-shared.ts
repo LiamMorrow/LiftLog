@@ -1,4 +1,4 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 
 export interface HealthExportService {
   canExport(): boolean;

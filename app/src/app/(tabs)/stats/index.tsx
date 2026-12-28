@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import { Card, CardContent } from '@/components/foundation/card';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
@@ -15,7 +16,7 @@ import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
 import { useLoadAxis } from '@/components/stats/quantity-axis';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 import { fetchOverallStats, GranularStatisticView, selectOverallView, setOverallViewTime } from '@/store/stats';
 import { formatDuration } from '@/utils/format-date';
@@ -85,7 +86,7 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
           />
           <SingleValueStatisticCard
             title={t('stats.max_weight_in_workout.label')}
-            value={stats.maxWeightLiftedInAWorkout?.shortLocaleFormat(0) ?? '-'}
+            value={stats.maxWeightLiftedInAWorkout ? formatWeight(stats.maxWeightLiftedInAWorkout, 0) : '-'}
             icon={WeightIcon}
             systemImage="scalemass"
           />
@@ -108,7 +109,7 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
             systemImage="dumbbell"
             value={
               stats.heaviestLift
-                ? stats.heaviestLift.exerciseName + ' - ' + stats.heaviestLift.weight.shortLocaleFormat(0)
+                ? stats.heaviestLift.exerciseName + ' - ' + formatWeight(stats.heaviestLift.weight, 0)
                 : '-'
             }
           />
@@ -160,8 +161,8 @@ function BodyweightStatValue({ stats: { bodyweightStats } }: { stats: GranularSt
 
   return (
     <AppText>
-      {currentValue.shortLocaleFormat(0)} ({changeDirection}
-      {change.abs().shortLocaleFormat(2)})
+      {formatWeight(currentValue, 0)} ({changeDirection}
+      {formatWeight(change.abs(), 2)})
     </AppText>
   );
 }

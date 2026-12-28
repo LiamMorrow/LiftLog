@@ -1,6 +1,6 @@
 import { ExerciseSummaryLine } from '@/components/session-summary/exercise-summary-line';
 import { ColorChoice, spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { groupSupersets } from '@/utils/superset-groups';
 import { View } from 'react-native';
 

@@ -4,8 +4,8 @@ import { Remote } from '@/components/foundation/remote';
 import { useCreateFeedAccount } from '@/components/feed/create-feed-account-card';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing } from '@/hooks/useAppTheme';
-import { SharedFeedUser } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { SharedFeedUser } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { useAppSelector } from '@/store';
 import {
   fetchAndSetSharedFeedUser,
@@ -25,8 +25,8 @@ import PersonAddIcon from '@expo/material-symbols/person_add.xml';
 import CheckIcon from '@expo/material-symbols/check.xml';
 import { useDispatch } from 'react-redux';
 import { match } from 'ts-pattern';
-import { base64UrlToUint8Array } from '@/utils/base64';
-import { ShareSecretLengthBytes } from '@/services/encryption-service';
+import { base64UrlToUint8Array } from '@liftlog/models/utils/base64';
+import { ShareSecretLengthBytes } from '@liftlog/sync/encryption-service';
 
 export default function FeedSharePage() {
   const { t } = useTranslate();

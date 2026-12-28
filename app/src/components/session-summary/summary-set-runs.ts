@@ -1,7 +1,7 @@
 import { RepsStripSet } from '@/components/workout/reps-strip';
-import { formatRepsTarget } from '@/models/blueprint-models';
-import { RecordedWeightedExercise } from '@/models/session-models';
-import { Weight } from '@/models/weight';
+import { formatRepsTarget } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
 import { consecutiveRuns } from '@/utils/consecutive-runs';
 
 export type SummarySetRun = { weight: Weight; sets: RepsStripSet[] };

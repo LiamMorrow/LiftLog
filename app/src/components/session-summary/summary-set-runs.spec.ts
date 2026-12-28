@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { summarySetRuns } from '@/components/session-summary/summary-set-runs';
-import { formatRepsTarget } from '@/models/blueprint-models';
-import { PotentialSet, RecordedSet, RecordedWeightedExercise } from '@/models/session-models';
-import { Weight } from '@/models/weight';
-import { makeWeightedBlueprint, tick } from '@/models/session-models/__test__/helpers';
+import { formatRepsTarget } from '@liftlog/models/blueprint-models';
+import { PotentialSet, RecordedSet, RecordedWeightedExercise } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
+import { makeWeightedBlueprint, tick } from '@liftlog/models/session-models/__test__/helpers';
 
 function exerciseOf(sets: { reps: number | undefined; weight: number }[]) {
   const blueprint = makeWeightedBlueprint();

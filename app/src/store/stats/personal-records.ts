@@ -1,6 +1,7 @@
-import { MovementKey, ProgressionKey, Resistance } from '@/models/blueprint-models';
-import { Session } from '@/models/session-models';
-import { Weight } from '@/models/weight';
+import type { Performance } from '@liftlog/database/performance';
+import { MovementKey, ProgressionKey, Resistance } from '@liftlog/models/blueprint-models';
+import { Session } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
 
 export type PersonalRecordKind = 'heaviest' | 'oneRepMax' | 'mostReps' | 'bestSet';
 
@@ -14,26 +15,6 @@ type RecordOf<K extends PersonalRecordKind, T> = K extends PersonalRecordKind
 export type PersonalRecord =
   | RecordOf<'heaviest' | 'oneRepMax', Weight>
   | (RecordOf<'mostReps' | 'bestSet', number> & { weight: Weight; resistance: Resistance });
-
-/**
- * One exercise's completed sets in one session. The SQL form is the summary
- * stored on `recorded_exercise`.
- */
-export interface Performance {
-  sessionId: string;
-  exerciseOrd: number;
-  exerciseName: string;
-  movementKey: MovementKey;
-  progressionKey: ProgressionKey;
-  resistance: Resistance;
-  topWeightKg: number;
-  /** The lightest set, so "most reps at" this weight means every rep was at it or heavier. */
-  workingWeightKg: number;
-  totalReps: number;
-  bestSetReps: number;
-  /** Only an externally loaded lift has one. */
-  oneRepMaxKg: number | null;
-}
 
 /** The best of the earlier sessions that a performance competes with, or null when there were none. */
 interface EarlierBests {

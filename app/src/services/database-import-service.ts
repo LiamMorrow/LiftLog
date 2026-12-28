@@ -1,5 +1,5 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import { dataMigrationsSchema } from '@/db/schema';
+import { dataMigrationsSchema } from '@liftlog/database/schema';
 import { importSessions, importSessionsDataMigration } from './data-migrations/import-sessions';
 import { KeyValueStore } from './key-value-store';
 import { PreferenceService } from './preference-service';
@@ -28,6 +28,10 @@ import {
   seedBackendAssignments,
   seedBackendAssignmentsDataMigration,
 } from '@/services/data-migrations/seed-backend-assignments';
+import {
+  seedDeviceSyncBackend,
+  seedDeviceSyncBackendDataMigration,
+} from '@/services/data-migrations/seed-device-sync-backend';
 
 export interface DatabaseImporter {
   importOldData(): Promise<void>;
@@ -74,6 +78,9 @@ export class DatabaseImportService implements DatabaseImporter {
     }
     if (!dataMigrationsRun.includes(seedBackendAssignmentsDataMigration)) {
       await seedBackendAssignments(this.db);
+    }
+    if (!dataMigrationsRun.includes(seedDeviceSyncBackendDataMigration)) {
+      await seedDeviceSyncBackend(this.db);
     }
 
     console.info('Imported old data to DB in ' + (performance.now() - now) + 'ms');

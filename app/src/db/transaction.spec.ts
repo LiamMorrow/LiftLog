@@ -1,4 +1,4 @@
-import { dataMigrationsSchema } from '@/db/schema';
+import { dataMigrationsSchema } from '@liftlog/database/schema';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
 import { eq } from 'drizzle-orm';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';

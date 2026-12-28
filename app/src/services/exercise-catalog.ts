@@ -1,4 +1,4 @@
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { detectSystemLanguage } from '@/utils/language-detector';
 import { supportedLanguages } from '@/services/tolgee';
 

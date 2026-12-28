@@ -2,7 +2,7 @@ import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import ExerciseMuscleSelector from '@/components/exercises/exercise-muscle-selector';
 import { spacing } from '@/hooks/useAppTheme';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { useAppSelectorWithArg } from '@/store';
 import { selectExerciseById, updateExercise } from '@/store/stored-sessions';
 import { useTranslate } from '@tolgee/react';

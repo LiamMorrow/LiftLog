@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.annotation.DrawableRes
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
 import androidx.core.app.NotificationManagerCompat
@@ -62,6 +63,30 @@ class WorkoutNotificationManager(private val context: Context) {
 
     private fun canPromote(): Boolean =
         !promotionDismissed && NotificationManagerCompat.from(context).canPostPromotedNotifications()
+
+    fun createChannels() {
+        val workoutChannel = NotificationChannelCompat.Builder(
+            PERSISTENT_CHANNEL_ID,
+            NotificationManagerCompat.IMPORTANCE_HIGH
+        )
+            .setName("Workout")
+            .setDescription("A persistent notification showing your time throughout the workout")
+            .setVibrationEnabled(true)
+            .setShowBadge(true)
+            .build()
+        val restChannel = NotificationChannelCompat.Builder(
+            REST_CHANNEL_ID,
+            NotificationManagerCompat.IMPORTANCE_DEFAULT
+        )
+            .setName("Rest Notifications")
+            .setDescription("A notification alerting you that your rest is over")
+            .setVibrationEnabled(true)
+            .setShowBadge(true)
+            .build()
+
+        NotificationManagerCompat.from(context)
+            .createNotificationChannelsCompat(listOf(workoutChannel, restChannel))
+    }
 
     fun createWorkoutNotificationBuilder(promote: Boolean = true): NotificationCompat.Builder {
         return NotificationCompat.Builder(context, PERSISTENT_CHANNEL_ID)

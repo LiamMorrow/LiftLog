@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { NegateWeightButton, WeightInputControls } from '@/components/foundation/editors/weight-input-controls';
 import WeightFormat from '@/components/foundation/weight-format';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 type Props = React.ComponentProps<typeof WeightInputControls>;
 

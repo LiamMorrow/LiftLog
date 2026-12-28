@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { Instant } from '@js-joda/core';
-import { ReceivedReaction } from '@/models/feed-models';
+import { ReceivedReaction } from '@liftlog/models/feed-models';
 import { useArrivingCheers } from '@/hooks/useArrivingCheers';
 
 const state = { feed: { receivedReactions: {} as Record<string, ReceivedReaction> } };

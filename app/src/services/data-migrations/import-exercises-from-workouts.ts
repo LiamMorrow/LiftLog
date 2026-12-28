@@ -1,10 +1,10 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import { dataMigrationsSchema, exercisesSchema, recordedExercisesSchema } from '@/db/schema';
+import { dataMigrationsSchema, exercisesSchema, recordedExercisesSchema } from '@liftlog/database/schema';
 import Enumerable from 'linq';
-import { normalizeExerciseName } from '@/models/blueprint-models';
-import { ExerciseDescriptorJSON } from '@/models/storage/versions/initial';
-import { uuid } from '@/utils/uuid';
-import { exerciseDescriptorMigrations } from '@/models/storage/versions/migrations';
+import { normalizeExerciseName } from '@liftlog/models/blueprint-models';
+import { ExerciseDescriptorJSON } from '@liftlog/models/storage/versions/initial';
+import { uuid } from '@liftlog/models/utils/uuid';
+import { exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
 
 export const importExercisesFromWorkoutsDataMigration = 'IMPORT_EXERCISES_FROM_WORKOUTS';
 

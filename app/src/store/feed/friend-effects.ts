@@ -27,17 +27,19 @@ import {
   Friend,
   FriendKeysInboxMessage,
   FriendRequestInboxMessage,
-} from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+} from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { selectBackendForFeature } from '@/store/backends';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 import { FeedApiService } from '@/services/feed-api';
 import { FeedFollowService } from '@/services/feed-follow-service';
-import { deleteOutboxMessagesTo, enqueueOutboxMessages, OutboxMessage } from '@/db/feed-outbox';
-import { deleteFriends, queueFollowSecretRevocationsIn, writeFriends } from '@/db/feed-friends';
-import { deleteFriendRepairs, markRepairsAnswered } from '@/db/feed-friend-repair';
-import { feedFollowRequestsSchema } from '@/db/schema';
-import { followRequestInboxMessageMigrations } from '@/models/storage/versions/migrations';
+import { deleteOutboxMessagesTo, enqueueOutboxMessages, OutboxMessage } from '@liftlog/database/feed-outbox';
+import { toRecordIds } from '@liftlog/sync/db/device-sync-records';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
+import { deleteFriends, queueFollowSecretRevocationsIn, writeFriends } from '@liftlog/database/feed-friends';
+import { deleteFriendRepairs, markRepairsAnswered } from '@liftlog/database/feed-friend-repair';
+import { feedFollowRequestsSchema } from '@liftlog/database/schema';
+import { followRequestInboxMessageMigrations } from '@liftlog/models/storage/versions/migrations';
 
 export interface FriendChange {
   put?: Friend[];
@@ -64,7 +66,7 @@ export function commitFriendChange(
     rotate = false,
     answeredRepairs = [],
   } = change;
-  db.transaction((tx) => {
+  commitSyncedChange(db, dispatch, (tx) => {
     clearOutboxTo.forEach((id) => deleteOutboxMessagesTo(tx, id));
     deleteFriends(tx, remove);
     deleteFriendRepairs(tx, remove);
@@ -73,6 +75,7 @@ export function commitFriendChange(
     enqueueOutboxMessages(tx, outbox);
     queueFollowSecretRevocationsIn(tx, revoke);
     inTransaction?.(tx);
+    return toRecordIds('feed.friends', [...new Set([...remove, ...put.map((x) => x.id)])]);
   });
   if (remove.length) {
     dispatch(removeFriends(remove));

@@ -1,6 +1,6 @@
 import { ProgressionRuleEditor, ProgressionRuleEditorInput } from '@/components/exercise-editor/progressive-overload';
 import { useRouteEditorSession } from '@/hooks/useRouteEditor';
-import { ProgressionRule } from '@/models/blueprint-models';
+import { ProgressionRule } from '@liftlog/models/blueprint-models';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 export default function ProgressionRulePage() {

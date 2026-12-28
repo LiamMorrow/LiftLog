@@ -1,9 +1,9 @@
 import { asc, eq } from 'drizzle-orm';
 import { AddEffectFn } from '@/store/store';
 import { flushOutbox, selectFeedIdentityRemote, selectOwnFeedUserId } from '@/store/feed';
-import { feedOutboxSchema } from '@/db/schema';
-import { fromBase64Uint8ArrayJSON } from '@/models/storage/versions/latest';
-import { ApiErrorType } from '@/services/api-error';
+import { feedOutboxSchema } from '@liftlog/database/schema';
+import { fromBase64Uint8ArrayJSON } from '@liftlog/models/storage/versions/latest';
+import { ApiErrorType } from '@liftlog/sync/api/api-error';
 import { FeedApiService } from '@/services/feed-api';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

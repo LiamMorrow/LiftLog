@@ -3,16 +3,14 @@ using System.Net.Http.Json;
 using LiftLog.Api.Models;
 using LiftLog.Lib.Models;
 using LiftLog.Lib.Services;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
+using LiftLog.Tests.Api.Integration.Providers;
 using Visus.Cuid;
 
 namespace LiftLog.Tests.Api.Integration;
 
-[ClassDataSource<Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>>(
-    Shared = SharedType.PerClass
-)]
-public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
+[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerTestSession)]
+[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerTestSession)]
+public class SharedItemIntegrationTests(ApiFactory factory)
 {
     const string url = "/shareditem";
     private static readonly AesEncryptedAndRsaSignedData encryptedPayload = new(
@@ -20,15 +18,12 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
         new(Enumerable.Repeat((byte)0x04, 16).ToArray())
     );
     private static readonly byte[] rsaPublicKey = Enumerable.Repeat((byte)0x05, 16).ToArray();
-    private readonly WebApplicationFactory<Program> _factory = TestFactoryHelper.CreateTestFactory(
-        factory
-    );
 
     [Test]
     public async Task Post_SharedItemGivesAnId()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var createUserResponse = await UserHelper.CreateUserAsync(
             client,
@@ -69,7 +64,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
     [Arguments(16)]
     public async Task Post_SharedItemAcceptsAesGcmAndAesCbcIvLengths(int ivLength)
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
         var user = await UserHelper.CreateUserAsync(
             client,
             encryptedPayload.IV.Value,
@@ -98,7 +93,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
         HttpStatusCode expected
     )
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
         var user = await UserHelper.CreateUserAsync(
             client,
             encryptedPayload.IV.Value,
@@ -125,7 +120,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Post_SharedItemWithAnIvOfAnotherLength_ReturnsBadRequest()
     {
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
         var user = await UserHelper.CreateUserAsync(
             client,
             encryptedPayload.IV.Value,
@@ -150,7 +145,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
     public async Task Post_SharedItemWithInvalidUserId_ReturnsUnauthorized()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var sharedItemCreateRequest = new CreateSharedItemRequest(
             Guid.NewGuid(),
@@ -170,7 +165,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
     public async Task Post_SharedItemWithInvalidPassword_ReturnsUnauthorized()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         var createUserResponse = await UserHelper.CreateUserAsync(
             client,
@@ -196,7 +191,7 @@ public class SharedItemIntegrationTests(WebApplicationFactory<Program> factory)
     public async Task Get_SharedItemWithNonExistantId_ReturnsNotFound()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = factory.CreateClient();
 
         // Act
         var response = await client.GetAsync(url + "/" + new Cuid2(12).ToString());

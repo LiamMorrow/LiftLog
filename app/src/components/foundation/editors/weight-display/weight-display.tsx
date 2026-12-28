@@ -2,7 +2,7 @@ import { useTranslate } from '@tolgee/react';
 import BigNumber from 'bignumber.js';
 import { useState } from 'react';
 import { NativeButton } from '@/components/foundation/native-button';
-import { shortFormatWeightUnit, Weight } from '@/models/weight';
+import { shortFormatWeightUnit, Weight } from '@liftlog/models/weight';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 import { DockedEditor } from '@/components/foundation/edit-dock';
 import { WeightEditor } from '@/components/foundation/editors/weight-editor';

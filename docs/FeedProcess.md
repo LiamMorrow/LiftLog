@@ -290,4 +290,4 @@ All paths are under `app/src/`.
 - `services/feed-hub-service.ts` - the connection to the feed hub, held open while the feed or a live workout needs the connection.
 - `store/feed/feed-timeline.ts` - merging your own sessions into the feed.
 - `services/feed-follow-service.ts` - building and encrypting inbox messages.
-- `services/js-migrations/merge-follows-into-friends.ts` - turning follows into friends.
+- `app/packages/database/src/js-migrations/merge-follows-into-friends.ts` - turning follows into friends.

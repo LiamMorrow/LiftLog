@@ -1,5 +1,5 @@
 import { ExerciseHistory } from '@/components/exercises/exercise-history';
-import { ExerciseBlueprint, movementKeyFor } from '@/models/blueprint-models';
+import { ExerciseBlueprint, movementKeyFor } from '@liftlog/models/blueprint-models';
 import { useLocalSearchParams } from 'expo-router';
 
 export default function ExerciseHistoryPage() {

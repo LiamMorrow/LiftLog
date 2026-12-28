@@ -13,7 +13,7 @@ import {
   unreachableFrom,
   WeightedExerciseBlueprint,
   withAddedRule,
-} from '@/models/blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 import { DecimalInput, IntegerInput } from '@/components/foundation/editors/number-inputs';
@@ -23,12 +23,12 @@ import ArrowUpwardIcon from '@expo/material-symbols/arrow_upward.xml';
 import ArrowDownwardIcon from '@expo/material-symbols/arrow_downward.xml';
 import DeleteIcon from '@expo/material-symbols/delete.xml';
 import { useState } from 'react';
-import { PotentialSet, RecordedSet, RecordedWeightedExercise } from '@/models/session-models';
+import { PotentialSet, RecordedSet, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import PotentialSetCounter from '@/components/workout/weighted/potential-set-counter';
 import BigNumber from 'bignumber.js';
 import { OffsetDateTime } from '@js-joda/core';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';

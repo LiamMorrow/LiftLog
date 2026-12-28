@@ -1,4 +1,4 @@
-import { AppConfiguration, Translations, WorkoutMessage } from '@/models/workout-worker-messages';
+import { AppConfiguration, Translations, WorkoutMessage } from '@liftlog/models/workout-worker-messages';
 import WorkoutWorkerModule from '~/modules/workout-worker/src/WorkoutWorkerModule';
 import { RootState } from '@/store';
 import { autoFinishWorkout, selectActiveSessionId, sessionFinished } from '@/store/stored-sessions';

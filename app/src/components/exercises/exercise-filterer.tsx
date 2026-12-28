@@ -1,6 +1,6 @@
 import { fuzzyMatchScore } from '@/components/exercises/exercise-fuzzy-match';
 import ExerciseSearchAndFilters from '@/components/exercises/exercise-search-and-filters';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { useAppSelector } from '@/store';
 import { selectExercises } from '@/store/stored-sessions';
 import Enumerable from 'linq';

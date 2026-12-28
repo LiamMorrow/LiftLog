@@ -26,12 +26,16 @@ import { addUnpublishedSessionId } from '@/store/feed';
 import { setPreferredLanguage } from '@/store/settings';
 import { setStatsIsDirty } from '@/store/stats';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import { exercisesSchema, sessionsSchema } from '@/db/schema';
-import { readSession, setActiveSession, writeSession } from '@/db/sessions';
-import { Session } from '@/models/session-models';
-import { toJsonString } from '@/models/storage/versions/latest';
+import { exercisesSchema, sessionsSchema } from '@liftlog/database/schema';
+import { readSession, setActiveSession, writeSession } from '@liftlog/database/sessions';
+import { Session } from '@liftlog/models/session-models';
+import { toJsonString } from '@liftlog/models/storage/versions/latest';
 import type { RootState } from '@/store/store';
-import { makeRecordedExercise, makeSession, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import {
+  makeRecordedExercise,
+  makeSession,
+  makeWeightedBlueprint,
+} from '@liftlog/models/session-models/__test__/helpers';
 
 function sessionWithLastSetAt(time: OffsetDateTime) {
   const blueprint = makeWeightedBlueprint();

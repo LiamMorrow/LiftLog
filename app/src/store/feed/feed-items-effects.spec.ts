@@ -3,19 +3,32 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { addFeedItemEffects, publishSessionAsync } from '@/store/feed/feed-items-effects';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import feedReducer, { fetchFeedItems, patchFriendProfiles, removeFriend, repairFriends } from '@/store/feed';
+import {
+  feedReducer,
+  fetchFeedItems,
+  patchFriendProfiles,
+  putFriends,
+  removeFriend,
+  repairFriends,
+} from '@/store/feed';
+import { deviceSyncReducer } from '@/store/device-sync';
+import { fetchChanges } from '@/store/device-sync/inbox-effects';
+import { DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import { storedSessionsReducer } from '@/store/stored-sessions';
-import { FeedIdentity, FEED_EVENT_RETENTION_SECONDS, Friend, SessionUserEvent } from '@/models/feed-models';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
-import { AesKey, RsaKeyPair } from '@/models/encryption-models';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
-import { EncryptionService, toJsonBytes } from '@/services/encryption-service';
+import { FeedIdentity, FEED_EVENT_RETENTION_SECONDS, Friend, SessionUserEvent } from '@liftlog/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { FeedIdentityService } from '@/services/feed-identity-service';
-import { PutUserDataRequest, UserEventResponse } from '@/models/feed-api-models';
-import { SessionJSON } from '@/models/storage/versions/latest';
+import { PutUserDataRequest, UserEventResponse } from '@liftlog/models/feed-api-models';
+import { SessionJSON } from '@liftlog/models/storage/versions/latest';
+
+vi.mock('@/store/device-sync/inbox-effects', () => ({ fetchChanges: vi.fn() }));
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────
 
@@ -155,7 +168,7 @@ function eventPayload(eventId: string, version: number): Uint8Array {
 function ingestionTestBed(
   events: { eventId: string; version: number }[],
   followedIds = [FOLLOWED_ID],
-  options: { friends?: Friend[]; invalidFollowSecrets?: string[] } = {},
+  options: { friends?: Friend[]; invalidFollowSecrets?: string[]; receivers?: Record<string, DeviceSyncReceiver> } = {},
 ) {
   const friends = options.friends ?? followedIds.map((id) => makeFriend(id));
   const services = {
@@ -194,9 +207,14 @@ function ingestionTestBed(
   const testBed = createAddEffectTestBed({
     initialState: {
       feed: { friends: Object.fromEntries(friends.map((friend) => [friend.id, friend])) },
+      deviceSync: { receivers: options.receivers ?? {} },
     },
     services: services,
-    reducer: combineReducers({ feed: feedReducer, storedSessions: storedSessionsReducer }),
+    reducer: combineReducers({
+      feed: feedReducer,
+      storedSessions: storedSessionsReducer,
+      deviceSync: deviceSyncReducer,
+    }),
   });
 
   addFeedItemEffects(testBed.addEffect);
@@ -369,6 +387,51 @@ describe('fetchFeedItems ingestion', () => {
       friendId: FOLLOWED_ID,
       notify: false,
       fromUserAction: false,
+    });
+  });
+
+  describe('when another device could have added the friend again', () => {
+    const options = {
+      invalidFollowSecrets: [`their-secret-${FOLLOWED_ID}`],
+      receivers: {
+        tablet: {
+          deviceSyncId: 'tablet',
+          name: 'Tablet',
+          aesKey: { value: new Uint8Array(16), algorithm: 'AES-GCM' as const },
+          lastHeardFromAt: Instant.now(),
+          syncsFeed: true,
+        },
+      },
+    };
+
+    it('keeps the friend if that device sent a new secret', async () => {
+      const testBed = ingestionTestBed([], [FOLLOWED_ID], options);
+      vi.mocked(fetchChanges).mockImplementation(({ dispatch }) => {
+        dispatch(putFriends([makeFriend(FOLLOWED_ID).with({ theirSecret: 'new-secret' })]));
+        return Promise.resolve('fetched');
+      });
+
+      await testBed.dispatchHandled(fetchFeedItems({ fromUserAction: false }));
+
+      testBed.expectNotDispatched(removeFriend);
+    });
+
+    it('keeps the friend if the changes can not be fetched', async () => {
+      const testBed = ingestionTestBed([], [FOLLOWED_ID], options);
+      vi.mocked(fetchChanges).mockResolvedValue('try-again');
+
+      await testBed.dispatchHandled(fetchFeedItems({ fromUserAction: false }));
+
+      testBed.expectNotDispatched(removeFriend);
+    });
+
+    it('removes the friend if there are no changes', async () => {
+      const testBed = ingestionTestBed([], [FOLLOWED_ID], options);
+      vi.mocked(fetchChanges).mockResolvedValue('fetched');
+
+      await testBed.dispatchHandled(fetchFeedItems({ fromUserAction: false }));
+
+      expect(testBed.getDispatchedAction(removeFriend).payload.friendId).toBe(FOLLOWED_ID);
     });
   });
 });

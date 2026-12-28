@@ -28,12 +28,30 @@ need changing** to add app features - only touch it when the task is explicitly 
   - `layout/` - page scaffolding (`stack-with-header.tsx`, scroll containers).
 - `store/` - Redux Toolkit slices, thunks, and the app store.
 - `services/` - business logic and platform integrations (sessions, feed, sync, etc.).
-- `models/` - domain models and typed shapes, incl. `models/storage/versions/` (persisted-state migrations).
-- `db/`, `drizzle/` - Drizzle ORM schema and the SQLite layer.
+- `models/` - models that only the app uses: `whats-new.ts` and `blueprint-diff.ts`. The domain models are in the
+  `@liftlog/models` package.
+- `db/` - only the database specs that need `expo-sqlite` or the store. The database layer is in the `@liftlog/database` package.
 - `hooks/` - shared React hooks. `utils/` - pure helpers. `i18n/` - Tolgee translations.
 - `gen/` - generated code; don't hand-edit.
 
 Platform-specific implementations use the `foo.tsx` + `foo.android.tsx` split (Metro picks the variant).
+
+### Packages (`app/packages/`)
+
+`app/` is an npm workspace root, and `npm install` from `app/` installs every package.
+
+- `models/` - `@liftlog/models`: domain models and typed shapes, incl. `storage/versions/` (persisted-state
+  migrations). Import a module by its path, such as `@liftlog/models/weight`. A folder with an `index.ts`
+  needs its own entry in the `exports` of `package.json`.
+- `database/` - `@liftlog/database`: the Drizzle ORM schema, the SQL and JS migrations, and the functions that read and
+  write the database. Functions take the driver-neutral `Database` type, not `ExpoSQLiteDatabase`.
+- `sync/` - `@liftlog/sync`: the device sync protocol, encryption and the API client. `sync` uses `database`, and
+  `database` never imports from `sync`.
+- `cli/` - `@liftlog/cli`: the `liftlog` command, which joins device sync as one more device. It can use Node APIs. See
+  [`docs/Cli.md`](docs/Cli.md).
+
+Packages have to run outside the app. Lint rejects imports of app code (`@/`), React Native and Expo. Inside a
+package, use relative imports. Translated and locale-formatted text belongs in the app.
 
 ## Check `docs/` before starting
 
@@ -44,7 +62,7 @@ ones that do; they explain the patterns and architecture you'll need.
 When you add, remove, rename, or repurpose a doc, **update `docs/index.md` in the same change** so the
 index stays trustworthy.
 
-`docs/schemas/` holds **generated** JSON schemas (ai-plan, program-blueprint, workout-worker).
+`docs/schemas/` holds **generated** JSON schemas (ai-plan, exercise-descriptor, program-blueprint, session, workout-worker).
 Regenerate with `npm run json-schema`; don't hand-edit.
 
 ## Commands (run from `app/`)

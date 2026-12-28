@@ -17,7 +17,7 @@ import { PrStrip, useEventRecords } from '@/components/exercises/pr-badges';
 import { spacing } from '@/hooks/useAppTheme';
 import { useScroll } from '@/hooks/useScrollListener';
 import { useFeedTimeline } from '@/hooks/useFeedTimeline';
-import { FeedIdentity, SessionUserEvent } from '@/models/feed-models';
+import { FeedIdentity, SessionUserEvent } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { shareString } from '@/store/app';
 import {

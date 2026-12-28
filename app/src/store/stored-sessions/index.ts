@@ -1,8 +1,8 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { OffsetDateTime, ZoneId } from '@js-joda/core';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import Enumerable from 'linq';
-import { ExerciseDescriptor } from '@/models/exercise-models';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 
 interface StoredSessionState {
   isHydrated: boolean;
@@ -83,6 +83,8 @@ const storedSessionsSlice = createSlice({
       action: PayloadAction<{
         sessionId: string;
         update: (session: Session) => Session;
+        /** Saves the progress of a running timer, which other devices work out for themselves. */
+        isTimerCheckpoint?: boolean;
       }>,
     ) {
       const session = state.openSessions[action.payload.sessionId] as Session | undefined;

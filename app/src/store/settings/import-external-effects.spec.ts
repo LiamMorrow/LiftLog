@@ -7,7 +7,7 @@ import { createTestDb } from '@/utils/__test__/test-db';
 import { describe, expect, it, vi } from 'vitest';
 import { showSnackbar } from '@/store/app';
 import { setStatsIsDirty } from '@/store/stats';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 
 type BedOpts = {
   format: ExternalImportFormat;

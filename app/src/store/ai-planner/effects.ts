@@ -1,4 +1,4 @@
-import { AiChatResponseV2, describeSharedProgramForAi } from '@/models/ai-models';
+import { AiChatResponseV2, describeSharedProgramForAi } from '@liftlog/models/ai-models';
 import {
   addMessage,
   ChatMessage,
@@ -12,7 +12,7 @@ import { setIsHydrated } from '@/store/ai-planner';
 
 import { clearBackendAssignment, removeBackend, selectAssignedBackendId, setBackendAssignment } from '@/store/backends';
 import { AddEffectFn } from '@/store/store';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 export function applyAiPlannerEffects(addEffect: AddEffectFn) {
   addEffect(initializeAiPlannerStateSlice, async (_, { dispatch }) => {

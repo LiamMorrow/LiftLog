@@ -7,13 +7,13 @@ import { View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { NativeButton } from '@/components/foundation/native-button';
 import AssignmentAddIcon from '@expo/material-symbols/assignment_add.xml';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
-import { AiChatPlanResponseV2 } from '@/models/ai-models';
+import { AiChatPlanResponseV2 } from '@liftlog/models/ai-models';
 import { ChatMessage } from '@/store/ai-planner';
 import { savePlan } from '@/store/program';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 
 export function PlanMessage({ message, isUser }: { message: AiChatPlanResponseV2 & ChatMessage; isUser: boolean }) {

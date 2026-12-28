@@ -1,5 +1,5 @@
-import { FeedIdentity } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
 import { FeedIdentityService } from '@/services/feed-identity-service';
 import { AppDispatch, RootState } from '@/store/store';
 import { createFeedIdentity, feedApiError, setIdentity } from '@/store/feed';

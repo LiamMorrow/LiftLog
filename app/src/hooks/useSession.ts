@@ -1,6 +1,6 @@
-import { readSession } from '@/db/sessions';
+import { readSession } from '@liftlog/database/sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { useAppSelectorWithArg } from '@/store';
 import { selectSession } from '@/store/stored-sessions';
 

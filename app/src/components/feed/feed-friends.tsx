@@ -16,7 +16,7 @@ import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { useScroll } from '@/hooks/useScrollListener';
 import { useToday } from '@/hooks/useToday';
-import { Friend } from '@/models/feed-models';
+import { Friend } from '@liftlog/models/feed-models';
 import { getFeedQrCodeHref } from '@/components/feed/feed-qr-code';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { FollowingActivity, selectFollowingActivity } from '@/store/activity';

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { formatExerciseSummary, formatSessionVolume } from '@/components/session-summary/format-exercise-summary';
-import { PotentialSet, RecordedSet, RecordedWeightedExercise, Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
+import { PotentialSet, RecordedSet, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
 import { LocalDate } from '@js-joda/core';
 import { v4 as uuid } from 'uuid';
-import { makeRecordedExercise, makeWeightedBlueprint, tick } from '@/models/session-models/__test__/helpers';
+import { makeRecordedExercise, makeWeightedBlueprint, tick } from '@liftlog/models/session-models/__test__/helpers';
 
 vi.mock('expo-localization', () => ({ getLocales: () => [{ decimalSeparator: '.' }] }));
 

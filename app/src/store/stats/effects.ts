@@ -5,10 +5,10 @@ import { AddEffectFn } from '@/store/store';
 import { sessionsChanged } from '@/store/stored-sessions';
 
 import { sleep } from '@/utils/sleep';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { selectPreferredWeightUnit } from '../settings';
 import { calculateStats } from '@/store/stats/calculate-stats';
-import { readEarliestSessionDate, readSessionsBetween } from '@/db/sessions';
+import { readEarliestSessionDate, readSessionsBetween } from '@liftlog/database/sessions';
 
 export function applyStatsEffects(addEffect: AddEffectFn) {
   addEffect(fetchOverallStats, async (_, { getState, dispatch, extra: { db } }) => {

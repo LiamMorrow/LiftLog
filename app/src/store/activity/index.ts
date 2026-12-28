@@ -1,6 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { LocalDate, YearMonth } from '@js-joda/core';
-import { SessionUserEvent } from '@/models/feed-models';
+import { SessionUserEvent } from '@liftlog/models/feed-models';
 import { RootState } from '@/store/store';
 import { ActivityCell, ActivityRow, VolumeScale } from '@/store/activity/activity-types';
 import { levelFor, sessionVolume, volumeScaleOf } from '@/store/activity/volume';

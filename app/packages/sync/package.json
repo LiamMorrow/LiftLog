@@ -1,0 +1,20 @@
+{
+  "name": "@liftlog/sync",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@js-joda/core": "^6.1.0",
+    "@liftlog/database": "*",
+    "@liftlog/models": "*",
+    "@microsoft/signalr": "^10.0.0",
+    "drizzle-orm": "^0.45.2",
+    "linq": "^4.0.3",
+    "ts-pattern": "^5.9.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
 import { WeightEditor } from '@/components/foundation/editors/weight-editor';
 import WeightFormat from '@/components/foundation/weight-format';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 function StatefulWeightEditor({ allowNegative, increment }: { allowNegative: boolean; increment: number }) {
   const [weight, setWeight] = useState(new Weight(60, 'kilograms'));

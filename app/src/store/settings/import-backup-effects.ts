@@ -14,18 +14,18 @@ import {
 import { upsertExercises, upsertStoredSessions } from '@/store/stored-sessions';
 import { streamToUint8Array, writeInChunks } from '@/utils/stream';
 import { sleep } from '@/utils/sleep';
-import { Session } from '@/models/session-models';
-import { ProgramBlueprint } from '@/models/blueprint-models';
-import { ProtobufToJsonV1Migrator } from '@/models/storage/versions/initial/protobuf-migrator';
-import { FeedIdentity, Friend, SessionUserEvent } from '@/models/feed-models';
+import { Session } from '@liftlog/models/session-models';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
+import { ProtobufToJsonV1Migrator } from '@/services/legacy-protobuf/protobuf-migrator';
+import { FeedIdentity, Friend, SessionUserEvent } from '@liftlog/models/feed-models';
 import { deserializeDatabaseAsync } from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
-import { FeedBackupData } from '@/models/backup';
-import { exercisesSchema, feedIdentitySchema, feedItemsSchema, programsSchema } from '@/db/schema';
-import { readFriends } from '@/db/feed-friends';
-import { mergeLegacyRelationships } from '@/models/storage/versions/migrations/steps/merge-legacy-relationships';
-import { readSessions } from '@/db/sessions';
+import { FeedBackupData } from '@liftlog/models/backup';
+import { exercisesSchema, feedIdentitySchema, feedItemsSchema, programsSchema } from '@liftlog/database/schema';
+import { readFriends } from '@liftlog/database/feed-friends';
+import { mergeLegacyRelationships } from '@liftlog/models/storage/versions/migrations/steps/merge-legacy-relationships';
+import { readSessions } from '@liftlog/database/sessions';
 import { toRecord } from '@/utils/reduce';
 import {
   feedIdentityMigrations,
@@ -34,8 +34,8 @@ import {
   friendMigrations,
   programBlueprintMigrations,
   sessionMigrations,
-} from '@/models/storage/versions/migrations';
-import { fromExerciseDescriptorJSON } from '@/models/exercise-models';
+} from '@liftlog/models/storage/versions/migrations';
+import { fromExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
 
 export function addImportBackupEffects(addEffect: AddEffectFn) {
   addEffect(importData, async (_, { dispatch, extra: { filePickerService, logger, tolgee } }) => {

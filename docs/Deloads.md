@@ -22,4 +22,4 @@ the workout the plan produced after progression. There are three styles, and car
 
 Finishing a deload never offers to change the plan, because the blueprint is untouched.
 
-Code: `models/deload.ts`.
+Code: `app/packages/models/src/deload.ts`.

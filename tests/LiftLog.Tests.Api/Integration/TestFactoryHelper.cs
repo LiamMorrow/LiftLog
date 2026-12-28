@@ -1,4 +1,5 @@
 using LiftLog.Api.Db;
+using LiftLog.Api.Service;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -19,7 +20,7 @@ public static class TestFactoryHelper
         "appsettings.Development.json"
     );
 
-    private static readonly IConfiguration Settings = new ConfigurationBuilder()
+    public static readonly IConfiguration Settings = new ConfigurationBuilder()
         .AddJsonFile(SettingsPath, optional: false, reloadOnChange: false)
         .AddJsonFile(DevelopmentSettingsPath, optional: true, reloadOnChange: false)
         .AddEnvironmentVariables()
@@ -34,10 +35,10 @@ public static class TestFactoryHelper
 
     /// <summary>
     /// Creates a WebApplicationFactory that runs against the test project's appsettings, skips
-    /// migrations, and bypasses rate limiting.
+    /// migrations, and bypasses rate limiting. The expired data cleanup is removed because the cleanup
+    /// deletes rows from the database that every Postgres host shares.
     /// </summary>
     public static WebApplicationFactory<Program> CreateTestFactory(
-        WebApplicationFactory<Program> factory,
         Action<IServiceCollection>? configureServices = null,
         IReadOnlyDictionary<string, string?>? extraConfiguration = null
     )
@@ -60,7 +61,7 @@ public static class TestFactoryHelper
             settings[key] = value;
         }
 
-        return factory.WithWebHostBuilder(builder =>
+        return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(EnvironmentName);
 
@@ -88,7 +89,15 @@ public static class TestFactoryHelper
                 }
             );
 
-            builder.ConfigureServices(services => configureServices?.Invoke(services));
+            builder.ConfigureServices(services =>
+            {
+                services.Remove(
+                    services.Single(x =>
+                        x.ImplementationType == typeof(CleanupExpiredDataHostedService)
+                    )
+                );
+                configureServices?.Invoke(services);
+            });
         });
     }
 }

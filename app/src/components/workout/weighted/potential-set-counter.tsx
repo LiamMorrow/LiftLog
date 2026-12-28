@@ -1,10 +1,10 @@
-import { PotentialSet, WeightAppliesTo } from '@/models/session-models';
-import { Resistance, RepsTarget } from '@/models/blueprint-models';
+import { PotentialSet, WeightAppliesTo } from '@liftlog/models/session-models';
+import { Resistance, RepsTarget } from '@liftlog/models/blueprint-models';
 import BigNumber from 'bignumber.js';
 import { useState } from 'react';
 import { useTranslate } from '@tolgee/react';
 import Holdable from '@/components/foundation/holdable';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { PotentialSetDisplay } from '@/components/workout/weighted/potential-set-display';
 import { DockedEditor } from '@/components/foundation/edit-dock';
 import { WeightEditor } from '@/components/foundation/editors/weight-editor';

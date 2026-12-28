@@ -1,5 +1,5 @@
 import { getSessionExerciseEditorHref } from '@/components/workout/session-exercise-editor';
-import { EmptyExerciseBlueprint } from '@/models/blueprint-models';
+import { EmptyExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { selectSession, updateStoredSession } from '@/store/stored-sessions';
 import { useRouter } from 'expo-router';

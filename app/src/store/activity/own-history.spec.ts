@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DayOfWeek, LocalDate } from '@js-joda/core';
-import { MovementKey, ProgressionKey } from '@/models/blueprint-models';
+import { MovementKey, ProgressionKey } from '@liftlog/models/blueprint-models';
 import { ownHistoryOf } from '@/store/activity';
-import { Performance } from '@/store/stats/personal-records';
+import type { Performance } from '@liftlog/database/performance';
 
 const today = LocalDate.of(2025, 4, 10);
 const trained = (id: string, date: LocalDate, volumeKg: number) => ({ id, date, volumeKg });

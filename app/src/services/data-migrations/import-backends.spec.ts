@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
-import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@/db/schema';
+import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@liftlog/database/schema';
 import { importBackends } from '@/services/data-migrations/import-backends';
 import { PreferenceService } from '@/services/preference-service';
 import { RemoteBackupSettings } from '@/store/settings/registry';

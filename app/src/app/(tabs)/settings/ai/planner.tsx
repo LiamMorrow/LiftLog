@@ -21,7 +21,7 @@ import {
   selectIsLoadingAiPlannerMessage,
   stopAiGenerator,
 } from '@/store/ai-planner';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { useScroll } from '@/hooks/useScrollListener';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

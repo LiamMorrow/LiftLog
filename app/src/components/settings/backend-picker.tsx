@@ -1,5 +1,5 @@
 import SelectPicker from '@/components/foundation/select-picker';
-import { BackendFeature, BackendId, canBeSetToNoBackend } from '@/models/backend';
+import { BackendFeature, BackendId, canBeSetToNoBackend } from '@liftlog/models/backend';
 import { useAppSelectorWithArg } from '@/store';
 import {
   clearBackendAssignment,

@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
 import { DateRangePicker } from '@/components/foundation/date-range-picker';
 import { NativeButton } from '@/components/foundation/native-button';
-import { LocalDateRange } from '@/models/time-models';
+import { LocalDateRange } from '@liftlog/models/time-models';
 
 function OpenableDateRangePicker() {
   const [visible, setVisible] = useState(false);

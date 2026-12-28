@@ -87,6 +87,7 @@ app.MapControllers();
 MapGatedHub<AiWorkoutChatHub>("/ai-chat", Feature.AiPlanner);
 MapGatedHub<AiWorkoutChatHubV2>("/ai-chat-v2", Feature.AiPlanner);
 MapGatedHub<FeedHub>("/feed-hub", Feature.Feed);
+MapGatedHub<DeviceSyncHub>("/device-sync-hub", Feature.DeviceSync);
 
 void MapGatedHub<THub>(string path, Feature feature)
     where THub : Hub

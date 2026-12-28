@@ -11,7 +11,7 @@ import { Remote } from '@/components/foundation/remote';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
-import { FeedIdentity } from '@/models/feed-models';
+import { FeedIdentity } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { resetFeedAccount, selectFeedIdentityRemote, updateFeedIdentity } from '@/store/feed';
 import { getFeedQrCodeHref } from '@/components/feed/feed-qr-code';

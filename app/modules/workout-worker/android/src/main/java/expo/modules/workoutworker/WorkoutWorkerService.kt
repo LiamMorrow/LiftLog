@@ -80,6 +80,7 @@ class WorkoutWorkerService : Service() {
         Log.d("WorkoutWorker", "Service created")
 
         notificationManager = WorkoutNotificationManager(this)
+        notificationManager.createChannels()
 
         ContextCompat.registerReceiver(
             this,

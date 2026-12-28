@@ -1,4 +1,4 @@
-import { RecordedExercise, RecordedWeightedExercise } from '@/models/session-models';
+import { RecordedExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { consecutiveRuns } from '@/utils/consecutive-runs';
 
 export interface ExerciseGroup {

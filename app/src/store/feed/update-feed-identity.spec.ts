@@ -3,11 +3,11 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { setIdentity, updateFeedIdentity } from '@/store/feed';
-import { FeedIdentity } from '@/models/feed-models';
-import { AesKey } from '@/models/encryption-models';
-import { RemoteData } from '@/models/remote';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { feedReducer, setIdentity, updateFeedIdentity } from '@/store/feed';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { AesKey } from '@liftlog/models/encryption-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 
 const rsaKeyPair = {
   publicKey: { spkiPublicKeyBytes: new Uint8Array([2]) },
@@ -44,9 +44,14 @@ function makeTestBed(publishResult: ApiResult<void> = ApiResult.success()) {
     initialState: {
       feed: { identity: RemoteData.success(makeIdentity()) },
       program: { isHydrated: false },
+      deviceSync: { receivers: {} },
     },
     services: { feedIdentityService },
-    reducer: combineReducers({ feed: feedReducer, program: (state: object = { isHydrated: false }) => state }),
+    reducer: combineReducers({
+      feed: feedReducer,
+      program: (state: object = { isHydrated: false }) => state,
+      deviceSync: (state: object = {}) => state,
+    }),
   });
   applyFeedEffects(testBed.addEffect);
   const identity = () => testBed.getState().feed.identity.unwrapOr(undefined)!;

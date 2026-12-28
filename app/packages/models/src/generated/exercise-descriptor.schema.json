@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "force": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "level": {
+      "type": "string"
+    },
+    "mechanic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "equipment": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "muscles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "secondaryMuscles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "instructions": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "force",
+    "level",
+    "mechanic",
+    "equipment",
+    "muscles",
+    "instructions",
+    "category"
+  ],
+  "definitions": {}
+}

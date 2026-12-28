@@ -1,4 +1,4 @@
-import { AiChatResponseV2, AiChatSharedProgramMessage } from '@/models/ai-models';
+import { AiChatResponseV2, AiChatSharedProgramMessage } from '@liftlog/models/ai-models';
 import { createAction, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 const initialState: AppState = {

@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { addFeedItemEffects, encryptLiveSessionAsync } from '@/store/feed/feed-items-effects';
+import { deviceSyncReducer } from '@/store/device-sync';
 import { addLiveSessionEffects, LIVE_PUBLISH_COALESCE_MS } from '@/store/feed/live-session-effects';
 import { addReactionEffects } from '@/store/feed/reaction-effects';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import feedReducer, { cheerFeedItem, fetchFeedItems, publishUnpublishedSessions, setIdentity } from '@/store/feed';
-import { feedUnpublishedSessionsSchema } from '@/db/schema';
+import { feedReducer, cheerFeedItem, fetchFeedItems, publishUnpublishedSessions, setIdentity } from '@/store/feed';
+import { feedUnpublishedSessionsSchema } from '@liftlog/database/schema';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import {
   deleteStoredSession,
@@ -24,16 +25,16 @@ import {
   LiveSessionUserEvent,
   Reaction,
   SessionUserEvent,
-} from '@/models/feed-models';
-import { userEventMigrations } from '@/models/storage/versions/migrations';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
-import { AesKey, RsaKeyPair } from '@/models/encryption-models';
-import { RemoteData } from '@/models/remote';
-import { ApiResult } from '@/services/api-error';
-import { fromJsonBytes, toJsonBytes } from '@/services/encryption-service';
-import { AnyVersionUserEventJSON } from '@/models/storage/versions/any';
+} from '@liftlog/models/feed-models';
+import { userEventMigrations } from '@liftlog/models/storage/versions/migrations';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { ApiResult } from '@liftlog/sync/api/api-error';
+import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
+import { AnyVersionUserEventJSON } from '@liftlog/models/storage/versions/any';
 import { InboxRecipient } from '@/services/feed-follow-service';
 import { createTestDb } from '@/utils/__test__/test-db';
 
@@ -253,7 +254,11 @@ describe('live session effects', () => {
         storedSessions: { openSessions: { [sessionId]: active }, activeSessionId: sessionId },
       },
       services: { encryptionService, feedHubService },
-      reducer: combineReducers({ feed: feedReducer, storedSessions: storedSessionsReducer }),
+      reducer: combineReducers({
+        feed: feedReducer,
+        storedSessions: storedSessionsReducer,
+        deviceSync: deviceSyncReducer,
+      }),
     });
     addLiveSessionEffects(testBed.addEffect);
     const update = async () => {

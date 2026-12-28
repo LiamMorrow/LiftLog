@@ -1,20 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { clearFeedState, createFeedIdentity, resetFeedAccount, setIdentity } from '@/store/feed';
+import { feedReducer, clearFeedState, createFeedIdentity, resetFeedAccount, setIdentity } from '@/store/feed';
 import { combineReducers } from '@reduxjs/toolkit';
 import { createTestDb } from '@/utils/__test__/test-db';
-import { enqueueOutboxMessages } from '@/db/feed-outbox';
+import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
 import {
   feedInboxSeenSchema,
   feedOutboxSchema,
   feedRevokedFollowSecretsSchema,
   feedUnpublishedSessionsSchema,
-} from '@/db/schema';
+} from '@liftlog/database/schema';
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
-import { FeedIdentity } from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
-import { ApiResult, ApiErrorType } from '@/services/api-error';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { ApiResult, ApiErrorType } from '@liftlog/sync/api/api-error';
 
 function makeIdentity(): FeedIdentity {
   return new FeedIdentity(

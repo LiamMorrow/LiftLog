@@ -1,8 +1,8 @@
 import { FeedApiService } from './feed-api';
-import { EncryptionService, joinNonceAndCiphertext } from './encryption-service';
-import { FeedIdentity } from '@/models/feed-models';
-import { PutUserDataRequest } from '@/models/feed-api-models';
-import { ApiResult } from '@/services/api-error';
+import { EncryptionService, joinNonceAndCiphertext } from '@liftlog/sync/encryption-service';
+import { FeedIdentity } from '@liftlog/models/feed-models';
+import { PutUserDataRequest } from '@liftlog/models/feed-api-models';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import { match } from 'ts-pattern';
 
 type EncryptedProfile = Pick<PutUserDataRequest, 'encryptedName' | 'encryptedCurrentPlan' | 'encryptionIV'>;

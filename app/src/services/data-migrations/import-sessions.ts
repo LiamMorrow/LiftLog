@@ -1,13 +1,13 @@
 import { LiftLog } from '@/gen/proto';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { KeyValueStore } from '../key-value-store';
-import { dataMigrationsSchema } from '@/db/schema';
-import { writeSession } from '@/db/sessions';
-import { Session } from '@/models/session-models';
-import { WeightJSON } from '@/models/storage/versions/latest';
+import { dataMigrationsSchema } from '@liftlog/database/schema';
+import { writeSession } from '@liftlog/database/sessions';
+import { Session } from '@liftlog/models/session-models';
+import { WeightJSON } from '@liftlog/models/storage/versions/latest';
 import { PreferenceService } from '../preference-service';
-import { ProtobufToJsonV1Migrator } from '@/models/storage/versions/initial/protobuf-migrator';
-import { sessionMigrations } from '@/models/storage/versions/migrations/session';
+import { ProtobufToJsonV1Migrator } from '@/services/legacy-protobuf/protobuf-migrator';
+import { sessionMigrations } from '@liftlog/models/storage/versions/migrations/session';
 
 export const importSessionsDataMigration = 'IMPORT_SESSIONS';
 

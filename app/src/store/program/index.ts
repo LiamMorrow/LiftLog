@@ -1,7 +1,7 @@
 import { applySessionBlueprintDiff, PlanDiff } from '@/models/blueprint-diff';
-import { ProgramBlueprint, SessionBlueprint } from '@/models/blueprint-models';
-import { RemoteData } from '@/models/remote';
-import { EmptySession, Session } from '@/models/session-models';
+import { ProgramBlueprint, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { EmptySession, Session } from '@liftlog/models/session-models';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import Enumerable from 'linq';
 

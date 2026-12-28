@@ -7,16 +7,16 @@ import {
   feedIdentitySchema,
   feedItemsSchema,
   feedRevokedFollowSecretsSchema,
-} from '@/db/schema';
-import { mergeLegacyRelationships } from '@/models/storage/versions/migrations/steps/merge-legacy-relationships';
+} from '@liftlog/database/schema';
+import { mergeLegacyRelationships } from '@liftlog/models/storage/versions/migrations/steps/merge-legacy-relationships';
 import { LiftLog } from '@/gen/proto';
-import { ProtobufToJsonV1Migrator } from '@/models/storage/versions/initial/protobuf-migrator';
-import { SessionUserEvent } from '@/models/feed-models';
+import { ProtobufToJsonV1Migrator } from '@/services/legacy-protobuf/protobuf-migrator';
+import { SessionUserEvent } from '@liftlog/models/feed-models';
 import {
   followRequestInboxMessageMigrations,
   feedIdentityMigrations,
   sessionUserEventMigrations,
-} from '@/models/storage/versions/migrations';
+} from '@liftlog/models/storage/versions/migrations';
 
 export const importFeedDataMigration = 'IMPORT_FEED';
 

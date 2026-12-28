@@ -1,7 +1,8 @@
-import { BuiltInPrograms } from '@/models/built-in-programs';
-import { RemoteData } from '@/models/remote';
-import { ProgramBlueprint } from '@/models/blueprint-models';
-import { AddEffectFn, RootState } from '@/store/store';
+import { BuiltInPrograms } from '@liftlog/models/built-in-programs';
+import { RemoteData } from '@liftlog/models/remote';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
+import { AddEffectFn, AppDispatch, RootState } from '@/store/store';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import {
   fetchUpcomingSessions,
   initializeProgramStateSlice,
@@ -12,12 +13,13 @@ import {
   setSavedPlans,
   setUpcomingSessions,
 } from '@/store/program';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { AsyncStream } from 'data-async-iterators';
 import { Logger } from '@/services/logger';
-import { programsSchema } from '@/db/schema';
-import { toLocalDateJSON } from '@/models/storage/versions/latest';
-import { programBlueprintMigrations } from '@/models/storage/versions/migrations';
+import { activeProgramRecord, SyncedRecordId, toRecordIds } from '@liftlog/sync/db/device-sync-records';
+import { programsSchema } from '@liftlog/database/schema';
+import { toLocalDateJSON } from '@liftlog/models/storage/versions/latest';
+import { programBlueprintMigrations } from '@liftlog/models/storage/versions/migrations';
 import { LocalDate } from '@js-joda/core';
 import { toRecord } from '@/utils/reduce';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
@@ -57,7 +59,7 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
           }
           dispatch(savePlan({ programId: id, programBlueprint: program }));
         }
-        await persistPrograms(getState(), db, logger, throwIfCancelled);
+        persistPrograms(getState(), db, dispatch, logger, throwIfCancelled);
         await keyValueStore.setItem(builtInProgramsStorageKey, 'true');
       }
       if (!activePlanId || !getState().program.savedPrograms[activePlanId]) {
@@ -78,7 +80,7 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
     undefined,
     async (
       _,
-      { stateBeforeReduce, stateAfterReduce, extra: { db, logger }, throwIfCancelled, cancelActiveListeners },
+      { dispatch, stateBeforeReduce, stateAfterReduce, extra: { db, logger }, throwIfCancelled, cancelActiveListeners },
     ) => {
       cancelActiveListeners();
       const start = performance.now();
@@ -87,7 +89,7 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
         (stateAfterReduce.program.activePlanId !== stateBeforeReduce.program.activePlanId ||
           stateAfterReduce.program.savedPrograms !== stateBeforeReduce.program.savedPrograms);
       if (shouldPersist) {
-        await persistPrograms(stateAfterReduce, db, logger, throwIfCancelled);
+        persistPrograms(stateAfterReduce, db, dispatch, logger, throwIfCancelled);
         const end = performance.now();
         logger.info(`Persist program state effect took ${(end - start).toFixed(2)} ms`);
       }
@@ -126,9 +128,10 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
 // Helper function to yield control back to the event loop
 const yieldToEventLoop = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-async function persistPrograms(
+function persistPrograms(
   stateAfterReduce: RootState,
   db: ExpoSQLiteDatabase,
+  dispatch: AppDispatch,
   logger: Logger,
   throwIfCancelled: () => void,
 ) {
@@ -139,11 +142,13 @@ async function persistPrograms(
       payload: program.toJSON(),
     }));
     throwIfCancelled();
-    db.transaction((tx) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      const changedRecords = findChangedRecords(tx.select().from(programsSchema).all(), rows);
       tx.delete(programsSchema).run();
       if (rows.length) {
         tx.insert(programsSchema).values(rows).run();
       }
+      return changedRecords;
     });
   } catch (e) {
     if (e instanceof TaskAbortError) {
@@ -153,7 +158,21 @@ async function persistPrograms(
   }
 }
 
-function getEmptyInitialProgram(): typeof programsSchema.$inferSelect {
+type ProgramRow = typeof programsSchema.$inferSelect;
+
+function findChangedRecords(before: ProgramRow[], after: ProgramRow[]): SyncedRecordId[] {
+  const toPayloads = (rows: ProgramRow[]) => new Map(rows.map((x) => [x.id, JSON.stringify(x.payload)]));
+  const payloadsBefore = toPayloads(before);
+  const payloadsAfter = toPayloads(after);
+  const changedIds = [...new Set([...payloadsBefore.keys(), ...payloadsAfter.keys()])].filter(
+    (id) => payloadsBefore.get(id) !== payloadsAfter.get(id),
+  );
+  const activeId = after.find((x) => x.active)?.id;
+  const isActiveChanged = activeId !== undefined && activeId !== before.find((x) => x.active)?.id;
+  return [...toRecordIds('programs', changedIds), ...(isActiveChanged ? [activeProgramRecord] : [])];
+}
+
+function getEmptyInitialProgram(): ProgramRow {
   return {
     id: uuid(),
     active: true,

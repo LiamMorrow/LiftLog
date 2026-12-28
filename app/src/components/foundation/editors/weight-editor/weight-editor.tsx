@@ -1,7 +1,7 @@
 import { localeFormatBigNumber, localeParseBigNumber } from '@/utils/locale-bignumber';
 import BigNumber from 'bignumber.js';
 import { WeightInputControls } from '@/components/foundation/editors/weight-input-controls';
-import { Weight, WeightUnit } from '@/models/weight';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
 import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { useDerivedState } from '@/hooks/useDerivedState';
 

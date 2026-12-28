@@ -1,6 +1,6 @@
 import { diffSessionBlueprints, PlanDiff } from '@/models/blueprint-diff';
-import { ProgramBlueprint } from '@/models/blueprint-models';
-import { EmptySession, Session } from '@/models/session-models';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
+import { EmptySession, Session } from '@liftlog/models/session-models';
 
 /**
  * Computes how a finished session differs from the active plan, or `undefined`

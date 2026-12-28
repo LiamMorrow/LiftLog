@@ -4,7 +4,7 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
 import { useAppSelector } from '@/store';
 import { addMessage } from '@/store/ai-planner';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 export function ShareProgramButton({ disabled }: { disabled: boolean }) {
   const { t } = useTranslate();

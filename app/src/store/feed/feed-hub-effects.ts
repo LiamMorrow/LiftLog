@@ -30,9 +30,9 @@ import {
 } from '@/store/backends';
 import { removeFriendsWithInvalidSecrets, toFeedItemAsync } from '@/store/feed/feed-items-effects';
 import { publishActiveSessionLive } from '@/store/feed/live-session-effects';
-import { LiveSessionUserEvent } from '@/models/feed-models';
-import { LiveFrameResponse } from '@/models/feed-api-models';
-import { EncryptionService } from '@/services/encryption-service';
+import { LiveSessionUserEvent } from '@liftlog/models/feed-models';
+import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 
 /** A burst of cheers arrives as a burst of nudges, which one inbox fetch can answer. */
 export const INBOX_NUDGE_COALESCE_MS = 500;
@@ -83,24 +83,28 @@ export function addFeedHubEffects(addEffect: AddEffectFn) {
     }
   });
 
-  addEffect(
-    watchLiveSessions,
-    async (_, { dispatch, getState, signal, cancelActiveListeners, extra: { feedHubService, encryptionService } }) => {
-      cancelActiveListeners();
-      const friends = selectAcceptedFriends(getState()).filter((x) => x.theirSecret && x.theirKeys.length);
-      const response = await feedHubService.watch(friends.map((x) => x.theirSecret!));
-      if (!response || signal.aborted) {
-        return;
-      }
-      removeFriendsWithInvalidSecrets(new Set(response.invalidFollowSecrets), dispatch, getState);
-      const sessions = await Promise.all(
-        response.frames.map((frame) => decryptLiveFrameAsync(frame, getState, encryptionService)),
-      );
-      if (!signal.aborted) {
-        dispatch(setLiveSessions(sessions.filter((x) => x !== undefined)));
-      }
-    },
-  );
+  addEffect(watchLiveSessions, async (_, context) => {
+    const {
+      dispatch,
+      getState,
+      signal,
+      cancelActiveListeners,
+      extra: { feedHubService, encryptionService },
+    } = context;
+    cancelActiveListeners();
+    const friends = selectAcceptedFriends(getState()).filter((x) => x.theirSecret && x.theirKeys.length);
+    const response = await feedHubService.watch(friends.map((x) => x.theirSecret!));
+    if (!response || signal.aborted) {
+      return;
+    }
+    const sessions = await Promise.all(
+      response.frames.map((frame) => decryptLiveFrameAsync(frame, getState, encryptionService)),
+    );
+    if (!signal.aborted) {
+      dispatch(setLiveSessions(sessions.filter((x) => x !== undefined)));
+    }
+    await removeFriendsWithInvalidSecrets(new Set(response.invalidFollowSecrets), context);
+  });
 
   addEffect(liveFrameReceived, async (action, { dispatch, getState, extra: { encryptionService } }) => {
     const session = await decryptLiveFrameAsync(action.payload, getState, encryptionService);

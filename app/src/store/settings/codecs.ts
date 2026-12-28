@@ -1,4 +1,4 @@
-import type { DeloadStyle } from '@/models/deload';
+import type { DeloadStyle } from '@liftlog/models/deload';
 import { DayOfWeek, Instant } from '@js-joda/core';
 import { match, P } from 'ts-pattern';
 

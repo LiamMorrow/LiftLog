@@ -6,7 +6,7 @@ import Menu from '@/components/foundation/menu';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { getCopyWorkoutHref } from '@/components/plans/copy-workout-picker';
 import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { SessionBlueprint } from '@/models/blueprint-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { useAppSelectorWithArg } from '@/store';
 import { showSnackbar } from '@/store/app';
 import {

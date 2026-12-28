@@ -12,7 +12,7 @@ import { useFeedTimeline } from '@/hooks/useFeedTimeline';
 import { useFeedHubLease } from '@/hooks/useFeedHubLease';
 import { useLiveLabel } from '@/hooks/useLiveLabel';
 import { LiveChip } from '@/components/feed/live-chip';
-import { LiveSessionUserEvent } from '@/models/feed-models';
+import { LiveSessionUserEvent } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { selectLiveSessions, selectOwnFeedUserId } from '@/store/feed';
 import { T, useTranslate } from '@tolgee/react';

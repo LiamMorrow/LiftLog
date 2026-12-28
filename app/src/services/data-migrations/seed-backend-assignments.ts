@@ -1,5 +1,5 @@
-import { backendAssignmentsSchema, dataMigrationsSchema } from '@/db/schema';
-import { BackendFeature, builtInBackendId } from '@/models/backend';
+import { backendAssignmentsSchema, dataMigrationsSchema } from '@liftlog/database/schema';
+import { BackendFeature, builtInBackendId } from '@liftlog/models/backend';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 
 export const seedBackendAssignmentsDataMigration = 'SEED_BACKEND_ASSIGNMENTS';

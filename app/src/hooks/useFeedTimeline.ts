@@ -1,7 +1,7 @@
-import { readSessionsBetween } from '@/db/sessions';
+import { readSessionsBetween } from '@liftlog/database/sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { useToday } from '@/hooks/useToday';
-import { SessionUserEvent } from '@/models/feed-models';
+import { SessionUserEvent } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { selectFeedSessionItems } from '@/store/feed';
 import { feedTimeline, ownFeedHorizon } from '@/store/feed/feed-timeline';

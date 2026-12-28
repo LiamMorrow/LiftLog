@@ -3,11 +3,11 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { createFeedIdentity, initializeFeedStateSlice, rotateFeedKey, setIsHydrated } from '@/store/feed';
-import { feedIdentitySchema } from '@/db/schema';
-import { upsert } from '@/db/helpers';
+import { feedReducer, createFeedIdentity, initializeFeedStateSlice, rotateFeedKey, setIsHydrated } from '@/store/feed';
+import { feedIdentitySchema } from '@liftlog/database/schema';
+import { upsert } from '@liftlog/database/helpers';
 import { identity } from '@/store/feed/__test__/inbox-harness';
-import { FeedIdentityJSON } from '@/models/storage/versions/latest';
+import { FeedIdentityJSON } from '@liftlog/models/storage/versions/latest';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 

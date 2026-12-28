@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HubConnectionState } from '@microsoft/signalr';
 import { FEED_HUB_STOP_GRACE_MS, FeedHubListener, FeedHubService } from '@/services/feed-hub-service';
-import { HubConnectionFactory } from '@/services/hub-connection-factory';
-import { RemoteData } from '@/models/remote';
-import { FeedIdentity } from '@/models/feed-models';
+import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
+import { RemoteData } from '@liftlog/models/remote';
+import { FeedIdentity } from '@liftlog/models/feed-models';
 import type { RootState } from '@/store/store';
 
 vi.mock('@/store/backends', () => ({

@@ -1,6 +1,6 @@
 import ItemTitle from '@/components/foundation/item-title';
 import { spacing } from '@/hooks/useAppTheme';
-import { RecordedExercise, RecordedWeightedExercise } from '@/models/session-models';
+import { RecordedExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { openUrl } from '@/utils/open-url';

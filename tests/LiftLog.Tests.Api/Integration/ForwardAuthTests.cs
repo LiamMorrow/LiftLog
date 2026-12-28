@@ -28,13 +28,11 @@ internal sealed class PeerAddressStartupFilter(IPAddress? peer) : IStartupFilter
         };
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class ForwardAuthTests(WebApplicationFactory<Program> factory)
+public class ForwardAuthTests
 {
     private const string UserHeader = "Remote-User";
 
     private static (WebApplicationFactory<Program> Factory, RecordingBackupSink Sink) Create(
-        WebApplicationFactory<Program> factory,
         string? userHeader = UserHeader,
         string? trustedProxies = null,
         string? peer = null
@@ -42,7 +40,6 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     {
         var sink = new RecordingBackupSink();
         var configured = TestFactoryHelper.CreateTestFactory(
-            factory,
             services =>
             {
                 services.AddSingleton<IBackupSink>(sink);
@@ -61,7 +58,7 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
 
     private static HttpRequestMessage Request(string? user, string payload)
     {
-        var request = BackupTestFactory.Request(apiKey: null, payload);
+        var request = BackupRequest.Create(apiKey: null, payload);
         if (user is not null)
         {
             request.Headers.TryAddWithoutValidation(UserHeader, user);
@@ -72,7 +69,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Post_WithForwardedUser_UploadsUnderThatUser()
     {
-        var (server, sink) = Create(factory);
+        var (server, sink) = Create();
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request("alice", "payload-alice"));
 
@@ -83,7 +81,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Post_WithoutForwardedUser_IsUnauthorizedAndDoesNotUpload()
     {
-        var (server, sink) = Create(factory);
+        var (server, sink) = Create();
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request(user: null, "payload-none"));
 
@@ -94,7 +93,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Post_WithEmptyForwardedUser_IsUnauthorizedAndDoesNotUpload()
     {
-        var (server, sink) = Create(factory);
+        var (server, sink) = Create();
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request("", "payload-empty"));
 
@@ -105,7 +105,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Test]
     public async Task Post_WhenNoUserHeaderIsConfigured_IgnoresTheHeaderEntirely()
     {
-        var (server, sink) = Create(factory, userHeader: null);
+        var (server, sink) = Create(userHeader: null);
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request("alice", "payload-off"));
 
@@ -120,7 +121,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Arguments("10.0.0.0/8", "::ffff:10.1.2.3")]
     public async Task Post_FromATrustedProxy_Uploads(string trustedProxies, string peer)
     {
-        var (server, sink) = Create(factory, trustedProxies: trustedProxies, peer: peer);
+        var (server, sink) = Create(trustedProxies: trustedProxies, peer: peer);
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request("alice", "payload-trusted"));
 
@@ -133,7 +135,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
     [Arguments("10.0.0.0/99")]
     public async Task AMalformedTrustedProxyRange_FailsTheHostAtStartup(string trustedProxies)
     {
-        var (server, _) = Create(factory, trustedProxies: trustedProxies);
+        var (server, _) = Create(trustedProxies: trustedProxies);
+        await using var serverLifetime = server;
 
         var exception = Assert.Throws<InvalidOperationException>(() => server.CreateClient());
 
@@ -149,7 +152,8 @@ public class ForwardAuthTests(WebApplicationFactory<Program> factory)
         string? peer
     )
     {
-        var (server, sink) = Create(factory, trustedProxies: trustedProxies, peer: peer);
+        var (server, sink) = Create(trustedProxies: trustedProxies, peer: peer);
+        await using var serverLifetime = server;
 
         var response = await server.CreateClient().SendAsync(Request("alice", "payload-untrusted"));
 

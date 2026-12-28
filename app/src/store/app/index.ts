@@ -1,5 +1,5 @@
-import { ExerciseDescriptor } from '@/models/exercise-models';
-import { CardioExerciseSetBlueprintJSON } from '@/models/storage/versions/latest';
+import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
+import { CardioExerciseSetBlueprintJSON } from '@liftlog/models/storage/versions/latest';
 import { createAction, createSlice, PayloadAction, UnknownAction } from '@reduxjs/toolkit';
 
 const initialState: AppState = {
@@ -123,4 +123,4 @@ export const {
   clearRouteEditorOutput,
 } = appSlice.actions;
 
-export default appSlice.reducer;
+export const appReducer = appSlice.reducer;

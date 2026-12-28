@@ -1,3 +1,4 @@
+import { indexDescriptorsByName } from '@liftlog/models/exercise-descriptor-index';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { SegmentedList } from '@/components/foundation/segmented-list';
@@ -9,13 +10,8 @@ import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { selectProgram } from '@/store/program';
 import { selectExercises, selectMuscles, updateExercise } from '@/store/stored-sessions';
-import {
-  analyseMuscleVolume,
-  indexDescriptorsByName,
-  plannedExerciseSets,
-  UnmatchedExercise,
-} from '@/utils/muscle-volume';
-import { uuid } from '@/utils/uuid';
+import { analyseMuscleVolume, plannedExerciseSets, UnmatchedExercise } from '@/utils/muscle-volume';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
 import { Href, Stack, useRouter } from 'expo-router';
 import { useState } from 'react';

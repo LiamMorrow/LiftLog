@@ -3,10 +3,10 @@ import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { DatabaseMigrationService } from '@/services/database-migration-service';
-import { dataMigrationsSchema, exercisesSchema } from '@/db/schema';
-import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@/models/exercise-models';
+import { dataMigrationsSchema, exercisesSchema } from '@liftlog/database/schema';
+import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
 import { loadCanonicalBuiltInExercises } from '@/services/exercise-catalog';
-import { exerciseDescriptorMigrations } from '@/models/storage/versions/migrations';
+import { exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
 import {
   splitSecondaryMuscles,
   splitSecondaryMusclesDataMigration,

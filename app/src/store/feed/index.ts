@@ -1,4 +1,4 @@
-import { AesKey } from '@/models/encryption-models';
+import { AesKey } from '@liftlog/models/encryption-models';
 import {
   FeedIdentity,
   Friend,
@@ -9,13 +9,13 @@ import {
   SessionUserEvent,
   SharedFeedUser,
   SharedItem,
-} from '@/models/feed-models';
-import { RemoteData } from '@/models/remote';
-import { uint8ArrayToBase64Url } from '@/utils/base64';
-import { FeedBackupData } from '@/models/backup';
-import { ApiError } from '@/services/api-error';
+} from '@liftlog/models/feed-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { uint8ArrayToBase64Url } from '@liftlog/models/utils/base64';
+import { FeedBackupData } from '@liftlog/models/backup';
+import { ApiError } from '@liftlog/sync/api/api-error';
 import type { FeedHubLease } from '@/services/feed-hub-service';
-import { LiveFrameResponse } from '@/models/feed-api-models';
+import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 type FeedState = {
@@ -326,4 +326,4 @@ export const inboxNudged = createAction('inboxNudged');
 /** One tap. Taps are coalesced in the effect, so a flurry of them becomes a single encrypted message. */
 export const cheerFeedItem = createAction<{ eventId: string; emoji: ReactionEmoji } & FeedAction>('cheerFeedItem');
 
-export default feedSlice.reducer;
+export const feedReducer = feedSlice.reducer;

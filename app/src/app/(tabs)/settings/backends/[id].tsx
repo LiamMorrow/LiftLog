@@ -1,3 +1,4 @@
+import { backendFeatureNameKey } from '@/components/settings/backend-feature-name-key';
 import SettingsIcon from '@expo/material-symbols/settings.xml';
 import { SettingsPage } from '@/components/layout/settings-page';
 import { BackendHeaderEditor } from '@/components/settings/backend-header-editor';
@@ -9,13 +10,12 @@ import { SegmentedListSelect } from '@/components/foundation/segmented-list-sele
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
 import {
   Backend,
-  backendFeatureNameKey,
   backendUrlIsInsecure,
   backendUrlIsValid,
   BackendKind,
   normalizeBackendUrl,
   ReportedBackendFeature,
-} from '@/models/backend';
+} from '@liftlog/models/backend';
 import {
   BackendProbeFailure,
   BackendProbeResult,

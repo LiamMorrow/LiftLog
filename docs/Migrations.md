@@ -10,7 +10,7 @@ they are stored is a SQL migration instead - see
 [Storage.md](./Storage.md#sessions-are-relational).
 
 All of this lives in
-[`app/src/models/storage/versions/`](../app/src/models/storage/versions).
+[`app/packages/models/src/storage/versions/`](../app/packages/models/src/storage/versions).
 
 ---
 
@@ -46,11 +46,11 @@ model that embeds another versioned model declares it with `dependsOn` - see
 
 | Folder                                                         | What it is                                                                                                                                                                                           |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`initial/`](../app/src/models/storage/versions/initial)       | The **oldest** persisted shape of every model, plus building-block types. This is the _input_ to every chain. Hand-written interfaces.                                                               |
-| [`migrations/`](../app/src/models/storage/versions/migrations) | The migration chains, one file per domain (`blueprint`, `session`, `feed`, `exercise-descriptor`). [`migrator.ts`](../app/src/models/storage/versions/migrations/migrator.ts) is the builder itself. |
-| [`latest/`](../app/src/models/storage/versions/latest)         | The **current** shape of every model - hand-declared and **treated as the source of truth.** `index.ts` is a pure barrel; each leaf mirrors `initial/`.                                              |
-| [`any/`](../app/src/models/storage/versions/any)               | `AnyVersion*` union types (every possible persisted version of a model). Used to type a freshly-decoded value _before_ it has been migrated.                                                         |
-| [`libs/`](../app/src/models/storage/versions/libs)             | Serialized primitives that never version (dates, durations, crypto keys, `BigNumber`).                                                                                                               |
+| [`initial/`](../app/packages/models/src/storage/versions/initial)       | The **oldest** persisted shape of every model, plus building-block types. This is the _input_ to every chain. Hand-written interfaces.                                                               |
+| [`migrations/`](../app/packages/models/src/storage/versions/migrations) | The migration chains, one file per domain (`blueprint`, `session`, `feed`, `exercise-descriptor`). [`migrator.ts`](../app/packages/models/src/storage/versions/migrations/migrator.ts) is the builder itself. |
+| [`latest/`](../app/packages/models/src/storage/versions/latest)         | The **current** shape of every model - hand-declared and **treated as the source of truth.** `index.ts` is a pure barrel; each leaf mirrors `initial/`.                                              |
+| [`any/`](../app/packages/models/src/storage/versions/any)               | `AnyVersion*` union types (every possible persisted version of a model). Used to type a freshly-decoded value _before_ it has been migrated.                                                         |
+| [`libs/`](../app/packages/models/src/storage/versions/libs)             | Serialized primitives that never version (dates, durations, crypto keys, `BigNumber`).                                                                                                               |
 
 ### Why `latest` is the source of truth
 
@@ -65,7 +65,7 @@ the latest type drift apart, **the chain stops compiling**.
 ## When migrations run
 
 Migrations run **lazily, on read**. Every DB payload column is typed as the model's `AnyVersion*`
-union (see [`db/schema.ts`](../app/src/db/schema.ts)), so a freshly decoded row
+union (see [`db/schema.ts`](../app/packages/database/src/schema.ts)), so a freshly decoded row
 could be any persisted version. Code that turns a stored row into a domain model
 migrates the payload first:
 
@@ -162,7 +162,7 @@ rejected; that's how untrusted feed items from the future are dropped on ingest.
   already on users' devices. Editing a step rewrites history and corrupts
   migration of older data. Migrations are append-only.
 - **Step files never import from `latest/`.** A step in
-  [`migrations/steps/`](../app/src/models/storage/versions/migrations/steps)
+  [`migrations/steps/`](../app/packages/models/src/storage/versions/migrations/steps)
   describes a transform between two _historical_ shapes. Pinning either end of the
   step to a type that keeps moving makes an append-only migration silently rewrite
   itself - and deleting a field from `latest/` breaks a step that has been frozen
@@ -190,7 +190,7 @@ rejected; that's how untrusted feed items from the future are dropped on ingest.
 
 ## See also
 
-- [`migrator.ts`](../app/src/models/storage/versions/migrations/migrator.ts) -
+- [`migrator.ts`](../app/packages/models/src/storage/versions/migrations/migrator.ts) -
   the builder, `dependsOn`, the `build<TFinal>()` pin, and `migrate`.
 - [Workout Worker](./WorkoutWorker.md) - consumes generated JSON schemas built
   from these types.

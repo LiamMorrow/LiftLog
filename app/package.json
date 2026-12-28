@@ -17,6 +17,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "postinstall": "patch-package",
+    "cli": "node ./scripts/build-cli.mjs && node --disable-warning=ExperimentalWarning ./packages/cli/dist/liftlog.cjs",
     "json-schema": "node ./scripts/generate-json-schemas.js && node ./scripts/build-plan-validator.mjs",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -32,6 +33,9 @@
     "@js-joda/core": "^6.1.0",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@legendapp/list": "^3.7.0",
+    "@liftlog/database": "*",
+    "@liftlog/models": "*",
+    "@liftlog/sync": "*",
     "@microsoft/signalr": "^10.0.0",
     "@pchmn/expo-material3-theme": "^1.4.0",
     "@reduxjs/toolkit": "^2.11.2",
@@ -48,6 +52,7 @@
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.14",
     "expo-dev-client": "~58.0.18",
+    "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.4",
     "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
@@ -121,7 +126,17 @@
     "vitest": "^5.1.0"
   },
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "expo-notifications"
+        ]
+      }
+    },
     "install": {
       "exclude": [
         "typescript"

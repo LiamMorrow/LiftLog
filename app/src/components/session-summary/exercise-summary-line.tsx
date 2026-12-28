@@ -4,7 +4,7 @@ import { AppText } from '@/components/foundation/app-text';
 import WeightFormat from '@/components/foundation/weight-format';
 import { RepsStrip } from '@/components/workout/reps-strip';
 import { ColorChoice, spacing } from '@/hooks/useAppTheme';
-import { RecordedExercise, RecordedWeightedExercise } from '@/models/session-models';
+import { RecordedExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 

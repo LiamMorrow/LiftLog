@@ -1,7 +1,7 @@
 import { useMountEffect } from '@/hooks/useMountEffect';
-import { ProgressionRule, SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
-import { Session, RecordedWeightedExercise, RecordedSet, RestTimer } from '@/models/session-models';
-import { Weight } from '@/models/weight';
+import { ProgressionRule, SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
+import { Session, RecordedWeightedExercise, RecordedSet, RestTimer } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
 import { putStoredSession, setActiveSessionId } from '@/store/stored-sessions';
 import { useAppSelector } from '@/store';
 import { Duration, Instant, LocalDate, LocalTime, OffsetDateTime, ZoneOffset } from '@js-joda/core';
@@ -9,10 +9,10 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useDispatch } from 'react-redux';
 import BigNumber from 'bignumber.js';
 import { setChat, ChatMessage } from '@/store/ai-planner';
-import { AiPlan } from '@/models/ai-models';
+import { AiPlan } from '@liftlog/models/ai-models';
 import { setStatsIsDirty, fetchOverallStats } from '@/store/stats';
 import { savePlan, setSavedPlans } from '@/store/program';
-import { ProgramBlueprint } from '@/models/blueprint-models';
+import { ProgramBlueprint } from '@liftlog/models/blueprint-models';
 import { upsertStoredSessions } from '@/store/stored-sessions';
 import {
   setColorSchemeSeed,
@@ -21,7 +21,7 @@ import {
   setWelcomeWizardCompleted,
 } from '@/store/settings';
 import { whatsNewEntries } from '@/models/whats-new';
-import { Friend, SessionUserEvent } from '@/models/feed-models';
+import { Friend, SessionUserEvent } from '@liftlog/models/feed-models';
 import { patchFeedState } from '@/store/feed';
 
 export default function ScreenshotCollectionPage() {

@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { Session, RecordedWeightedExercise } from '@/models/session-models';
-import { Weight } from '@/models/weight';
-import { SessionBlueprint, WeightedExerciseBlueprint } from '@/models/blueprint-models';
+import { Session, RecordedWeightedExercise } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
+import { SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { LocalDate, LocalTime, OffsetDateTime, ZoneOffset, Duration } from '@js-joda/core';
-import { LocalDateRange } from '@/models/time-models';
+import { LocalDateRange } from '@liftlog/models/time-models';
 import { calculateStats } from '@/store/stats/calculate-stats';
 import {
   emptyPotentialSet,
   filledPotentialSet,
   makeRecordedExercise,
   makeWeightedBlueprint,
-} from '@/models/session-models/__test__/helpers';
+} from '@liftlog/models/session-models/__test__/helpers';
 
 // ---------------------------------------------------------------------------
 // Helpers

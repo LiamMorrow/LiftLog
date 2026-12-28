@@ -3,10 +3,25 @@ using LiftLog.Api.Authentication;
 using LiftLog.Api.Models;
 using LiftLog.Api.Service;
 using LiftLog.Lib.Models;
-using Microsoft.AspNetCore.Mvc.Testing;
+using LiftLog.Tests.Api.Integration.Providers;
 using Microsoft.AspNetCore.SignalR.Client;
 
 namespace LiftLog.Tests.Api.Integration;
+
+public sealed class LiveAiPlannerApiFactory : ApiFactory
+{
+    public const string ApiKey = "test-api-key-12345";
+
+    protected override IReadOnlyDictionary<string, string?> Configuration =>
+        new Dictionary<string, string?> { [AuthConfiguration.ApiKey.ValuePath] = ApiKey };
+
+    protected override void ConfigureServices(IServiceCollection services)
+    {
+        var purchaseVerification = Substitute.For<IRevenueCatPurchaseVerificationService>();
+        purchaseVerification.GetUserIdHasProEntitlementAsync(Arg.Any<string>()).Returns(false);
+        services.AddSingleton(purchaseVerification);
+    }
+}
 
 /// <summary>
 /// Smoke tests against the live Anthropic API. <see cref="AiWorkoutPlannerV2IntegrationTests" />
@@ -14,48 +29,11 @@ namespace LiftLog.Tests.Api.Integration;
 /// </summary>
 [Category("RequiresAnthropicApiKey")]
 [RequiresAnthropicApiKey]
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class AiWorkoutPlannerIntegrationTests
+[ClassDataSource<LiveAiPlannerApiFactory>(Shared = SharedType.PerTestSession)]
+public class AiWorkoutPlannerIntegrationTests(LiveAiPlannerApiFactory factory)
 {
-    private readonly WebApplicationFactory<Program> _factory;
-    private const string TestApiKey = "test-api-key-12345";
-
-    public AiWorkoutPlannerIntegrationTests(WebApplicationFactory<Program> factory)
-    {
-        _factory = TestFactoryHelper.CreateTestFactory(
-            factory,
-            services =>
-            {
-                // Mock RevenueCat service to avoid external calls
-                var mockRevenueCatService =
-                    Substitute.For<IRevenueCatPurchaseVerificationService>();
-                mockRevenueCatService
-                    .GetUserIdHasProEntitlementAsync(Arg.Any<string>())
-                    .Returns(Task.FromResult(false));
-                services.AddSingleton(mockRevenueCatService);
-            },
-            extraConfiguration: new Dictionary<string, string?>
-            {
-                [AuthConfiguration.ApiKey.ValuePath] = TestApiKey,
-            }
-        );
-    }
-
-    private HubConnection CreateHubConnection()
-    {
-        var server = _factory.Server;
-        return new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}ai-chat",
-                options =>
-                {
-                    options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-                    options.Headers.Add("X-API-Key", TestApiKey);
-                }
-            )
-            .AddJsonProtocol()
-            .Build();
-    }
+    private HubConnection CreateHubConnection() =>
+        factory.CreateHubConnection("ai-chat", ("X-API-Key", LiveAiPlannerApiFactory.ApiKey));
 
     [Test]
     [Category("Integration")]

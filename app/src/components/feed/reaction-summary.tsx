@@ -1,7 +1,7 @@
 import { FloatingEmoji, FloatingEmojiLayer } from '@/components/feed/floating-emoji';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing } from '@/hooks/useAppTheme';
-import { ReceivedReaction } from '@/models/feed-models';
+import { ReceivedReaction } from '@liftlog/models/feed-models';
 import { useAppSelector } from '@/store';
 import { selectReceivedReactionsByEvent } from '@/store/feed';
 import { useTranslate } from '@tolgee/react';

@@ -1,0 +1,1 @@
+ALTER TABLE `device_sync_receiver` ADD `syncsFeed` integer DEFAULT true NOT NULL;

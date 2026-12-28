@@ -1,14 +1,17 @@
 import CalendarMonthIcon from '@expo/material-symbols/calendar_month.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
+import DevicesIcon from '@expo/material-symbols/devices.xml';
 import ForumIcon from '@expo/material-symbols/forum.xml';
 import LinkIcon from '@expo/material-symbols/link.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
 import NotificationsIcon from '@expo/material-symbols/notifications.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
+import Form from '@/components/foundation/form';
 import { NativeButton } from '@/components/foundation/native-button';
 import { Pager } from '@/components/foundation/pager';
 import { SelectPickerOption } from '@/components/foundation/select-picker';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
+import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -31,14 +34,14 @@ import { latestWhatsNewId } from '@/models/whats-new';
 import { getDateOnDay } from '@/utils/format-date';
 import { DayOfWeek } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { openUrl } from '@/utils/open-url';
 import { useFormatDate } from '@/hooks/useFormatDate';
-import { requestPermissionsAsync } from 'expo-notifications';
+import { useServices } from '@/components/app-shell/services-provider';
 import { useRouter } from 'expo-router';
 import { HealthExportSwitch, useCanExportHealth } from '@/components/settings/health-export-switch';
 
@@ -79,24 +82,40 @@ export function WelcomeWizard() {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const settings = useAppSelector((state) => state.settings);
-  const { dismiss } = useRouter();
+  const hasSetUpDeviceSync = useAppSelector((x) => !!x.deviceSync.identity);
+  const { dismiss, push } = useRouter();
   const { colors } = useAppTheme();
   const [currentPage, setCurrentPage] = useState(0);
   const canExportHealth = useCanExportHealth();
+  const { notificationService } = useServices();
 
   const totalPages = 3;
+
+  const closeWizard = () => {
+    dispatch(setWelcomeWizardCompleted(true));
+    dispatch(setLastSeenWhatsNewId(latestWhatsNewId));
+    dismiss();
+  };
+
+  const requestNotificationPermission = async () => {
+    if (notificationsEnabled) {
+      await notificationService.requestPermission();
+    }
+  };
 
   const handleNext = async () => {
     if (currentPage < totalPages - 1) {
       setCurrentPage(currentPage + 1);
     } else {
-      dispatch(setWelcomeWizardCompleted(true));
-      dispatch(setLastSeenWhatsNewId(latestWhatsNewId));
-      dismiss();
-      if (notificationsEnabled) {
-        await requestPermissionsAsync();
-      }
+      closeWizard();
+      await requestNotificationPermission();
     }
+  };
+
+  const setUpDeviceSync = async () => {
+    closeWizard();
+    push('/settings/device-sync/new-device', { withAnchor: true });
+    await requestNotificationPermission();
   };
 
   const handlePrevious = () => {
@@ -106,125 +125,113 @@ export function WelcomeWizard() {
   };
 
   const renderCrashReportsPage = () => (
-    <View style={styles.pageContent}>
-      <View style={styles.headerSection}>
-        <AppText variant="headlineMedium" style={styles.pageTitle}>
-          {t('onboarding.welcome.title')}
-        </AppText>
-        <AppText variant="bodyLarge" style={styles.pageSubtitle}>
-          {t('onboarding.welcome.subtitle')}
-        </AppText>
-      </View>
-
-      <View style={styles.settingsSection}>
-        <AppText variant="titleMedium">{t('onboarding.open_source.title')}</AppText>
-        <AppText variant="bodyMedium" style={styles.sectionDescription}>
-          {t('onboarding.open_source.body')}
-        </AppText>
-        <SegmentedGroup>
-          <SegmentListFormElement
-            label={t('onboarding.open_source.button')}
-            icon={LinkIcon}
-            systemImage="link"
-            onPress={() => openUrl('https://github.com/LiamMorrow/LiftLog')}
-            right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
-          />
-          <SegmentListFormElement
-            label={t('onboarding.privacy_policy.button')}
-            icon={DescriptionIcon}
-            systemImage="doc.text"
-            onPress={() => openUrl('https://liftlog.online/privacy.html')}
-            right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
-          />
-        </SegmentedGroup>
-      </View>
-    </View>
+    <WizardPage title={t('onboarding.welcome.title')} subtitle={t('onboarding.welcome.subtitle')}>
+      <AppText variant="titleMedium">{t('onboarding.open_source.title')}</AppText>
+      <AppText variant="bodyMedium" style={styles.sectionDescription}>
+        {t('onboarding.open_source.body')}
+      </AppText>
+      <SegmentedGroup>
+        <SegmentListFormElement
+          label={t('onboarding.open_source.button')}
+          icon={LinkIcon}
+          systemImage="link"
+          onPress={() => openUrl('https://github.com/LiamMorrow/LiftLog')}
+          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
+        />
+        <SegmentListFormElement
+          label={t('onboarding.privacy_policy.button')}
+          icon={DescriptionIcon}
+          systemImage="doc.text"
+          onPress={() => openUrl('https://liftlog.online/privacy.html')}
+          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
+        />
+      </SegmentedGroup>
+    </WizardPage>
   );
 
   const renderLocalizationPage = () => (
-    <View style={styles.pageContent}>
-      <View style={styles.headerSection}>
-        <AppText variant="headlineMedium" style={styles.pageTitle}>
-          {t('settings.localisation.title')}
-        </AppText>
-        <AppText variant="bodyLarge" style={styles.pageSubtitle}>
-          {t('settings.localisation.subtitle')}
-        </AppText>
-      </View>
-
-      <View style={styles.settingsSection}>
-        <SegmentedGroup>
-          <SegmentedListSwitch
-            label={t('settings.use_imperial_units.label')}
-            icon={WeightIcon}
-            systemImage="scalemass"
-            supportingText={t('settings.use_imperial_units.subtitle')}
-            value={settings.useImperialUnits}
-            onValueChange={(value) => dispatch(setUseImperialUnits(value))}
-          />
-          <SegmentedListSelect
-            label={t('settings.first_day_of_week.label')}
-            icon={CalendarMonthIcon}
-            systemImage="calendar"
-            supportingText={t('settings.first_day_of_week.subtitle')}
-            value={settings.firstDayOfWeek}
-            options={daysOfWeekOptions}
-            onChange={(value) => dispatch(setFirstDayOfWeek(value))}
-          />
-          <LanguageLink />
-        </SegmentedGroup>
-        <ThemeChooser
-          seed={settings.colorSchemeSeed}
-          onUpdateTheme={(x) => dispatch(setColorSchemeSeed(x))}
-          setTrueBlack={(b) => dispatch(setTrueBlackDarkTheme(b))}
-          trueBlack={settings.trueBlackDarkTheme}
-          themeMode={settings.themeMode}
-          setThemeMode={(m) => dispatch(setThemeMode(m))}
+    <WizardPage title={t('settings.localisation.title')} subtitle={t('settings.localisation.subtitle')}>
+      <SegmentedGroup>
+        <SegmentedListSwitch
+          label={t('settings.use_imperial_units.label')}
+          icon={WeightIcon}
+          systemImage="scalemass"
+          supportingText={t('settings.use_imperial_units.subtitle')}
+          value={settings.useImperialUnits}
+          onValueChange={(value) => dispatch(setUseImperialUnits(value))}
         />
-      </View>
-    </View>
+        <SegmentedListSelect
+          label={t('settings.first_day_of_week.label')}
+          icon={CalendarMonthIcon}
+          systemImage="calendar"
+          supportingText={t('settings.first_day_of_week.subtitle')}
+          value={settings.firstDayOfWeek}
+          options={daysOfWeekOptions}
+          onChange={(value) => dispatch(setFirstDayOfWeek(value))}
+        />
+        <LanguageLink />
+      </SegmentedGroup>
+      <ThemeChooser
+        seed={settings.colorSchemeSeed}
+        onUpdateTheme={(x) => dispatch(setColorSchemeSeed(x))}
+        setTrueBlack={(b) => dispatch(setTrueBlackDarkTheme(b))}
+        trueBlack={settings.trueBlackDarkTheme}
+        themeMode={settings.themeMode}
+        setThemeMode={(m) => dispatch(setThemeMode(m))}
+      />
+    </WizardPage>
   );
 
   const renderNotificationsAndFeedPage = () => (
-    <View style={styles.pageContent}>
-      <View style={styles.headerSection}>
-        <AppText variant="headlineMedium" style={styles.pageTitle}>
-          {t('onboarding.notifications_and_feed.title')}
-        </AppText>
-        <AppText variant="bodyLarge" style={styles.pageSubtitle}>
-          {t('onboarding.notifications_and_feed.subtitle')}
-        </AppText>
-      </View>
+    <WizardPage
+      title={t('onboarding.notifications_and_feed.title')}
+      subtitle={t('onboarding.notifications_and_feed.subtitle')}
+    >
+      <AppText variant="titleMedium">{t('settings.notifications.title')}</AppText>
+      <SegmentedGroup>
+        <SegmentedListSwitch
+          label={t('rest.notifications.title')}
+          icon={NotificationsIcon}
+          systemImage="bell"
+          supportingText={t('rest.notifications.subtitle')}
+          value={settings.restNotifications}
+          onValueChange={(value) => dispatch(setRestNotifications(value))}
+        />
+      </SegmentedGroup>
 
-      <View style={styles.settingsSection}>
-        <AppText variant="titleMedium">{t('settings.notifications.title')}</AppText>
-        <SegmentedGroup>
-          <SegmentedListSwitch
-            label={t('rest.notifications.title')}
-            icon={NotificationsIcon}
-            systemImage="bell"
-            supportingText={t('rest.notifications.subtitle')}
-            value={settings.restNotifications}
-            onValueChange={(value) => dispatch(setRestNotifications(value))}
-          />
-        </SegmentedGroup>
+      <AppText variant="titleMedium" style={styles.topSpacing}>
+        {t('feed.feed.title')}
+      </AppText>
+      <SegmentedGroup>
+        <SegmentedListSwitch
+          label={t('feed.show_feed.label')}
+          icon={ForumIcon}
+          systemImage="bubble.left.and.bubble.right"
+          supportingText={t('feed.show_feed.subtitle')}
+          value={settings.showFeed}
+          onValueChange={(value) => dispatch(setShowFeed(value))}
+        />
+        {canExportHealth ? <HealthExportSwitch /> : undefined}
+      </SegmentedGroup>
 
-        <AppText variant="titleMedium" style={styles.topSpacing}>
-          {t('feed.feed.title')}
-        </AppText>
-        <SegmentedGroup>
-          <SegmentedListSwitch
-            label={t('feed.show_feed.label')}
-            icon={ForumIcon}
-            systemImage="bubble.left.and.bubble.right"
-            supportingText={t('feed.show_feed.subtitle')}
-            value={settings.showFeed}
-            onValueChange={(value) => dispatch(setShowFeed(value))}
-          />
-          {canExportHealth ? <HealthExportSwitch /> : undefined}
-        </SegmentedGroup>
-      </View>
-    </View>
+      {hasSetUpDeviceSync ? undefined : (
+        <>
+          <AppText variant="titleMedium" style={styles.topSpacing}>
+            {t('device_sync.title')}
+          </AppText>
+          <SegmentedGroup>
+            <SegmentedListLink
+              testID="welcome-device-sync"
+              label={t('onboarding.device_sync.label')}
+              icon={DevicesIcon}
+              systemImage="ipad.and.iphone"
+              supportingText={t('onboarding.device_sync.subtitle')}
+              onPress={() => void setUpDeviceSync()}
+            />
+          </SegmentedGroup>
+        </>
+      )}
+    </WizardPage>
   );
 
   return (
@@ -256,13 +263,28 @@ export function WelcomeWizard() {
   );
 }
 
+function WizardPage({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  return (
+    <ScrollView contentContainerStyle={styles.pageContent}>
+      <View style={styles.headerSection}>
+        <AppText variant="headlineMedium" style={styles.pageTitle}>
+          {title}
+        </AppText>
+        <AppText variant="bodyLarge" style={styles.pageSubtitle}>
+          {subtitle}
+        </AppText>
+      </View>
+      <Form>{children}</Form>
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
   pageContent: {
-    flex: 1,
-    marginTop: spacing.pageVerticalMargin,
+    paddingVertical: spacing.pageVerticalMargin,
   },
   headerSection: {
     marginBottom: spacing[8],
@@ -275,11 +297,6 @@ const styles = StyleSheet.create({
   pageSubtitle: {
     textAlign: 'center',
     opacity: 0.7,
-  },
-  settingsSection: {
-    flex: 1,
-    paddingHorizontal: spacing.pageHorizontalMargin,
-    gap: spacing[4],
   },
   sectionDescription: {
     opacity: 0.7,

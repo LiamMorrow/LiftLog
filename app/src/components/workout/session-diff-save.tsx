@@ -13,7 +13,7 @@ import {
   PlanDiff,
   SessionBlueprintDiff,
 } from '@/models/blueprint-diff';
-import { EmptySession } from '@/models/session-models';
+import { EmptySession } from '@liftlog/models/session-models';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import {
   applyDiffToPlan,

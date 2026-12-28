@@ -9,6 +9,7 @@ public enum Feature
     Backup,
     Sharing,
     AiPlanner,
+    DeviceSync,
 }
 
 public static class FeatureConfiguration
@@ -22,6 +23,7 @@ public static class FeatureConfiguration
             Feature.Backup => BackupConfiguration.SectionName,
             Feature.Sharing => "Sharing",
             Feature.AiPlanner => AiPlannerConfiguration.SectionName,
+            Feature.DeviceSync => "DeviceSync",
         };
 
     public static string EnabledPath(this Feature feature) =>

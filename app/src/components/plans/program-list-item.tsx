@@ -1,10 +1,10 @@
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { SharedProgramBlueprint } from '@/models/feed-models';
+import { SharedProgramBlueprint } from '@liftlog/models/feed-models';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { showSnackbar } from '@/store/app';
 import { encryptAndShare } from '@/store/feed';
 import { deleteSavedPlan, exportPlan, savePlan, selectProgram } from '@/store/program';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';

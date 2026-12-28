@@ -1,10 +1,10 @@
-import { backendHeaderRecord, backupUrl } from '@/models/backend';
-import { RemoteData } from '@/models/remote';
+import { backendHeaderRecord, backupUrl } from '@liftlog/models/backend';
+import { RemoteData } from '@liftlog/models/remote';
 import { selectBackendForFeature } from '@/store/backends';
 import { AddEffectFn, RootState } from '@/store/store';
 import { executeRemoteBackup, remoteBackupSucceeded, setLastBackup } from '@/store/settings';
 import { showSnackbar } from '@/store/app';
-import { toUrlSafeHexString } from '@/utils/to-url-safe-hex-string';
+import { toUrlSafeHexString } from '@liftlog/sync/utils/to-url-safe-hex-string';
 import { Instant } from '@js-joda/core';
 import 'compression-streams-polyfill';
 import { TaskAbortError } from '@reduxjs/toolkit';

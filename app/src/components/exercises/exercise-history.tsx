@@ -1,8 +1,8 @@
 import { AppText } from '@/components/foundation/app-text';
 import { ExerciseHistoryList } from '@/components/exercises/exercise-history-list';
 import { spacing } from '@/hooks/useAppTheme';
-import { ExerciseBlueprint, MovementKey } from '@/models/blueprint-models';
-import { readExerciseHistory } from '@/db/sessions';
+import { ExerciseBlueprint, MovementKey } from '@liftlog/models/blueprint-models';
+import { readExerciseHistory } from '@liftlog/database/sessions';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';

@@ -1,11 +1,11 @@
-import { AiChatResponseV2, AiChatResponseV2Json, aiPlanFromJSON } from '@/models/ai-models';
-import { aiPlanMigrations } from '@/models/storage/versions/migrations';
+import { AiChatResponseV2, AiChatResponseV2Json, aiPlanFromJSON } from '@liftlog/models/ai-models';
+import { aiPlanMigrations } from '@liftlog/models/storage/versions/migrations';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr';
 import { AsyncIterableSubject } from 'data-async-iterators';
 import { match, P } from 'ts-pattern';
-import { HubConnectionFactory } from '@/services/hub-connection-factory';
+import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
 import { selectBackendForFeature } from '@/store/backends';
-import { ResolvedBackendForFeature } from '@/models/backend';
+import { ResolvedBackendForFeature } from '@liftlog/models/backend';
 import { RootState } from '@/store';
 import Purchases from 'react-native-purchases';
 import { selectPreferredWeightUnit } from '@/store/settings';

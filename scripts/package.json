@@ -5,10 +5,13 @@
   "scripts": {
     "create-release": "./create-release.ts patch",
     "collect-screenshots": "./collect-screenshots.ts",
+    "render-store-screenshots": "./render-store-screenshots.ts",
     "release-plan-builder-skill": "./release-plan-builder-skill.ts"
   },
   "devDependencies": {
+    "@fontsource/source-sans-3": "^6.0.1",
     "@types/node": "^24.2.1",
+    "playwright": "^1.66.1",
     "zx": "8.8.5"
   },
   "peerDependencies": {

@@ -1,4 +1,4 @@
-import { CardioTarget, matchCardioTarget } from '@/models/blueprint-models';
+import { CardioTarget, matchCardioTarget } from '@liftlog/models/blueprint-models';
 import { formatDistance } from '@/utils/distance';
 import { formatTimeSpan } from '@/utils/format-time-span';
 

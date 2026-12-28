@@ -1,7 +1,7 @@
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { eq } from 'drizzle-orm';
-import { dataMigrationsSchema, weightedSetsSchema } from '@/db/schema';
-import { writeSummaries } from '@/db/sessions';
+import { dataMigrationsSchema, weightedSetsSchema } from '@liftlog/database/schema';
+import { writeSummaries } from '@liftlog/database/sessions';
 import { PreferenceService } from '../preference-service';
 
 export const migrateNilWeightUnitsDataMigration = 'MIGRATE_NIL_WEIGHT_UNITS';

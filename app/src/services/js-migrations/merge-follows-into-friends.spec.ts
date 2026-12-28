@@ -1,9 +1,10 @@
-import migrations from '@/drizzle/migrations';
-import { feedFriendsSchema, feedRevokedFollowSecretsSchema } from '@/db/schema';
-import { Friend } from '@/models/feed-models';
-import { friendMigrations } from '@/models/storage/versions/migrations';
-import { migrateDatabase, type MigrationBundle } from '@/services/database-migration-service';
-import { jsMigrations } from '@/services/js-migrations';
+import migrations from '@liftlog/database/drizzle/migrations';
+import { feedFriendsSchema, feedRevokedFollowSecretsSchema } from '@liftlog/database/schema';
+import { Friend } from '@liftlog/models/feed-models';
+import { friendMigrations } from '@liftlog/models/storage/versions/migrations';
+import { migrateDatabase } from '@/services/database-migration-service';
+import type { MigrationBundle } from '@liftlog/database/run-migrations';
+import { jsMigrations } from '@liftlog/database/js-migrations';
 import { sql } from 'drizzle-orm';
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';

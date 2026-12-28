@@ -20,6 +20,14 @@ the workaround is safe.
 - **Verify:** On Android, start a workout, switch to another tab, rotate to landscape and back, return to the
   workout and edit a weight. The edit dock should sit directly on the keyboard.
 
+## The CLI adapts `node:sqlite` to Drizzle's better-sqlite3 session
+
+- **Where:** `toBetterSQLiteClient` in `app/packages/cli/src/database.ts`.
+- **Why:** The Drizzle version that the app uses has no driver for `node:sqlite`. The better-sqlite3 package needs a native build on
+  each computer, and `node:sqlite` is part of Node.
+- **Remove when:** The app uses a Drizzle version that has a `node:sqlite` driver.
+- **Verify:** Run `npm run cli -- sync` and `npm run cli -- get workouts` on a paired computer.
+
 ## Opaque headers are tinted with `headerStyle` instead of `headerBackground`
 
 - **Where:** `app/src/components/layout/stack-with-header.tsx`.

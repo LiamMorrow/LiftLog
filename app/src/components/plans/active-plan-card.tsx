@@ -5,7 +5,7 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { AppText } from '@/components/foundation/app-text';
 import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { SharedProgramBlueprint } from '@/models/feed-models';
+import { SharedProgramBlueprint } from '@liftlog/models/feed-models';
 import { useAppSelectorWithArg } from '@/store';
 import { encryptAndShare } from '@/store/feed';
 import { selectProgram } from '@/store/program';

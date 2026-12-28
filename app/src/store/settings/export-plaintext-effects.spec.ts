@@ -1,24 +1,28 @@
 import { describe, it, expect, vi, MockedObject } from 'vitest';
 import { LocalDate, OffsetDateTime, ZoneOffset } from '@js-joda/core';
 import { v4 as uuid } from 'uuid';
-import { SessionBlueprint, CardioExerciseBlueprint, CardioExerciseSetBlueprint } from '@/models/blueprint-models';
-import { Weight } from '@/models/weight';
-import { Session } from '@/models/session-models/session';
-import { RecordedWeightedExercise } from '@/models/session-models/recorded-weighted-exercise';
+import {
+  SessionBlueprint,
+  CardioExerciseBlueprint,
+  CardioExerciseSetBlueprint,
+} from '@liftlog/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { Session } from '@liftlog/models/session-models/session';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models/recorded-weighted-exercise';
 import {
   emptyPotentialSet,
   filledPotentialSet,
   makeRecordedExercise,
   makeWeightedBlueprint,
-} from '@/models/session-models/__test__/helpers';
-import { RecordedCardioExercise } from '@/models/session-models/recorded-cardio-exercise';
+} from '@liftlog/models/session-models/__test__/helpers';
+import { RecordedCardioExercise } from '@liftlog/models/session-models/recorded-cardio-exercise';
 import { exportPlainText } from '@/store/settings';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { addExportPlaintextEffects } from '@/store/settings/export-plaintext-effects';
 import { FileExportService } from '@/services/file-export-service';
-import { fromJsonBytes } from '@/services/encryption-service';
-import { SessionJSON } from '@/models/storage/versions/latest';
+import { fromJsonBytes } from '@liftlog/models/utils/json-bytes';
+import { SessionJSON } from '@liftlog/models/storage/versions/latest';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { Duration, LocalDate } from '@js-joda/core';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { Session } from '@/models/session-models/session';
-import { RestTimer } from '@/models/session-models/rest-timer';
-import { RecordedCardioExercise } from '@/models/session-models/recorded-cardio-exercise';
-import { RecordedWeightedExercise } from '@/models/session-models/recorded-weighted-exercise';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { Session } from '@liftlog/models/session-models/session';
+import { RestTimer } from '@liftlog/models/session-models/rest-timer';
+import { RecordedCardioExercise } from '@liftlog/models/session-models/recorded-cardio-exercise';
+import { RecordedWeightedExercise } from '@liftlog/models/session-models/recorded-weighted-exercise';
 import {
   emptyPotentialSet,
   filledPotentialSet,
@@ -13,9 +13,9 @@ import {
   makeRecordedExercise,
   makeWeightedBlueprint,
   tick,
-} from '@/models/session-models/__test__/helpers';
+} from '@liftlog/models/session-models/__test__/helpers';
 import { getCardioTimerInfo, getCurrentExerciseDetails, getTimerInfo } from '@/store/workout-worker/helpers';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 describe('rest timer after logged reps corrections', () => {
   const target = { min: 5, max: 10 };
@@ -235,6 +235,50 @@ describe('getTimerInfo', () => {
   it('returns equal partial and full rest after a failed set', () => {
     const info = getTimerInfo(sessionWithRestTimer(3))!;
     expect(info.partiallyEndAt).toEqual(info.endAt);
+  });
+
+  it.each([
+    [90, 180, 180],
+    [120, 60, 90],
+  ])('after %i seconds of a 2 minute cardio set, rests from %i to %i seconds', (duration, partial, full) => {
+    const start = tick();
+    const blueprint = makeCardioBlueprint(2);
+    const sets = blueprint.sets.map((set) =>
+      set.with({
+        target: { type: 'time', value: Duration.ofMinutes(2) },
+        restBetweenSets: {
+          minRest: Duration.ofSeconds(60),
+          maxRest: Duration.ofSeconds(90),
+          failureRest: Duration.ofSeconds(180),
+        },
+      }),
+    );
+    const session = makeSession([blueprint.with({ sets })])
+      .withCardioSet(0, 0, (s) => s.with({ duration: Duration.ofSeconds(duration) }), start)
+      .withRestTimerAt(start);
+
+    expect(getTimerInfo(session)).toEqual({
+      startedAt: start.toInstant().toString(),
+      partiallyEndAt: start.plusSeconds(partial).toInstant().toString(),
+      endAt: start.plusSeconds(full).toInstant().toString(),
+    });
+  });
+
+  it('gives way to a cardio timer started during the rest', () => {
+    const start = tick();
+    const weighted = makeWeightedBlueprint();
+    const session = makeSession([weighted, makeCardioBlueprint(1)])
+      .withExercise(
+        0,
+        makeRecordedExercise(weighted, [10, undefined, undefined], undefined, () => start),
+      )
+      .withRestTimerAt(start);
+    expect(getTimerInfo(session)).toBeDefined();
+
+    const timing = session.withCardioTimerStarted(1, 0, start.plusSeconds(10));
+
+    expect(getTimerInfo(timing)).toBeUndefined();
+    expect(getCardioTimerInfo(timing)).toBeDefined();
   });
 
   function sessionWithPyramidRestTimer(lastSetReps: number) {

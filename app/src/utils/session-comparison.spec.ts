@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LocalDate } from '@js-joda/core';
-import { Resistance, SessionBlueprint } from '@/models/blueprint-models';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
-import { Weight } from '@/models/weight';
-import { makeRecordedExercise, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import { Resistance, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { Weight } from '@liftlog/models/weight';
+import { makeRecordedExercise, makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
 import { compareExercises, plannedSetCount } from '@/utils/session-comparison';
 
 const kg = (n: number) => new Weight(n, 'kilograms');

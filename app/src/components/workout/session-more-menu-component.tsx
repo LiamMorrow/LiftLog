@@ -1,4 +1,4 @@
-import { Session } from '@/models/session-models';
+import { Session } from '@liftlog/models/session-models';
 import { useTranslate } from '@tolgee/react';
 import { getSessionWorkoutEditorHref } from '@/components/workout/session-workout-editor';
 import PageMenu from '@/components/foundation/page-menu';

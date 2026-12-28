@@ -10,7 +10,7 @@ work to find the docs relevant to your area, and update it whenever you add, rem
   Covers which to use, how to add to each, the startup hydration order, the SQL / JS / data migration
   order, why transactions must be synchronous, queue tables for network work (outbox and inbox queue),
   the relational session tables, and why Redux holds only the sessions being edited.
-- [Migrations.md](./Migrations.md) - the `createMigrations()` chain in `app/src/models/storage/versions/`
+- [Migrations.md](./Migrations.md) - the `createMigrations()` chain in `app/packages/models/src/storage/versions/`
   that brings previously-persisted JSON up to the shape the app expects. Sessions on the device are
   relational and change through SQL migrations instead. Read alongside `Storage.md`.
 - [WorkoutWorker.md](./WorkoutWorker.md) - the platform-specific, message-driven execution environment
@@ -19,6 +19,8 @@ work to find the docs relevant to your area, and update it whenever you add, rem
 - [Storybook.md](./Storybook.md) - on-device Storybook for the foundation components: how to run it, where
   stories live, and the generated `storybook.requires.ts`.
 
+- [Releasing.md](./Releasing.md) - how a release gets to the App Store and Google Play: the release workflows, uploading store screenshots,
+  the separate workflow that submits to review and promotes to production, and replacing the iOS signing certificate.
 - [TechDebt.md](./TechDebt.md) - the ledger of workarounds for bugs in dependencies: where each lives, why, when
   it can be removed, and how to check removing it is safe. Read the ledger before upgrading a dependency.
 
@@ -28,6 +30,12 @@ work to find the docs relevant to your area, and update it whenever you add, rem
   the inbox message types, live workouts (what friends see while you train), key rotation, repairing
   friendships that drift out of sync, at-least-once inbox delivery, what is and isn't visible to the
   server, and the end-to-end encryption model (AES-GCM payloads, RSA-PSS signatures).
+- [DeviceSyncGuide.md](./DeviceSyncGuide.md) - user guide for device sync: adding a phone, connecting a computer with the CLI, and
+  editing data there. The device sync page in the app links to this guide.
+- [Cli.md](./Cli.md) - the `liftlog` command, which joins device sync from a computer: pairing, syncing,
+  reading and editing data as JSON, undo, the MCP server for AI apps, where the data and keys are stored, and how to build and run the CLI.
+- [DeviceSync.md](./DeviceSync.md) - the protocol that syncs one person's devices:
+  the keys, pairing by QR code, replacing the new device's data, the initial sync, the message types, how big messages are split, and removing a device.
 - [Progression.md](./Progression.md) - how last session's
   numbers carry into today (and why weight carries but reps usually do not), and how the progressive
   overload rules move them. Covers rule order, limits and starting over, rules that can never run, and
@@ -54,7 +62,7 @@ work to find the docs relevant to your area, and update it whenever you add, rem
 
 ## Generated
 
-- [schemas/](./schemas) - JSON schemas generated from the app's models: `ai-plan/`,
-  `program-blueprint/`, `workout-worker/`. Regenerate with `npm run json-schema` from `app/`; never
+- [schemas/](./schemas) - JSON schemas generated from the app's models: `ai-plan/`, `exercise-descriptor/`,
+  `program-blueprint/`, `session/`, `workout-worker/`. Regenerate with `npm run json-schema` from `app/`; never
   hand-edit.
 - [img/](./img) - images referenced by the docs above.

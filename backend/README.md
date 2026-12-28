@@ -130,7 +130,7 @@ connecting peer must fall inside, checked against the immediate peer.
 
 ### Features
 
-The four remote features - `Feed`, `Sharing`, `Backup` and `AiPlanner` - are each gated by an
+The five remote features - `Feed`, `Sharing`, `Backup`, `AiPlanner` and `DeviceSync` - are each gated by an
 `Enabled` flag in their own configuration section. All default to **on**. Setting a feature's flag to
 `false` makes the feature's controllers return `423 Locked`:
 
@@ -139,7 +139,8 @@ The four remote features - `Feed`, `Sharing`, `Backup` and `AiPlanner` - are eac
   "Feed": { "Enabled": false },
   "Sharing": { "Enabled": true },
   "Backup": { "Enabled": true },
-  "AiPlanner": { "Enabled": false }
+  "AiPlanner": { "Enabled": false },
+  "DeviceSync": { "Enabled": true }
 }
 ```
 
@@ -266,12 +267,25 @@ Controller tests run against **both** providers from a single set of tests. A te
 on Postgres, once on a throwaway SQLite file:
 
 ```csharp
-[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerClass)]
-[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerClass)]
+[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerTestSession)]
+[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerTestSession)]
 public class EventsControllerTests(ApiFactory factory) { ... }
 ```
 
 Write new database-backed tests this way rather than against a provider directly.
+
+Each `ApiFactory` is one running host, shared by every test in the session that asks for the same factory:
+
+- Tests run in parallel against the same host and database. Create your own users and secrets in each test,
+  and don't assert on totals across the whole database.
+- When a group of tests needs different configuration or a fake service, add an `ApiFactory` subclass that
+  overrides `Configuration` or `ConfigureServices`.
+- When a single test is about configuration itself, build a host in that test with
+  `await using var host = TestFactoryHelper.CreateTestFactory(...)`.
+- Never share an unstarted `WebApplicationFactory` between tests. `WebApplicationFactory` starts its server
+  without a lock, and parallel tests can end up talking to different hosts.
+- Wait for hub messages with `Eventually.IsTrueAsync`. To check that a message does not arrive, send a later
+  message on the same connection and wait for the later message, rather than sleeping.
 
 In order to stop the `appsettings.Development.json` you keep for local runs selecting the database out
 from under the tests, tests boot the API in the `Test` environment, not `Development`. Every host is configured from

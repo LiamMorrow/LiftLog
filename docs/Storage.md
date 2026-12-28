@@ -75,7 +75,7 @@ table on first launch and then deletes the keys.
 
 ## User data - SQLite via Drizzle
 
-Schema lives in `app/src/db/schema.ts`; generated SQL migrations in `app/src/drizzle/`. The database is
+Schema lives in `app/packages/database/src/schema.ts`; generated SQL migrations in `app/packages/database/src/drizzle/`. The database is
 opened in `components/app-shell/services-provider.tsx` (`openDatabaseAsync('db.db')` → `drizzle(expoDb)`)
 and passed into `createStore` / `createServices`, so effects get it as `extra.db` (and the raw handle as
 `extra.expoDb`, needed for backup/export).
@@ -98,17 +98,17 @@ Sessions are the exception: they are relational - see [Sessions are relational](
 
 Four mechanisms change what is stored, and all of them matter:
 
-- **SQL migrations** change tables/columns/indexes. Edit `db/schema.ts`, then generate with
+- **SQL migrations** change tables/columns/indexes. Edit `app/packages/database/src/schema.ts`, then generate with
   `npx drizzle-kit generate` (config: `app/drizzle.config.ts`) and commit the new file in
-  `src/drizzle/`.
-- **JS migrations** (`app/src/services/js-migrations/`) move data in JS at a fixed point in the SQL
+  `app/packages/database/src/drizzle/`.
+- **JS migrations** (`app/packages/database/src/js-migrations/`) move data in JS at a fixed point in the SQL
   sequence, for a reshape SQL cannot express - see [JS migrations](#js-migrations).
 - **Data migrations** (`app/src/services/data-migrations/`, run by `DatabaseImportService`) bring in
   data from outside the database: the key-value files older versions stored everything in, and
   device preferences. They run once per device, after every SQL and JS migration, so they always
   read and write the latest tables.
 - **Payload migrations** change the shape of the JSON inside a row. Those are the versioned model
-  chains in `app/src/models/storage/versions/` - see [Migrations.md](./Migrations.md) and the
+  chains in `app/packages/models/src/storage/versions/` - see [Migrations.md](./Migrations.md) and the
   `add-storage-migration` skill. Rows are migrated on read (`programBlueprintMigrations.migrate(row.payload)`),
   not in bulk.
 
@@ -119,7 +119,7 @@ preferences are not part of the backup.
 ### JS migrations
 
 A JS migration is `{ id, after, run }`. `after` is the tag of the SQL migration it follows (the journal
-entry in `src/drizzle/meta/_journal.json`): `migrate()` runs the SQL migrations up to and including
+entry in `app/packages/database/src/drizzle/meta/_journal.json`): `migrate()` runs the SQL migrations up to and including
 the `after` migration, then the JS migration, then the rest. That ordering lets the JS migration read a
 table that a later SQL migration drops.
 
@@ -152,7 +152,7 @@ const programs = (await db.select().from(programsSchema)).reduce(
 dispatch(setSavedPlans(programs));
 ```
 
-Write with the `upsert` helper in `app/src/db/helpers.ts`, which does an
+Write with the `upsert` helper in `app/packages/database/src/helpers.ts`, which does an
 `insert … onConflictDoUpdate` on the id - the right call for our id+payload tables, and `upsert` takes a
 transaction (`tx`) as well as `db`:
 
@@ -224,7 +224,7 @@ A session is spread over four tables, so its history can be queried in SQL:
 | `weighted_set`      | one per potential set: target, weight, reps and completion time                                                                                                     |
 | `cardio_set`        | one per cardio set: its set blueprint as columns, plus each recorded metric                                                                                         |
 
-- `app/src/db/sessions.ts` is the only code that touches these tables. `sessions.ts` writes with `writeSession`,
+- `app/packages/database/src/sessions.ts` is the only code that touches these tables. `sessions.ts` writes with `writeSession`,
   `deleteSession` and `setActiveSession`, and reads with queries shaped for their callers:
   - whole sessions by id, by date range, or the active one;
   - `readPreviousExercises` (the latest finished performance of each `progressionKey`, leaving out the

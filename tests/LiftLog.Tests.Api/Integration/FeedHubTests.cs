@@ -1,68 +1,18 @@
-using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
 using LiftLog.Api.Features;
 using LiftLog.Api.Hubs;
-using LiftLog.Api.Models;
 using LiftLog.Lib.Models;
 using LiftLog.Tests.Api.Integration.Providers;
-using Microsoft.AspNetCore.Http.Connections;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.SignalR.Client;
 
 namespace LiftLog.Tests.Api.Integration;
 
-[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerClass)]
-[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerClass)]
+[ClassDataSource<PostgresApiFactory>(Shared = SharedType.PerTestSession)]
+[ClassDataSource<SqliteApiFactory>(Shared = SharedType.PerTestSession)]
 public class FeedHubTests(ApiFactory factory)
 {
     private static readonly byte[] payload = [0x01, 0x02, 0x03];
-    private static readonly byte[] iv = Enumerable.Repeat((byte)0x04, 12).ToArray();
-
-    private sealed class Received
-    {
-        public ConcurrentQueue<LiveFrame> Frames { get; } = new();
-        public ConcurrentQueue<(Guid UserId, Guid EventId)> Ended { get; } = new();
-        public int Nudges;
-    }
-
-    private async Task<(HubConnection Connection, Received Received)> ConnectAsync()
-    {
-        var server = factory.GetFactory().Server;
-        var connection = new HubConnectionBuilder()
-            .WithUrl(
-                $"{server.BaseAddress}feed-hub",
-                options =>
-                {
-                    options.Transports = HttpTransportType.WebSockets;
-                    options.SkipNegotiation = true;
-                    options.WebSocketFactory = async (context, cancellationToken) =>
-                        await server
-                            .CreateWebSocketClient()
-                            .ConnectAsync(context.Uri, cancellationToken);
-                }
-            )
-            .Build();
-        var received = new Received();
-        connection.On<LiveFrame>("LiveFrame", received.Frames.Enqueue);
-        connection.On<Guid, Guid>(
-            "LiveEnded",
-            (userId, eventId) => received.Ended.Enqueue((userId, eventId))
-        );
-        connection.On("InboxNudge", () => Interlocked.Increment(ref received.Nudges));
-        await connection.StartAsync();
-        return (connection, received);
-    }
-
-    private static async Task WaitForAsync(Func<bool> predicate, int timeoutMs = 5000)
-    {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
-        while (!predicate() && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(25);
-        }
-    }
 
     private async Task<(CreateUserResponse User, string Secret)> CreateTrainerAsync(
         HttpClient client
@@ -79,22 +29,20 @@ public class FeedHubTests(ApiFactory factory)
     {
         var client = factory.CreateClient();
         var alice = await FeedHelper.CreateUserAsync(client);
-        var (connection, _) = await ConnectAsync();
-        await using var _connection = connection;
+        await using var connection = await FeedHubClient.ConnectAsync(factory);
 
         await Assert
-            .That(() => connection.InvokeAsync("Authenticate", alice.Id, "wrong"))
+            .That(() => connection.AuthenticateAsync(alice.Id, "wrong"))
             .Throws<HubException>();
     }
 
     [Test]
     public async Task PublishLive_BeforeAuthenticate_IsRejected()
     {
-        var (connection, _) = await ConnectAsync();
-        await using var _connection = connection;
+        await using var connection = await FeedHubClient.ConnectAsync(factory);
 
         await Assert
-            .That(() => connection.InvokeAsync("PublishLive", Guid.NewGuid(), payload, iv))
+            .That(() => connection.PublishLiveAsync(Guid.NewGuid(), payload))
             .Throws<HubException>();
     }
 
@@ -103,18 +51,11 @@ public class FeedHubTests(ApiFactory factory)
     {
         var client = factory.CreateClient();
         var alice = await FeedHelper.CreateUserAsync(client);
-        var (connection, _) = await ConnectAsync();
-        await using var _connection = connection;
-        await connection.InvokeAsync("Authenticate", alice.Id, alice.Password);
+        await using var connection = await FeedHubClient.ConnectAsync(factory, alice);
 
         await Assert
             .That(() =>
-                connection.InvokeAsync(
-                    "PublishLive",
-                    Guid.NewGuid(),
-                    new byte[FeedHub.MaxPayloadBytes + 1],
-                    iv
-                )
+                connection.PublishLiveAsync(Guid.NewGuid(), new byte[FeedHub.MaxPayloadBytes + 1])
             )
             .Throws<HubException>();
     }
@@ -125,17 +66,11 @@ public class FeedHubTests(ApiFactory factory)
         var client = factory.CreateClient();
         var (alice, secret) = await CreateTrainerAsync(client);
         var sessionId = Guid.NewGuid();
-        var (trainer, _) = await ConnectAsync();
-        await using var _trainer = trainer;
-        await trainer.InvokeAsync("Authenticate", alice.Id, alice.Password);
-        await trainer.InvokeAsync("PublishLive", sessionId, payload, iv);
+        await using var trainer = await FeedHubClient.ConnectAsync(factory, alice);
+        await trainer.PublishLiveAsync(sessionId, payload);
 
-        var (viewer, received) = await ConnectAsync();
-        await using var _viewer = viewer;
-        var watched = await viewer.InvokeAsync<WatchLiveResponse>(
-            "Watch",
-            new[] { secret, "not-a-secret" }
-        );
+        await using var viewer = await FeedHubClient.ConnectAsync(factory);
+        var watched = await viewer.WatchAsync(secret, "not-a-secret");
 
         await Assert.That(watched.Frames).Count().IsEqualTo(1);
         await Assert.That(watched.Frames[0].UserId).IsEqualTo(alice.Id);
@@ -144,10 +79,10 @@ public class FeedHubTests(ApiFactory factory)
         await Assert.That(watched.InvalidFollowSecrets).IsEquivalentTo(new[] { "not-a-secret" });
 
         byte[] updated = [0x09];
-        await trainer.InvokeAsync("PublishLive", sessionId, updated, iv);
-        await WaitForAsync(() => !received.Frames.IsEmpty);
+        await trainer.PublishLiveAsync(sessionId, updated);
+        await Eventually.IsTrueAsync(() => !viewer.Frames.IsEmpty);
 
-        await Assert.That(received.Frames.Single().EncryptedEventPayload).IsEquivalentTo(updated);
+        await Assert.That(viewer.Frames.Single().EncryptedEventPayload).IsEquivalentTo(updated);
     }
 
     [Test]
@@ -156,19 +91,16 @@ public class FeedHubTests(ApiFactory factory)
         var client = factory.CreateClient();
         var (alice, secret) = await CreateTrainerAsync(client);
         var sessionId = Guid.NewGuid();
-        var (trainer, _) = await ConnectAsync();
-        await using var _trainer = trainer;
-        await trainer.InvokeAsync("Authenticate", alice.Id, alice.Password);
-        await trainer.InvokeAsync("PublishLive", sessionId, payload, iv);
-        var (viewer, received) = await ConnectAsync();
-        await using var _viewer = viewer;
-        await viewer.InvokeAsync<WatchLiveResponse>("Watch", new[] { secret });
+        await using var trainer = await FeedHubClient.ConnectAsync(factory, alice);
+        await trainer.PublishLiveAsync(sessionId, payload);
+        await using var viewer = await FeedHubClient.ConnectAsync(factory);
+        await viewer.WatchAsync(secret);
 
-        await trainer.InvokeAsync("EndLive", sessionId);
-        await WaitForAsync(() => !received.Ended.IsEmpty);
+        await trainer.EndLiveAsync(sessionId);
+        await Eventually.IsTrueAsync(() => !viewer.Ended.IsEmpty);
 
-        await Assert.That(received.Ended.Single()).IsEqualTo((alice.Id, sessionId));
-        var rewatched = await viewer.InvokeAsync<WatchLiveResponse>("Watch", new[] { secret });
+        await Assert.That(viewer.Ended.Single()).IsEqualTo((alice.Id, sessionId));
+        var rewatched = await viewer.WatchAsync(secret);
         await Assert.That(rewatched.Frames).IsEmpty();
     }
 
@@ -176,24 +108,24 @@ public class FeedHubTests(ApiFactory factory)
     public async Task RevokingTheFollowSecret_StopsTheWatcherReceivingFrames()
     {
         var client = factory.CreateClient();
-        var (alice, secret) = await CreateTrainerAsync(client);
-        var (trainer, _) = await ConnectAsync();
-        await using var _trainer = trainer;
-        await trainer.InvokeAsync("Authenticate", alice.Id, alice.Password);
-        var (viewer, received) = await ConnectAsync();
-        await using var _viewer = viewer;
-        await viewer.InvokeAsync<WatchLiveResponse>("Watch", new[] { secret });
+        var (alice, aliceSecret) = await CreateTrainerAsync(client);
+        var (bob, bobSecret) = await CreateTrainerAsync(client);
+        await using var aliceConnection = await FeedHubClient.ConnectAsync(factory, alice);
+        await using var bobConnection = await FeedHubClient.ConnectAsync(factory, bob);
+        await using var viewer = await FeedHubClient.ConnectAsync(factory);
+        await viewer.WatchAsync(aliceSecret, bobSecret);
 
         (
             await client.PostAsJsonAsync(
                 "/follow-secret/delete",
-                new DeleteUserFollowSecretRequest(alice.Id, alice.Password, secret)
+                new DeleteUserFollowSecretRequest(alice.Id, alice.Password, aliceSecret)
             )
         ).EnsureSuccessStatusCode();
-        await trainer.InvokeAsync("PublishLive", Guid.NewGuid(), payload, iv);
-        await Task.Delay(250);
+        await aliceConnection.PublishLiveAsync(Guid.NewGuid(), payload);
+        await bobConnection.PublishLiveAsync(Guid.NewGuid(), payload);
+        await Eventually.IsTrueAsync(() => viewer.Frames.Any(x => x.UserId == bob.Id));
 
-        await Assert.That(received.Frames).IsEmpty();
+        await Assert.That(viewer.Frames.Select(x => x.UserId)).IsEquivalentTo([bob.Id]);
     }
 
     [Test]
@@ -202,12 +134,12 @@ public class FeedHubTests(ApiFactory factory)
         var client = factory.CreateClient();
         var alice = await FeedHelper.CreateUserAsync(client);
         var bob = await FeedHelper.CreateUserAsync(client);
-        var (aliceConnection, aliceReceived) = await ConnectAsync();
-        await using var _alice = aliceConnection;
-        await aliceConnection.InvokeAsync("Authenticate", alice.Id, alice.Password);
-        var (bobConnection, bobReceived) = await ConnectAsync();
-        await using var _bob = bobConnection;
-        await bobConnection.InvokeAsync("Authenticate", bob.Id, bob.Password);
+        var (carol, carolSecret) = await CreateTrainerAsync(client);
+        await using var aliceConnection = await FeedHubClient.ConnectAsync(factory, alice);
+        await using var bobConnection = await FeedHubClient.ConnectAsync(factory, bob);
+        await using var carolConnection = await FeedHubClient.ConnectAsync(factory, carol);
+        await aliceConnection.WatchAsync(carolSecret);
+        await bobConnection.WatchAsync(carolSecret);
 
         (
             await client.PutAsJsonAsync(
@@ -220,22 +152,22 @@ public class FeedHubTests(ApiFactory factory)
                 )
             )
         ).EnsureSuccessStatusCode();
-        await WaitForAsync(() => aliceReceived.Nudges > 0);
-        await Task.Delay(100);
+        await carolConnection.PublishLiveAsync(Guid.NewGuid(), payload);
+        await Eventually.IsTrueAsync(() =>
+            !aliceConnection.Frames.IsEmpty && !bobConnection.Frames.IsEmpty
+        );
 
-        await Assert.That(aliceReceived.Nudges).IsEqualTo(1);
-        await Assert.That(bobReceived.Nudges).IsEqualTo(0);
+        await Assert.That(aliceConnection.InboxNudges).IsEqualTo(1);
+        await Assert.That(bobConnection.InboxNudges).IsEqualTo(0);
     }
 }
 
-[ClassDataSource<WebApplicationFactory<Program>>(Shared = SharedType.PerClass)]
-public class FeedHubGatingTests(WebApplicationFactory<Program> factory)
+public class FeedHubGatingTests
 {
     [Test]
     public async Task Negotiate_WithTheFeedDisabled_IsLocked()
     {
-        var host = TestFactoryHelper.CreateTestFactory(
-            factory,
+        await using var host = TestFactoryHelper.CreateTestFactory(
             extraConfiguration: new Dictionary<string, string?>
             {
                 [Feature.Feed.EnabledPath()] = "false",

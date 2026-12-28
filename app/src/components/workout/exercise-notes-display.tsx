@@ -1,7 +1,7 @@
 import { AccordionItem } from '@/components/foundation/accordion-item';
 import { Card, CardContent } from '@/components/foundation/card';
 import { spacing } from '@/hooks/useAppTheme';
-import { RecordedExercise } from '@/models/session-models';
+import { RecordedExercise } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';

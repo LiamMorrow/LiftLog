@@ -28,6 +28,8 @@ export async function getBackupBytes(options: { includeFeed: boolean; expoDb: SQ
     // Backend configuration never travels in a backup: the blob is plaintext gzip sitting on the
     // very server whose credentials it would carry.
     await clearTables(backupDatabase, await presentTablesLike(backupDatabase, 'backend%'));
+    // Anyone with the device sync secret and keys could read this device's messages.
+    await clearTables(backupDatabase, await presentTablesLike(backupDatabase, 'device\\_sync%'));
     if (!includeFeed) {
       await clearTables(backupDatabase, await presentTablesLike(backupDatabase, 'feed\\_%'));
     }

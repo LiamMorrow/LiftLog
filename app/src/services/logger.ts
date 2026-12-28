@@ -1,6 +1,6 @@
 // oxlint-disable typescript/no-misused-spread
 import { File, Paths } from 'expo-file-system';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 
 const LOG_FILE_KEY = 'app.log';
 

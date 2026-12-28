@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import { NativeButton } from '@/components/foundation/native-button';
 import { Popover } from '@/components/foundation/popover';
 import { SegmentedList } from '@/components/foundation/segmented-list';
@@ -5,7 +6,7 @@ import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { AppText } from '@/components/foundation/app-text';
 import { getExerciseHistoryHref } from '@/components/exercises/exercise-history';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 import { selectFeedPersonalRecords } from '@/store/activity';
 import { PersonalRecord, PersonalRecordKind } from '@/store/stats/personal-records';
@@ -70,7 +71,7 @@ function useRecordFormat(scope: RecordScope) {
   const unit = useAppSelector((x) => x.settings.useImperialUnits) ? 'pounds' : 'kilograms';
   const weight = (value: Weight) => {
     const converted = value.convertTo(unit);
-    return new Weight(converted.value.decimalPlaces(2), unit).shortLocaleFormat();
+    return formatWeight(new Weight(converted.value.decimalPlaces(2), unit));
   };
   const keys = labelKeys[scope];
 

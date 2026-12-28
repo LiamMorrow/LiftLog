@@ -1,26 +1,27 @@
+import { backendFeatureNameKey } from '@/components/settings/backend-feature-name-key';
 import DnsIcon from '@expo/material-symbols/dns.xml';
 import ErrorIcon from '@expo/material-symbols/error.xml';
 import BoltIcon from '@expo/material-symbols/bolt.xml';
+import DevicesIcon from '@expo/material-symbols/devices.xml';
 import CloudUploadIcon from '@expo/material-symbols/cloud_upload.xml';
 import ForumIcon from '@expo/material-symbols/forum.xml';
 import PublicIcon from '@expo/material-symbols/public.xml';
 import { SettingsPage } from '@/components/layout/settings-page';
 import {
   Backend,
-  backendFeatureNameKey,
   backendFeatures,
   backendSupportsFeature,
   builtInBackendId,
   isBackendComplete,
-} from '@/models/backend';
+} from '@liftlog/models/backend';
 import { useAppSelector } from '@/store';
 import { useTranslate } from '@tolgee/react';
 import { useRouter } from 'expo-router';
 import { BackendPicker } from '@/components/settings/backend-picker';
 import { useConfirm } from '@/hooks/useConfirm';
-import { putBackend, selectAllBackends, switchFeedBackend } from '@/store/backends';
+import { putBackend, selectAllBackends, setBackendAssignment, switchFeedBackend } from '@/store/backends';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { AppText } from '@/components/foundation/app-text';
 import { useDispatch } from 'react-redux';
 import AddIcon from '@expo/material-symbols/add.xml';
@@ -45,6 +46,19 @@ export default function BackendsPage() {
       destructive: true,
       onOk: () => dispatch(switchFeedBackend({ backendId })),
     });
+  };
+
+  const isDeviceSyncOn = useAppSelector((x) => !!x.deviceSync.identity);
+  const switchDeviceSyncBackend = (backendId: string | undefined) => {
+    if (isDeviceSyncOn) {
+      confirm({
+        title: t('backends.device_sync_switch.title'),
+        message: t('backends.device_sync_switch.body'),
+        onOk: () => {},
+      });
+    } else if (backendId) {
+      dispatch(setBackendAssignment({ feature: 'deviceSync', backendId }));
+    }
   };
 
   // The editor edits a backend rather than filling in a form, so one exists before it opens. An
@@ -97,6 +111,12 @@ export default function BackendsPage() {
           icon={CloudUploadIcon}
           systemImage="icloud.and.arrow.up.fill"
           right={<BackendPicker feature="backup" />}
+        />
+        <SegmentListFormElement
+          label={t('backends.device_sync.label')}
+          icon={DevicesIcon}
+          systemImage="ipad.and.iphone"
+          right={<BackendPicker feature="deviceSync" onChange={switchDeviceSyncBackend} />}
         />
       </SegmentedGroup>
 

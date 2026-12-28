@@ -4,8 +4,8 @@ import {
   ExerciseBlueprint,
   CardioExerciseBlueprint,
   applyProgression,
-} from '@/models/blueprint-models';
-import { Weight, WeightUnit } from '@/models/weight';
+} from '@liftlog/models/blueprint-models';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
 import {
   PotentialSet,
   RecordedCardioExercise,
@@ -13,14 +13,14 @@ import {
   RecordedExercise,
   RecordedWeightedExercise,
   Session,
-} from '@/models/session-models';
-import { readLatestExercises, readSessionToContinueFrom } from '@/db/sessions';
+} from '@liftlog/models/session-models';
+import { readLatestExercises, readSessionToContinueFrom } from '@liftlog/database/sessions';
 import type { RootState } from '@/store';
-import { uuid } from '@/utils/uuid';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { LocalDate } from '@js-joda/core';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { match } from 'ts-pattern';
-import { restoreNormalExercise } from '@/models/deload';
+import { restoreNormalExercise } from '@liftlog/models/deload';
 
 export class SessionService {
   constructor(

@@ -1,5 +1,7 @@
-import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@/db/schema';
-import { Backend } from '@/models/backend';
+import { writeBackend, writeBackendAssignment } from '@liftlog/database/backends';
+import { feedAccountRecord, readFeedAccount } from '@liftlog/sync/db/device-sync-records';
+import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema } from '@liftlog/database/schema';
+import { Backend } from '@liftlog/models/backend';
 import {
   clearBackendAssignment,
   initializeBackendsStateSlice,
@@ -11,6 +13,8 @@ import {
   setBackendsHydrated,
 } from '@/store/backends';
 import { initializeAiPlannerStateSlice } from '@/store/ai-planner';
+import { initializeDeviceSyncSlice } from '@/store/device-sync';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { initializeFeedStateSlice } from '@/store/feed';
 import { AddEffectFn } from '@/store/store';
 import { eq } from 'drizzle-orm';
@@ -37,29 +41,21 @@ export function applyBackendsEffects(addEffect: AddEffectFn) {
       dispatch(setBackendAssignments(Object.fromEntries(assignmentRows.map((row) => [row.feature, row.backendId]))));
       dispatch(setBackendsHydrated(true));
     });
-    // Started here rather than alongside the other slices: neither can reach the network before it
+    // Started here rather than alongside the other slices: none of them can reach the network before it
     // knows which backend it belongs to, and until this point `selectResolvedBackend` answers "not yet".
     dispatch(initializeFeedStateSlice());
     dispatch(initializeAiPlannerStateSlice());
+    dispatch(initializeDeviceSyncSlice());
   });
 
-  addEffect(putBackend, async (action, { stateAfterReduce, extra: { db } }) => {
+  addEffect(putBackend, (action, { dispatch, stateAfterReduce, extra: { db } }) => {
     if (!stateAfterReduce.backends.isHydrated) {
       return;
     }
-    const { id, name, url, kind, headers } = action.payload;
-    db.transaction((tx) => {
-      tx.insert(backendsSchema)
-        .values({ id, name, url, kind })
-        .onConflictDoUpdate({ target: backendsSchema.id, set: { name, url, kind } })
-        .run();
-      tx.delete(backendHeadersSchema).where(eq(backendHeadersSchema.backendId, id)).run();
-      const rows = headers.filter((header) => header.name.trim());
-      if (rows.length) {
-        tx.insert(backendHeadersSchema)
-          .values(rows.map(({ name: headerName, value }) => ({ backendId: id, name: headerName.trim(), value })))
-          .run();
-      }
+    commitSyncedChange(db, dispatch, (tx) => {
+      writeBackend(tx, action.payload);
+      const isFeedBackend = stateAfterReduce.backends.assignments.feed === action.payload.id;
+      return isFeedBackend && readFeedAccount(tx) ? [feedAccountRecord] : [];
     });
   });
 
@@ -78,11 +74,7 @@ export function applyBackendsEffects(addEffect: AddEffectFn) {
     if (!stateAfterReduce.backends.isHydrated) {
       return;
     }
-    const { feature, backendId } = action.payload;
-    await db
-      .insert(backendAssignmentsSchema)
-      .values({ feature, backendId })
-      .onConflictDoUpdate({ target: backendAssignmentsSchema.feature, set: { backendId } });
+    writeBackendAssignment(db, action.payload.feature, action.payload.backendId);
   });
 
   addEffect(clearBackendAssignment, async (action, { stateAfterReduce, extra: { db } }) => {

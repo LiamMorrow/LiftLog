@@ -16,6 +16,7 @@ public class FeaturesController(IFeatureGate featureGate) : ControllerBase
             Feed: featureGate.IsEnabled(Feature.Feed),
             Sharing: featureGate.IsEnabled(Feature.Sharing),
             AiPlanner: featureGate.IsEnabled(Feature.AiPlanner),
-            Backup: featureGate.IsEnabled(Feature.Backup)
+            Backup: featureGate.IsEnabled(Feature.Backup),
+            DeviceSync: featureGate.IsEnabled(Feature.DeviceSync)
         );
 }

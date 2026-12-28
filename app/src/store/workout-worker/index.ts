@@ -1,5 +1,5 @@
-import { Session } from '@/models/session-models';
-import { WorkoutMessage } from '@/models/workout-worker-messages';
+import { Session } from '@liftlog/models/session-models';
+import { WorkoutMessage } from '@liftlog/models/workout-worker-messages';
 import { createAction } from '@reduxjs/toolkit';
 
 export const clearSetTimerNotification = createAction('clearSetTimerNotification');

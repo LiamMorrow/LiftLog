@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Backend } from '@/models/backend';
+import { Backend } from '@liftlog/models/backend';
 import { builtInBackend, selectBackendForFeature } from '@/store/backends';
 import type { RootState } from '@/store/store';
 

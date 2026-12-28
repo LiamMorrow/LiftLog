@@ -1,6 +1,11 @@
 import { isNotNullOrUndefined } from '@/utils/null';
 import { HealthExportService as HES } from './health-export-service-shared';
-import { RecordedCardioExercise, RecordedExercise, RecordedWeightedExercise, Session } from '@/models/session-models';
+import {
+  RecordedCardioExercise,
+  RecordedExercise,
+  RecordedWeightedExercise,
+  Session,
+} from '@liftlog/models/session-models';
 import { convert } from '@js-joda/core';
 import {
   isHealthDataAvailable,
@@ -15,7 +20,7 @@ import {
   AuthorizationStatus,
 } from '@kingstinct/react-native-healthkit';
 import { match, P } from 'ts-pattern';
-import { WeightUnit } from '@/models/weight';
+import { WeightUnit } from '@liftlog/models/weight';
 
 export class HealthExportService implements HES {
   canExport() {

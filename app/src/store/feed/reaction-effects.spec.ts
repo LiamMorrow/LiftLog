@@ -3,15 +3,21 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { addReactionEffects } from '@/store/feed/reaction-effects';
-import feedReducer, { cheerFeedItem, flushOutbox, setSentReaction } from '@/store/feed';
-import { FeedIdentity, MAX_REACTION_COUNT, Reaction, SentReaction, SessionUserEvent } from '@/models/feed-models';
+import { feedReducer, cheerFeedItem, flushOutbox, setSentReaction } from '@/store/feed';
+import {
+  FeedIdentity,
+  MAX_REACTION_COUNT,
+  Reaction,
+  SentReaction,
+  SessionUserEvent,
+} from '@liftlog/models/feed-models';
 import { makeFriend } from '@/store/feed/__test__/friends';
-import { RemoteData } from '@/models/remote';
+import { RemoteData } from '@liftlog/models/remote';
 import { createTestDb } from '@/utils/__test__/test-db';
-import { feedOutboxSchema } from '@/db/schema';
+import { feedOutboxSchema } from '@liftlog/database/schema';
 import { InboxRecipient } from '@/services/feed-follow-service';
-import { Session } from '@/models/session-models';
-import { SessionBlueprint } from '@/models/blueprint-models';
+import { Session } from '@liftlog/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 
 const AUTHOR_ID = 'author-1';
 const EVENT_ID = 'event-1';

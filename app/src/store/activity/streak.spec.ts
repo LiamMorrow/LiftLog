@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { DayOfWeek, LocalDate, OffsetDateTime } from '@js-joda/core';
 import BigNumber from 'bignumber.js';
 import { calculateStreak } from '@/store/activity/streak';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
-import { ProgressionRule, Rest, SessionBlueprint } from '@/models/blueprint-models';
-import { filledPotentialSet, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
+import { ProgressionRule, Rest, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { filledPotentialSet, makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
 
 const MONDAY = DayOfWeek.MONDAY;
 

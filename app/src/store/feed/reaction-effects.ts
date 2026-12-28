@@ -7,9 +7,9 @@ import {
   selectFeedIdentityRemote,
   setSentReaction,
 } from '@/store/feed';
-import { MAX_REACTION_COUNT, Reaction, ReactionEmoji, SentReaction } from '@/models/feed-models';
-import { uuid } from '@/utils/uuid';
-import { enqueueOutboxMessages } from '@/db/feed-outbox';
+import { MAX_REACTION_COUNT, Reaction, ReactionEmoji, SentReaction } from '@liftlog/models/feed-models';
+import { uuid } from '@liftlog/models/utils/uuid';
+import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
 
 /** Long enough to swallow a flurry of taps, short enough that the cheer still feels sent. */
 const BATCH_WINDOW_MS = 1000;

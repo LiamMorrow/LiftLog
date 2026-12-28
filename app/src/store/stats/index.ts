@@ -1,9 +1,9 @@
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Duration, LocalDate, OffsetDateTime } from '@js-joda/core';
-import { Weight } from '@/models/weight';
-import { LocalDateRange } from '@/models/time-models';
-import { RemoteData } from '@/models/remote';
-import { normalizeExerciseName } from '@/models/blueprint-models';
+import { Weight } from '@liftlog/models/weight';
+import { LocalDateRange } from '@liftlog/models/time-models';
+import { RemoteData } from '@liftlog/models/remote';
+import { normalizeExerciseName } from '@liftlog/models/blueprint-models';
 import { StatAxis } from '@/store/stats/quantity';
 
 export type { StatAxis };

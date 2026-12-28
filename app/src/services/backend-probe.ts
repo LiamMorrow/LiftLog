@@ -1,4 +1,4 @@
-import { Backend, backendHeaderRecord, backupUrl, featuresUrl } from '@/models/backend';
+import { Backend, backendHeaderRecord, backupUrl, featuresUrl } from '@liftlog/models/backend';
 
 /** Why a server's answer was not a feature report. Each case is something a user can act on. */
 export type BackendProbeFailure =

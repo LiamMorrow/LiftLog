@@ -1,6 +1,7 @@
-import { RecordedCardioExercise, RecordedCardioExerciseSet } from '@/models/session-models';
+import { formatWeight } from '@/utils/format-weight';
+import { RecordedCardioExercise, RecordedCardioExerciseSet } from '@liftlog/models/session-models';
 import ExerciseSection from '@/components/workout/exercise-section';
-import { CardioTarget, Distance, DistanceUnit } from '@/models/blueprint-models';
+import { CardioTarget, Distance, DistanceUnit } from '@liftlog/models/blueprint-models';
 import { T, useTranslate } from '@tolgee/react';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 import { Duration, OffsetDateTime } from '@js-joda/core';
@@ -15,13 +16,13 @@ import { AppText } from '@/components/foundation/app-text';
 import BigNumber from 'bignumber.js';
 import { useAppSelector } from '@/store';
 import { formatDuration } from '@/utils/format-duration';
-import { getShortUnit } from '@/utils/unit';
+import { getShortUnit } from '@liftlog/models/utils/unit';
 import { DecimalInput, DurationInput, IntegerInput } from '@/components/foundation/editors/number-inputs';
 import SelectPicker from '@/components/foundation/select-picker';
 import { WeightEditor } from '@/components/foundation/editors/weight-editor';
 import { NegateWeightButton } from '@/components/foundation/editors/weight-input-controls';
 import { CardioValueTile } from '@/components/workout/cardio/cardio-value-tile';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { Updater } from '@/utils/types';
 
@@ -200,7 +201,7 @@ function CardioExerciseSet(props: CardioExerciseSetProps) {
             editorSubtitle={props.editorSubtitle}
             value={set.weight}
             emptyValue={new Weight(0, preferredWeightUnit)}
-            format={(weight) => weight.shortLocaleFormat()}
+            format={(weight) => formatWeight(weight)}
             label={t('weight.weight.label')}
             testID="cardio-weight-tile"
             editorStyle={{ flexDirection: 'column', alignItems: 'stretch' }}

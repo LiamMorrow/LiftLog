@@ -1,0 +1,72 @@
+name: Release CLI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Version code (e.g., 1.0.0)"
+        required: true
+        type: string
+      npm_tag:
+        description: "The npm tag. npx installs the version tagged latest"
+        required: false
+        default: latest
+        type: choice
+        options:
+          - latest
+          - next
+      commit_sha:
+        description: "Commit SHA to checkout (optional, defaults to the branch head)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Signs in to npm through trusted publishing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.commit_sha || github.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install
+        run: npm ci
+        working-directory: ./app
+      - name: Generate Expo types
+        run: npx expo customize tsconfig.json
+        working-directory: ./app
+      - name: Typecheck
+        run: npm run typecheck
+        working-directory: ./app
+      - name: Lint
+        run: npm run lint
+        working-directory: ./app
+      - name: Test
+        run: npm test
+        working-directory: ./app
+
+      - name: Set version
+        env:
+          VERSION: ${{ inputs.version_code }}
+        run: npm pkg set "version=$VERSION"
+        working-directory: ./app/packages/cli
+      - name: Check that the build starts
+        run: npm run cli -- --help
+        working-directory: ./app
+      - name: Publish to npm
+        env:
+          NPM_TAG: ${{ inputs.npm_tag }}
+        run: npm publish --access public --tag "$NPM_TAG"
+        working-directory: ./app/packages/cli

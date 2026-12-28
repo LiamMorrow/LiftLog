@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/format-weight';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
@@ -32,10 +33,10 @@ export function WeightedExerciseStatSummary({
             }}
           >
             <AppText variant="bodySmall">
-              Total lifted: {exerciseStats.totalVolumeStatistics.totalValue.shortLocaleFormat(0)}
+              Total lifted: {formatWeight(exerciseStats.totalVolumeStatistics.totalValue, 0)}
             </AppText>
             <AppText variant="bodySmall">
-              1RM: {exerciseStats.max1RMPerSessionStatistics.currentValue.shortLocaleFormat(0)}
+              1RM: {formatWeight(exerciseStats.max1RMPerSessionStatistics.currentValue, 0)}
             </AppText>
           </View>
         </View>

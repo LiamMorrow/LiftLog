@@ -1,0 +1,39 @@
+{
+  "name": "@liftlog/cli",
+  "version": "1.0.0",
+  "description": "Read and edit your LiftLog workouts, plans and exercises from the command line",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LiamMorrow/LiftLog.git",
+    "directory": "app/packages/cli"
+  },
+  "bin": {
+    "liftlog": "dist/liftlog.cjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/build-cli.mjs"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "^10.0.0"
+  },
+  "devDependencies": {
+    "@liftlog/database": "*",
+    "@liftlog/models": "*",
+    "@liftlog/sync": "*",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ajv": "^8.20.0",
+    "commander": "^15.1.0",
+    "drizzle-orm": "^0.45.2",
+    "jq-wasm": "^3.0.0-jq-1.8.2",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.16"
+  }
+}

@@ -1,7 +1,7 @@
 import PotentialSetCounter from '@/components/workout/weighted/potential-set-counter';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { AppText } from '@/components/foundation/app-text';
-import { RecordedWeightedExercise, WeightAppliesTo } from '@/models/session-models';
+import { RecordedWeightedExercise, WeightAppliesTo } from '@liftlog/models/session-models';
 import { ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import ExerciseSection from '@/components/workout/exercise-section';

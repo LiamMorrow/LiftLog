@@ -15,10 +15,10 @@ import {
   Rest,
   SessionBlueprint,
   WeightedExerciseBlueprint,
-} from './blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import { TranslationKey, UseTranslateResult } from '@tolgee/react';
-import { uuid } from '@/utils/uuid';
-import { EmptySession } from '@/models/session-models';
+import { uuid } from '@liftlog/models/utils/uuid';
+import { EmptySession } from '@liftlog/models/session-models';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 
 // ============================================================================

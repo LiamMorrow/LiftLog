@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { levelFor, sessionVolume, volumeScaleOf } from '@/store/activity/volume';
-import { SessionBlueprint } from '@/models/blueprint-models';
-import { RecordedWeightedExercise, Session } from '@/models/session-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 import {
   filledPotentialSet,
   makeRecordedExercise,
   makeWeightedBlueprint,
-} from '@/models/session-models/__test__/helpers';
-import { Weight } from '@/models/weight';
+} from '@liftlog/models/session-models/__test__/helpers';
+import { Weight } from '@liftlog/models/weight';
 import { LocalDate, OffsetDateTime } from '@js-joda/core';
 
 function sessionWith(usesBodyweight: boolean, addedKg: number, reps: number, bodyweight: Weight | undefined): Session {

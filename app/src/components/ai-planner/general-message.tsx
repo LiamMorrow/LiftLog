@@ -1,5 +1,5 @@
 import { AppText } from '@/components/foundation/app-text';
-import { AiChatMessageResponse } from '@/models/ai-models';
+import { AiChatMessageResponse } from '@liftlog/models/ai-models';
 
 export function GeneralMessage({ message, isUser }: { message: AiChatMessageResponse; isUser: boolean }) {
   return (

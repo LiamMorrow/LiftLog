@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { textVariants } from '@/components/foundation/app-text';
 import WeightFormat from '@/components/foundation/weight-format';
-import { Weight } from '@/models/weight';
+import { Weight } from '@liftlog/models/weight';
 
 const meta = {
   title: 'Foundation/WeightFormat',

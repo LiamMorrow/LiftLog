@@ -1,5 +1,5 @@
 import { useNow } from '@/hooks/useNow';
-import { LiveSessionUserEvent } from '@/models/feed-models';
+import { LiveSessionUserEvent } from '@liftlog/models/feed-models';
 import { Duration } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
 

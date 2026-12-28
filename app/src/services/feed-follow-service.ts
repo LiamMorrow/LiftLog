@@ -1,11 +1,12 @@
 import { Instant } from '@js-joda/core';
 import { FeedApiService } from './feed-api';
-import { EncryptionService, toJsonBytes } from './encryption-service';
-import { FeedIdentity, Reaction } from '@/models/feed-models';
-import { RsaPublicKey } from '@/models/encryption-models';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
+import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
+import { FeedIdentity, Reaction } from '@liftlog/models/feed-models';
+import { RsaPublicKey } from '@liftlog/models/encryption-models';
 import { FeedInboxDecryptionService } from './feed-inbox-decryption-service';
-import { uuid } from '@/utils/uuid';
-import { ApiResult } from '@/services/api-error';
+import { uuid } from '@liftlog/models/utils/uuid';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import {
   InboxDeliveryJSON,
   InboxMessageJSON,
@@ -14,8 +15,8 @@ import {
   toBase64Uint8ArrayJSON,
   toInstantJson,
   toJsonString,
-} from '@/models/storage/versions/latest';
-import { OutboxMessage } from '@/db/feed-outbox';
+} from '@liftlog/models/storage/versions/latest';
+import { OutboxMessage } from '@liftlog/database/feed-outbox';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_SHARED_KEYS = 20;
@@ -40,9 +41,10 @@ export class FeedFollowService {
     identity: FeedIdentity,
     recipient: InboxRecipient,
     payload: InboxPayload<T>,
+    sentAt = Instant.now(),
   ): Promise<OutboxMessage> {
     const messageId = uuid();
-    const delivery: InboxDeliveryJSON = { messageId, sentAt: toInstantJson(Instant.now()) };
+    const delivery: InboxDeliveryJSON = { messageId, sentAt: toInstantJson(sentAt) };
     const payloadJson = toJsonString({ ...(payload as object), ...delivery }) as unknown as Extract<
       InboxMessageJSON,
       { type: T }
@@ -79,12 +81,20 @@ export class FeedFollowService {
     });
   }
 
-  friendKeysMessage(identity: FeedIdentity, recipient: InboxRecipient, mySecret: string): Promise<OutboxMessage> {
+  friendKeysMessage(
+    identity: FeedIdentity,
+    recipient: InboxRecipient,
+    mySecret: string,
+    sentAt?: Instant,
+  ): Promise<OutboxMessage> {
     const keys = [identity.aesKey, ...identity.previousAesKeys.map((x) => x.key)].slice(0, MAX_SHARED_KEYS);
-    return this.buildMessage('FriendKeys', identity, recipient, {
-      aesKeys: keys.map(toAesKeyJSON),
-      followSecret: mySecret,
-    });
+    return this.buildMessage(
+      'FriendKeys',
+      identity,
+      recipient,
+      { aesKeys: keys.map(toAesKeyJSON), followSecret: mySecret },
+      sentAt,
+    );
   }
 
   friendRejectMessage(identity: FeedIdentity, recipient: InboxRecipient): Promise<OutboxMessage> {

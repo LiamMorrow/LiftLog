@@ -4,7 +4,7 @@ import {
   PLAN_FILE_MIME,
   type PlanFileFailure,
   serializeProgramBlueprint,
-} from '@/models/plan-file';
+} from '@liftlog/models/plan-file';
 import { showSnackbar } from '@/store/app';
 import {
   exportPlan,

@@ -1,8 +1,13 @@
 import { AddEffectFn, AppDispatch, RootState } from '@/store/store';
 import { flushOutbox, repairFriends, selectFeedIdentityRemote } from '@/store/feed';
-import { FeedIdentity, Friend, FriendRepairKind } from '@/models/feed-models';
-import { deleteFriendRepairs, FriendRepairRow, readFriendRepairs, writeFriendRepairs } from '@/db/feed-friend-repair';
-import { enqueueOutboxMessages, OutboxMessage, replaceOutboxMessage } from '@/db/feed-outbox';
+import { FeedIdentity, Friend, FriendRepairKind } from '@liftlog/models/feed-models';
+import {
+  deleteFriendRepairs,
+  FriendRepairRow,
+  readFriendRepairs,
+  writeFriendRepairs,
+} from '@liftlog/database/feed-friend-repair';
+import { enqueueOutboxMessages, OutboxMessage, replaceOutboxMessage } from '@liftlog/database/feed-outbox';
 import { FeedFollowService } from '@/services/feed-follow-service';
 import { Services } from '@/services';
 

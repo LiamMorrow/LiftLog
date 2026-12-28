@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LocalDate } from '@js-joda/core';
-import { ProgramBlueprint, SessionBlueprint } from '@/models/blueprint-models';
-import { makeSession, makeWeightedBlueprint } from '@/models/session-models/__test__/helpers';
+import { ProgramBlueprint, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { makeSession, makeWeightedBlueprint } from '@liftlog/models/session-models/__test__/helpers';
 import { getPlanDiff } from '@/store/program/helpers';
 
 function programWith(sessions: SessionBlueprint[]) {

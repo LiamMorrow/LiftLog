@@ -1,6 +1,11 @@
-import { backendAssignmentsSchema, backendHeadersSchema, backendsSchema, dataMigrationsSchema } from '@/db/schema';
-import { normalizeBackendUrl } from '@/models/backend';
-import { uuid } from '@/utils/uuid';
+import {
+  backendAssignmentsSchema,
+  backendHeadersSchema,
+  backendsSchema,
+  dataMigrationsSchema,
+} from '@liftlog/database/schema';
+import { normalizeBackendUrl } from '@liftlog/models/backend';
+import { uuid } from '@liftlog/models/utils/uuid';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { PreferenceService } from '../preference-service';
 

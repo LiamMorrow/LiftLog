@@ -20,7 +20,7 @@ import {
   RepsType,
   uniformTarget,
   WeightedExerciseBlueprint,
-} from '@/models/blueprint-models';
+} from '@liftlog/models/blueprint-models';
 import { useAppSelector } from '@/store';
 import { ExtractType } from '@/utils/extract-type';
 import { TranslationKey, useTranslate } from '@tolgee/react';
