@@ -33,6 +33,7 @@ const validBlueprint: ProgramBlueprintJSON = {
             { axis: 'load', step: '2.5' as BigNumberJSON, scope: { type: 'allSets' }, trigger: 'allSetsMetTarget' },
           ],
           resistance: 'external',
+          trackPower: false,
         },
       ],
     },

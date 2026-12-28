@@ -12,7 +12,7 @@ import {
   WeightedExerciseStatistics,
   WeightedStatisticOverTime,
 } from '@/store/stats';
-import { loadOps, QuantityOps, repsOps, StatAxis } from '@/store/stats/quantity';
+import { loadOps, powerOps, QuantityOps, repsOps, StatAxis } from '@/store/stats/quantity';
 import { Duration, OffsetDateTime, ZoneId } from '@js-joda/core';
 import BigNumber from 'bignumber.js';
 import Enumerable from 'linq';
@@ -125,6 +125,7 @@ export function calculateStats(
     maxRepsStatistics: TimeTrackedStatistic<number>[];
     max1RMStatistics: TimeTrackedStatistic<Weight>[];
     totalVolumeStatistics: TimeTrackedStatistic<Weight>[];
+    maxPowerStatistics: TimeTrackedStatistic<number>[];
     repsStatistics: RepsBreakdownStatistics;
     latestTime: OffsetDateTime;
   }
@@ -144,6 +145,7 @@ export function calculateStats(
           max1RMStatistics: [],
           repsStatistics: { breakdown: {} },
           totalVolumeStatistics: [],
+          maxPowerStatistics: [],
           latestTime: OffsetDateTime.MIN,
         });
       }
@@ -210,6 +212,13 @@ export function calculateStats(
             Weight.NIL,
           ),
       });
+      const maxPower = ex.maxPower;
+      if (maxPower !== undefined) {
+        exerciseStats.maxPowerStatistics.push({
+          dateTime: lastSet.set!.completionDateTime,
+          value: maxPower,
+        });
+      }
     }
   }
 
@@ -238,6 +247,9 @@ export function calculateStats(
         maxLiftedPerSessionStatistics,
         max1RMPerSessionStatistics,
         totalVolumeStatistics: toStatisticOverTime(ex.totalVolumeStatistics, loadOps),
+        maxPowerPerSessionStatistics: ex.maxPowerStatistics.length
+          ? toStatisticOverTime(ex.maxPowerStatistics, powerOps)
+          : undefined,
         repsStatistics: ex.repsStatistics,
       } satisfies WeightedExerciseStatistics;
     });

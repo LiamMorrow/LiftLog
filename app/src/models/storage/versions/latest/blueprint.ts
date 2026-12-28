@@ -88,6 +88,12 @@ export interface WeightedExerciseBlueprintJSON {
    * top of the lifter (`bodyweight`), or nothing at all (`none`, e.g. crunches).
    */
   resistance: ResistanceJSON;
+  /**
+   * When true, the app prompts for and records the peak power (watts) of
+   * each completed set, for equipment with a power readout
+   * (e.g. Keiser functional trainers).
+   */
+  trackPower?: boolean;
 }
 
 export type ResistanceJSON = 'none' | 'external' | 'bodyweight';

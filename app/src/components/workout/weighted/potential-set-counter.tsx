@@ -11,6 +11,7 @@ import { WeightEditor } from '@/components/foundation/editors/weight-editor';
 import { NegateWeightButton } from '@/components/foundation/editors/weight-input-controls';
 import SegmentedPicker from '@/components/foundation/segmented-picker';
 import { ClearRepsButton, RepsEditor } from '@/components/workout/weighted/reps-editor';
+import { PowerEditor } from '@/components/workout/weighted/power-editor';
 
 interface PotentialSetCounterProps {
   set: PotentialSet;
@@ -23,17 +24,21 @@ interface PotentialSetCounterProps {
   editorSubtitle?: string;
   hasRemainingSets?: boolean;
   weightHighlighted?: boolean;
+  trackPower?: boolean;
+  /** Seeds an empty power field, since consecutive sets on the same machine usually read alike. */
+  powerPlaceholder?: number | undefined;
 
   onTap: () => void;
   onBeginWeightEdit?: () => void;
   onWeightEditScopeChange?: (applyTo: WeightAppliesTo | undefined) => void;
   onUpdateWeight: (weight: Weight, applyTo: WeightAppliesTo) => void;
   onUpdateReps: (reps: number | undefined) => void;
+  onUpdatePower?: (power: number | undefined) => void;
 }
 
 export default function PotentialSetCounter(props: PotentialSetCounterProps) {
   const { t } = useTranslate();
-  const [editing, setEditing] = useState<'weight' | 'reps'>();
+  const [editing, setEditing] = useState<'weight' | 'reps' | 'power'>();
   const [applyTo, setApplyTo] = useState<WeightAppliesTo>('uncompletedSets');
   const close = () => {
     if (editing === 'weight') props.onWeightEditScopeChange?.(undefined);
@@ -52,11 +57,23 @@ export default function PotentialSetCounter(props: PotentialSetCounterProps) {
         set={props.set}
         repsTarget={props.repsTarget}
         resistance={props.resistance}
+        trackPower={props.trackPower}
         previousRepCount={props.previousRepCount}
         isNext={props.toStartNext}
         editing={editing}
         weightHighlighted={props.weightHighlighted}
-        onPressReps={props.isReadonly ? undefined : props.onTap}
+        onPressReps={
+          props.isReadonly
+            ? undefined
+            : () => {
+                const completesSet = !props.set.set;
+                props.onTap();
+                if (props.trackPower && completesSet) {
+                  setEditing('power');
+                }
+              }
+        }
+        onPressPower={props.isReadonly || !props.trackPower || !props.set.set ? undefined : () => setEditing('power')}
         onPressWeight={
           props.isReadonly
             ? undefined
@@ -139,6 +156,18 @@ export default function PotentialSetCounter(props: PotentialSetCounterProps) {
             }}
           />
         )}
+      </DockedEditor>
+      <DockedEditor
+        open={editing === 'power'}
+        onClose={close}
+        title={t('exercise.power.label')}
+        subtitle={props.editorSubtitle}
+      >
+        <PowerEditor
+          power={props.set.set?.power}
+          placeholder={props.powerPlaceholder}
+          onChange={(power) => props.onUpdatePower?.(power)}
+        />
       </DockedEditor>
     </Holdable>
   );

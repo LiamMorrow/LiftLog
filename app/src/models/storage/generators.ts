@@ -75,6 +75,7 @@ const WeightedExerciseBlueprintGenerator = fc
     supersetWithNext: fc.boolean(),
     notes: fc.string(),
     link: fc.webUrl(),
+    trackPower: fc.boolean(),
   })
   .map((x) => WeightedExerciseBlueprint.empty().with(x));
 
@@ -139,6 +140,7 @@ const RecordedSetGenerator = fc
   .record({
     repsCompleted: fc.integer({ min: 0, max: 100 }),
     completionDateTime: OffsetDateTimeGenerator,
+    power: optional(fc.integer({ min: 0, max: 3000 })),
   })
   .map(RecordedSet.of);
 

@@ -103,6 +103,7 @@ export const recordedExercisesSchema = sqliteTable(
     restFailureMs: integer(),
     supersetWithNext: integer({ mode: 'boolean' }),
     resistance: text().$type<ResistanceJSON>(),
+    trackPower: integer({ mode: 'boolean' }),
     plannedSets: text({ mode: 'json' }).$type<PlannedSetJSON[]>(),
     progression: text({ mode: 'json' }).$type<ProgressionRuleJSON[]>(),
     bestOneRepMaxKg: real(),
@@ -135,6 +136,7 @@ export const weightedSetsSchema = sqliteTable(
     repsCompleted: integer(),
     completedAt: text().$type<OffsetDateTimeJSON>(),
     completedAtMs: integer(),
+    power: integer(),
   },
   (table) => [
     primaryKey({ columns: [table.sessionId, table.exerciseOrd, table.ord] }),

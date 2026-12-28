@@ -160,6 +160,7 @@ export function sessionToRows(session: Session): SessionRows {
         ...restToColumns(blueprint.restBetweenSets),
         supersetWithNext: blueprint.supersetWithNext,
         resistance: blueprint.resistance,
+        trackPower: blueprint.trackPower ?? false,
         plannedSets: blueprint.plannedSets,
         progression: blueprint.progression,
       });
@@ -173,6 +174,7 @@ export function sessionToRows(session: Session): SessionRows {
           repsCompleted: set.set?.repsCompleted ?? null,
           completedAt: set.set?.completionDateTime ?? null,
           completedAtMs: set.set ? toEpochMs(set.set.completionDateTime) : null,
+          power: set.set?.power ?? null,
         }),
       );
       return;
@@ -183,6 +185,7 @@ export function sessionToRows(session: Session): SessionRows {
       ...restToColumns(undefined),
       supersetWithNext: null,
       resistance: null,
+      trackPower: null,
       plannedSets: null,
       progression: null,
     });
@@ -204,6 +207,7 @@ function weightedExerciseFromRows(exercise: RecordedExerciseRow, sets: WeightedS
       restBetweenSets: required(restFromColumns(exercise) ?? null, 'restMinMs'),
       supersetWithNext: required(exercise.supersetWithNext, 'supersetWithNext'),
       resistance: required(exercise.resistance, 'resistance'),
+      trackPower: exercise.trackPower ?? false,
       plannedSets: required(exercise.plannedSets, 'plannedSets'),
       progression: required(exercise.progression, 'progression'),
     },
@@ -213,7 +217,11 @@ function weightedExerciseFromRows(exercise: RecordedExerciseRow, sets: WeightedS
       set:
         set.repsCompleted === null
           ? undefined
-          : { repsCompleted: set.repsCompleted, completionDateTime: required(set.completedAt, 'completedAt') },
+          : {
+              repsCompleted: set.repsCompleted,
+              completionDateTime: required(set.completedAt, 'completedAt'),
+              power: set.power ?? undefined,
+            },
     })),
   };
 }

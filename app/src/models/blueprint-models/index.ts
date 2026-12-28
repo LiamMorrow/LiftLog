@@ -764,6 +764,7 @@ export interface WeightedExerciseBlueprintInit {
   notes?: string;
   link?: string;
   resistance?: Resistance;
+  trackPower?: boolean;
   /** Authoring shorthand for `plannedSets`, projected through {@link plannedSetsOf}. */
   sets?: number;
   repsConfig?: RepsConfig;
@@ -781,9 +782,10 @@ export class WeightedExerciseBlueprint {
     readonly notes: string,
     readonly link: string,
     readonly resistance: Resistance = 'external',
+    readonly trackPower: boolean = false,
   ) {}
 
-  /** Build a blueprint from named fields; preferred over the constructor's eight positional arguments. */
+  /** Build a blueprint from named fields; preferred over the constructor's nine positional arguments. */
   static of(init: WeightedExerciseBlueprintInit = {}): WeightedExerciseBlueprint {
     return new WeightedExerciseBlueprint(
       init.name ?? '',
@@ -794,6 +796,7 @@ export class WeightedExerciseBlueprint {
       init.notes ?? '',
       init.link ?? '',
       init.resistance ?? 'external',
+      init.trackPower ?? false,
     );
   }
 
@@ -811,6 +814,7 @@ export class WeightedExerciseBlueprint {
       json.notes,
       json.link,
       json.resistance,
+      json.trackPower ?? false,
     );
   }
 
@@ -883,7 +887,8 @@ export class WeightedExerciseBlueprint {
       this.supersetWithNext === other.supersetWithNext &&
       this.notes === other.notes &&
       this.link === other.link &&
-      this.resistance === other.resistance
+      this.resistance === other.resistance &&
+      this.trackPower === other.trackPower
     );
   }
 
@@ -898,6 +903,7 @@ export class WeightedExerciseBlueprint {
       notes: this.notes,
       link: this.link,
       resistance: this.resistance,
+      trackPower: this.trackPower,
     };
   }
 
@@ -914,6 +920,7 @@ export class WeightedExerciseBlueprint {
       other.notes ?? this.notes,
       other.link ?? this.link,
       other.resistance ?? this.resistance,
+      other.trackPower ?? this.trackPower,
     );
   }
 }

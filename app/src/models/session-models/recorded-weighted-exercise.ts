@@ -118,7 +118,7 @@ export class RecordedWeightedExercise {
   withRepCount(setIndex: number, reps: number | undefined, time: OffsetDateTime): RecordedWeightedExercise {
     return this.withSet(setIndex, (s) =>
       s.with({
-        set: reps === undefined ? undefined : new RecordedSet(reps, s.set?.completionDateTime ?? time),
+        set: reps === undefined ? undefined : new RecordedSet(reps, s.set?.completionDateTime ?? time, s.set?.power),
       }),
     );
   }
@@ -155,6 +155,10 @@ export class RecordedWeightedExercise {
         set.with({ weight: applied.potentialSets[index]?.weight ?? set.weight }),
       ),
     });
+  }
+
+  withPower(setIndex: number, power: number | undefined): RecordedWeightedExercise {
+    return this.withSet(setIndex, (s) => (s.set ? s.with({ set: s.set.with({ power }) }) : s));
   }
 
   toJSON(): RecordedWeightedExerciseJSON {
@@ -204,6 +208,20 @@ export class RecordedWeightedExercise {
         undefined as Weight | undefined,
       ) ?? new Weight(0, 'kilograms')
     );
+  }
+
+  get maxPower(): number | undefined {
+    const powers = this.potentialSets.map((x) => x.set?.power).filter((x): x is number => x !== undefined);
+    return powers.length ? Math.max(...powers) : undefined;
+  }
+
+  get latestRecordedPower(): number | undefined {
+    let best: PotentialSet | undefined;
+    for (const ps of this.potentialSets) {
+      if (ps.set?.power === undefined) continue;
+      if (!best || ps.set.completionDateTime.isAfter(best.set!.completionDateTime)) best = ps;
+    }
+    return best?.set?.power;
   }
 
   get totalWeightLifted(): Weight {
@@ -280,15 +298,16 @@ export class RecordedSet {
   constructor(
     readonly repsCompleted: number,
     readonly completionDateTime: OffsetDateTime,
+    readonly power?: number,
   ) {}
 
   /** Build a recorded set from named fields. See {@link PotentialSet.of}. */
-  static of(init: { repsCompleted: number; completionDateTime: OffsetDateTime }): RecordedSet {
-    return new RecordedSet(init.repsCompleted, init.completionDateTime);
+  static of(init: { repsCompleted: number; completionDateTime: OffsetDateTime; power?: number }): RecordedSet {
+    return new RecordedSet(init.repsCompleted, init.completionDateTime, init.power);
   }
 
   static fromJSON(json: RecordedSetJSON): RecordedSet {
-    return new RecordedSet(json.repsCompleted, fromOffsetDateTimeJSON(json.completionDateTime));
+    return new RecordedSet(json.repsCompleted, fromOffsetDateTimeJSON(json.completionDateTime), json.power);
   }
 
   equals(other: RecordedSet | undefined): boolean {
@@ -298,13 +317,18 @@ export class RecordedSet {
     if (other === this) {
       return true;
     }
-    return this.repsCompleted === other.repsCompleted && this.completionDateTime.equals(other.completionDateTime);
+    return (
+      this.repsCompleted === other.repsCompleted &&
+      this.completionDateTime.equals(other.completionDateTime) &&
+      this.power === other.power
+    );
   }
 
   with(other: Partial<RecordedSet>): RecordedSet {
     return new RecordedSet(
       'repsCompleted' in other ? other.repsCompleted! : this.repsCompleted,
       'completionDateTime' in other ? other.completionDateTime! : this.completionDateTime,
+      'power' in other ? other.power : this.power,
     );
   }
 
@@ -312,6 +336,7 @@ export class RecordedSet {
     return {
       repsCompleted: this.repsCompleted,
       completionDateTime: toOffsetDateTimeJSON(this.completionDateTime),
+      power: this.power,
     };
   }
 }

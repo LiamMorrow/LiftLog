@@ -973,12 +973,23 @@ var require_validate_schema = __commonJS({
             errors++;
           }
         }
+        if (data.trackPower !== void 0) {
+          if (typeof data.trackPower !== "boolean") {
+            const err19 = { instancePath: instancePath + "/trackPower", schemaPath: "#/properties/trackPower/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+            if (vErrors === null) {
+              vErrors = [err19];
+            } else {
+              vErrors.push(err19);
+            }
+            errors++;
+          }
+        }
       } else {
-        const err19 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err20 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err19];
+          vErrors = [err20];
         } else {
-          vErrors.push(err19);
+          vErrors.push(err20);
         }
         errors++;
       }

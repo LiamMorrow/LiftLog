@@ -134,6 +134,13 @@
       "when": 1794116817386,
       "tag": "0018_session_deload",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797461631901,
+      "tag": "0019_session_power",
+      "breakpoints": true
     }
   ]
 }

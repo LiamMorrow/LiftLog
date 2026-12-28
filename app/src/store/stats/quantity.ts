@@ -26,3 +26,6 @@ export const repsOps: QuantityOps<number> = {
   isGreaterThan: (a, b) => a > b,
   equals: (a, b) => a === b,
 };
+
+/** Watts add and compare as plain numbers; named apart from reps so a call site says which axis it feeds. */
+export const powerOps: QuantityOps<number> = repsOps;

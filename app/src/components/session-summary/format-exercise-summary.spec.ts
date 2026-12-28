@@ -13,7 +13,7 @@ const filled = { isFilled: true, showWeight: true, bodyweightLabel: 'BW' };
 
 /** Every set is seeded with the plan's target, which is what building a session does. */
 function exerciseOf(
-  sets: { reps: number | undefined; weight: number | Weight }[],
+  sets: { reps: number | undefined; weight: number | Weight; power?: number }[],
   blueprint = makeWeightedBlueprint(),
 ) {
   return new RecordedWeightedExercise(
@@ -21,7 +21,9 @@ function exerciseOf(
     sets.map((set, index) =>
       PotentialSet.of({
         set:
-          set.reps === undefined ? undefined : RecordedSet.of({ repsCompleted: set.reps, completionDateTime: tick() }),
+          set.reps === undefined
+            ? undefined
+            : RecordedSet.of({ repsCompleted: set.reps, completionDateTime: tick(), power: set.power }),
         weight: set.weight instanceof Weight ? set.weight : new Weight(set.weight, 'kilograms'),
         target: blueprint.repsTargetForSet(index),
       }),
@@ -79,6 +81,16 @@ describe('formatExerciseSummary', () => {
     ]);
 
     expect(formatExerciseSummary(exercise, filled)).toBe('2 × 12');
+  });
+
+  it('appends the best power reading when any set recorded one', () => {
+    const exercise = exerciseOf([
+      { reps: 12, weight: 60, power: 250 },
+      { reps: 12, weight: 60, power: 312 },
+      { reps: 12, weight: 60 },
+    ]);
+
+    expect(formatExerciseSummary(exercise, filled)).toBe('3 × 12 @ 60kg · 312 W');
   });
 
   it('ignores sets that were never completed', () => {

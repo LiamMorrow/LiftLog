@@ -98,6 +98,9 @@ export default function WeightedExercise(props: WeightedExerciseProps) {
             hasRemainingSets={recordedExercise.potentialSets.some((s) => !s.set)}
             toStartNext={props.toStartNext && setToStartNext === index && !props.isReadonly}
             resistance={recordedExercise.blueprint.resistance}
+            trackPower={recordedExercise.blueprint.trackPower}
+            powerPlaceholder={recordedExercise.latestRecordedPower}
+            onUpdatePower={(power) => updateExercise((ex) => ex.withPower(index, power))}
             weightIncrement={recordedExercise.blueprint.weightIncrement}
           />
         ))}

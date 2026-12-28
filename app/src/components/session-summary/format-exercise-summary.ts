@@ -21,9 +21,12 @@ export function formatExerciseSummary(
     // An exercise with no load has nothing to say about one.
     const showWeight = options.showWeight && exercise.tracksResistance;
     const label = options.bodyweightLabel;
-    return options.isFilled
+    const summary = options.isFilled
       ? formatRuns(filledRuns(exercise, showWeight, usesBodyweight, label))
       : formatPlanned(exercise, showWeight, usesBodyweight, label);
+    // Watts are a per-set peak, so one line carries the best of them rather than one per run.
+    const maxPower = options.isFilled ? exercise.maxPower : undefined;
+    return maxPower === undefined ? summary : `${summary} · ${maxPower} W`;
   }
 
   const sets = options.isFilled
