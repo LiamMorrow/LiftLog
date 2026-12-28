@@ -19,6 +19,8 @@ work to find the docs relevant to your area, and update it whenever you add, rem
 - [Storybook.md](./Storybook.md) - on-device Storybook for the foundation components: how to run it, where
   stories live, and the generated `storybook.requires.ts`.
 
+- [Releasing.md](./Releasing.md) - how a release gets to the App Store and Google Play: the release workflows, uploading store screenshots,
+  the separate workflow that submits to review and promotes to production, and replacing the iOS signing certificate.
 - [TechDebt.md](./TechDebt.md) - the ledger of workarounds for bugs in dependencies: where each lives, why, when
   it can be removed, and how to check removing it is safe. Read the ledger before upgrading a dependency.
 

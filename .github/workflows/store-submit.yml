@@ -1,0 +1,79 @@
+name: Submit to stores
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Version to submit (e.g., 1.0.0). Run the release workflows for this version first"
+        required: true
+        type: string
+      platform:
+        description: "Stores to submit to"
+        required: true
+        type: choice
+        options:
+          - both
+          - ios
+          - android
+      release_after_approval:
+        description: "iOS: release as soon as Apple approves the version"
+        required: true
+        default: true
+        type: boolean
+      rollout:
+        description: "Android: share of users who get the update"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "0.5"
+          - "0.2"
+          - "0.1"
+
+permissions:
+  contents: read
+
+concurrency: store-listing
+
+jobs:
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: fastlane
+      - name: Submit to App Review
+        working-directory: fastlane
+        env:
+          APPSTORE_CONNECT_API_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_CONNECT_API_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_CONNECT_API_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          VERSION: ${{ inputs.version_code }}
+          RELEASE_AFTER_APPROVAL: ${{ inputs.release_after_approval }}
+        run: bundle exec fastlane ios submit version:"$VERSION" release_after_approval:"$RELEASE_AFTER_APPROVAL"
+
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: fastlane
+      - name: Promote to production
+        working-directory: fastlane
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION: ${{ inputs.version_code }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: bundle exec fastlane android submit version:"$VERSION" rollout:"$ROLLOUT"

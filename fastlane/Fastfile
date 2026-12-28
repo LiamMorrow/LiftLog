@@ -1,0 +1,182 @@
+require "fileutils"
+require "tmpdir"
+
+skip_docs
+
+STORE_SCREENSHOTS = File.expand_path("../assets/store-screenshots", __dir__)
+PLAY_STORE_LANGUAGE = "en-AU"
+XCODE_PROJECT = File.expand_path("../app/ios/LiftLog.xcodeproj", __dir__)
+
+platform :ios do
+  desc "Sign release builds with the stored distribution certificate. Only for CI"
+  lane :setup_signing do
+    connect_to_app_store
+    setup_ci(timeout: 0)
+    Dir.mktmpdir do |folder|
+      certificate = File.join(folder, "distribution.p12")
+      File.binwrite(certificate, ENV.fetch("APPLE_DISTRIBUTION_CERT_P12_BASE64").unpack1("m"))
+      import_certificate(
+        certificate_path: certificate,
+        certificate_password: ENV.fetch("APPLE_DISTRIBUTION_CERT_PASS"),
+        keychain_name: ENV.fetch("MATCH_KEYCHAIN_NAME"),
+        keychain_password: ENV.fetch("MATCH_KEYCHAIN_PASSWORD")
+      )
+    end
+    get_provisioning_profile(provisioning_name: "LiftLog App Store CI", output_path: Dir.tmpdir)
+    profile_name = lane_context[SharedValues::SIGH_NAME]
+    update_code_signing_settings(
+      path: XCODE_PROJECT,
+      targets: ["LiftLog"],
+      build_configurations: ["Release"],
+      use_automatic_signing: false,
+      team_id: ENV.fetch("APPLE_TEAM_ID"),
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile_name
+    )
+    File.write(ENV.fetch("GITHUB_ENV"), "PROVISIONING_PROFILE_NAME=#{profile_name}\n", mode: "a")
+  end
+
+  desc "Create the App Store version and set its release notes, without submitting the version"
+  lane :prepare_version do |options|
+    connect_to_app_store
+    Dir.mktmpdir do |empty_folder|
+      deliver(
+        app_version: require_option(options, :version),
+        release_notes: { "default" => ENV.fetch("RELEASE_NOTES") },
+        metadata_path: empty_folder,
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        run_precheck_before_submit: false,
+        submit_for_review: false,
+        force: true
+      )
+    end
+  end
+
+  desc "Replace the screenshots of an App Store version that is not released yet"
+  lane :screenshots do |options|
+    connect_to_app_store
+    version = require_unreleased_version(options)
+    Dir.mktmpdir do |folder|
+      copy_screenshots(%w[iphone iphone-duo ipad], File.join(folder, app_store_primary_language))
+      deliver(
+        app_version: version,
+        skip_app_version_update: true,
+        screenshots_path: folder,
+        overwrite_screenshots: true,
+        skip_binary_upload: true,
+        skip_metadata: true,
+        run_precheck_before_submit: false,
+        submit_for_review: false,
+        force: true
+      )
+    end
+  end
+
+  desc "Submit the latest build of a version to App Review"
+  lane :submit do |options|
+    connect_to_app_store
+    version = require_unreleased_version(options)
+    Dir.mktmpdir do |empty_folder|
+      deliver(
+        app_version: version,
+        skip_app_version_update: true,
+        metadata_path: empty_folder,
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        precheck_include_in_app_purchases: false,
+        submit_for_review: true,
+        automatic_release: options.fetch(:release_after_approval),
+        force: true
+      )
+    end
+  end
+end
+
+platform :android do
+  desc "Replace the phone screenshots on Google Play"
+  lane :screenshots do |options|
+    Dir.mktmpdir do |folder|
+      copy_screenshots(%w[android], File.join(folder, PLAY_STORE_LANGUAGE, "images", "phoneScreenshots"))
+      supply(
+        json_key_data: ENV.fetch("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"),
+        metadata_path: folder,
+        sync_image_upload: true,
+        skip_upload_apk: true,
+        skip_upload_aab: true,
+        skip_upload_metadata: true,
+        skip_upload_changelogs: true,
+        skip_upload_images: true,
+        validate_only: options.fetch(:validate_only, false)
+      )
+    end
+  end
+
+  desc "Promote a version from the internal track to production"
+  lane :submit do |options|
+    version = require_option(options, :version)
+    json_key_data = ENV.fetch("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON")
+    internal_releases = google_play_track_release_names(track: "internal", json_key_data: json_key_data)
+    unless internal_releases.any? { |name| name.to_s.match?(/(?<![\d.])#{Regexp.escape(version)}(?![\d.])/) }
+      UI.user_error!("Version #{version} is not on the internal track. The track has: #{internal_releases.join(', ')}")
+    end
+
+    rollout = options.fetch(:rollout, "1").to_s
+    supply(
+      json_key_data: json_key_data,
+      track: "internal",
+      track_promote_to: "production",
+      rollout: rollout.to_f < 1 ? rollout : nil,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end
+
+def require_option(options, name)
+  value = options[name].to_s
+  UI.user_error!("Pass #{name}:<value>") if value.empty?
+  value
+end
+
+def connect_to_app_store
+  app_store_connect_api_key(
+    key_id: ENV.fetch("APPSTORE_CONNECT_API_KEY_ID"),
+    issuer_id: ENV.fetch("APPSTORE_CONNECT_API_ISSUER_ID"),
+    key_content: ENV.fetch("APPSTORE_CONNECT_API_KEY")
+  )
+end
+
+def app_store_app
+  Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+end
+
+def app_store_primary_language
+  app_store_app.primary_locale
+end
+
+def unreleased_app_store_version
+  app_store_app.get_edit_app_store_version&.version_string
+end
+
+def require_unreleased_version(options)
+  version = require_option(options, :version)
+  unreleased_version = unreleased_app_store_version
+  if version != unreleased_version
+    UI.user_error!("Version #{version} is not open for changes in App Store Connect. The open version is: #{unreleased_version || 'missing'}")
+  end
+  version
+end
+
+def copy_screenshots(devices, destination)
+  FileUtils.mkdir_p(destination)
+  devices.each do |device|
+    images = Dir[File.join(STORE_SCREENSHOTS, device, "*.png")]
+    UI.user_error!("No screenshots found for #{device}. Run scripts/render-store-screenshots.ts") if images.empty?
+    images.each { |image| FileUtils.cp(image, File.join(destination, "#{device}-#{File.basename(image)}")) }
+  end
+end

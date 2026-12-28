@@ -1,0 +1,67 @@
+name: Upload store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Stores to upload to"
+        required: true
+        type: choice
+        options:
+          - both
+          - ios
+          - android
+      version_code:
+        description: "iOS: the App Store version to update (e.g., 1.0.0). The version must not be released yet"
+        required: false
+        type: string
+      validate_only:
+        description: "Android: check the upload without changing the store listing"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency: store-listing
+
+jobs:
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: fastlane
+      - name: Upload screenshots to App Store Connect
+        working-directory: fastlane
+        env:
+          APPSTORE_CONNECT_API_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_CONNECT_API_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_CONNECT_API_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          VERSION: ${{ inputs.version_code }}
+        run: bundle exec fastlane ios screenshots version:"$VERSION"
+
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: fastlane
+      - name: Upload screenshots to Google Play
+        working-directory: fastlane
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+        run: bundle exec fastlane android screenshots validate_only:"$VALIDATE_ONLY"

@@ -1,3 +1,25 @@
+# Signing certificate
+#
+# This workflow signs the app with an Apple Distribution certificate from the repository secrets. The certificate lasts one year.
+# The current certificate expires on 28 December 2027. Update this date when you replace the certificate.
+#
+# When the "Set up signing" step fails, the certificate has probably expired. To replace the certificate:
+#
+# 1. In Xcode, open Settings > Accounts > Manage Certificates, and add an Apple Distribution certificate.
+#    Apple limits the number of certificates. Delete an old one at https://developer.apple.com/account/resources/certificates
+#    if Xcode can't add another.
+# 2. In Keychain Access, open the "My Certificates" tab. The .p12 format is greyed out in the "All Items" tab.
+# 3. Right-click the new Apple Distribution certificate, choose Export, pick the .p12 format, and set a password.
+# 4. Update the secrets. The second command asks for the password:
+#
+#      base64 -i Certificates.p12 | gh secret set APPLE_DISTRIBUTION_CERT_P12_BASE64 --repo LiamMorrow/LiftLog
+#      gh secret set APPLE_DISTRIBUTION_CERT_PASS --repo LiamMorrow/LiftLog
+#
+# 5. Save the .p12 file and the password in a password manager, and delete the exported file.
+#
+# Provisioning profiles need no work. fastlane fetches the profile for the certificate, or creates the profile if it is missing.
+# Don't switch to automatic signing. Each run would create another certificate, until Apple's limit blocks the release.
+
 name: Release iOS
 
 on:
@@ -24,7 +46,7 @@ jobs:
     runs-on: macos-26
 
     env:
-      # App Store Connect API auth (required for automatic signing)
+      # App Store Connect API auth (fetches the provisioning profile and sets the release notes)
       APPSTORE_CONNECT_API_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       APPSTORE_CONNECT_API_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
       APPSTORE_CONNECT_API_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
@@ -74,6 +96,21 @@ jobs:
         run: npm run prebuild
         working-directory: ./app
 
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: fastlane
+
+      - name: Set up signing
+        working-directory: fastlane
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_DISTRIBUTION_CERT_P12_BASE64: ${{ secrets.APPLE_DISTRIBUTION_CERT_P12_BASE64 }}
+          APPLE_DISTRIBUTION_CERT_PASS: ${{ secrets.APPLE_DISTRIBUTION_CERT_PASS }}
+        run: bundle exec fastlane ios setup_signing
+
       - name: Build JS bundle (optional)
         working-directory: ./app
         run: npx expo export --platform ios || echo "Skipped"
@@ -84,12 +121,7 @@ jobs:
           cd ios
           pod install
 
-      - name: Create App Store Connect API key file
-        run: |
-          mkdir -p ~/private_keys
-          echo "$APPSTORE_CONNECT_API_KEY" > ~/private_keys/AuthKey_${APPSTORE_CONNECT_API_KEY_ID}.p8
-
-      - name: Generate exportOptions.plist (automatic signing)
+      - name: Generate exportOptions.plist
         working-directory: ./app
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -104,7 +136,14 @@ jobs:
             <key>teamID</key>
             <string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key>
-            <string>automatic</string>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.limajuice.liftlog</key>
+              <string>${PROVISIONING_PROFILE_NAME}</string>
+            </dict>
             <key>destination</key>
             <string>export</string>
             <key>stripSwiftSymbols</key>
@@ -115,7 +154,7 @@ jobs:
           </plist>
           EOF
 
-      - name: Archive iOS app (automatic signing)
+      - name: Archive iOS app
         working-directory: ./app
         env:
           DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -129,10 +168,6 @@ jobs:
             -sdk iphoneos \
             -configuration Release \
             -archivePath "${PWD}/ios/build/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${APPSTORE_CONNECT_API_KEY_ID}.p8 \
-            -authenticationKeyID ${APPSTORE_CONNECT_API_KEY_ID} \
-            -authenticationKeyIssuerID ${APPSTORE_CONNECT_API_ISSUER_ID} \
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
             APP_DISPLAY_VERSION="$APP_DISPLAY_VERSION" \
             APP_VERSION="$APP_VERSION"
@@ -143,11 +178,7 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath "${PWD}/ios/build/App.xcarchive" \
             -exportOptionsPlist exportOptions.plist \
-            -exportPath "${PWD}/ios/build/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${APPSTORE_CONNECT_API_KEY_ID}.p8 \
-            -authenticationKeyID ${APPSTORE_CONNECT_API_KEY_ID} \
-            -authenticationKeyIssuerID ${APPSTORE_CONNECT_API_ISSUER_ID}
+            -exportPath "${PWD}/ios/build/export"
 
       - name: Upload to App Store Connect
         env:
@@ -160,3 +191,10 @@ jobs:
             -t ios \
             -u "$APPLE_UPLOAD_USER" \
             -p "@env:APPLE_UPLOAD_PASS"
+
+      - name: Set the App Store release notes
+        working-directory: fastlane
+        env:
+          VERSION: ${{ inputs.version_code }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: bundle exec fastlane ios prepare_version version:"$VERSION"
