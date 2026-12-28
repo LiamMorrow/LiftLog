@@ -1,5 +1,6 @@
 import { NativeButton } from '@/components/foundation/native-button';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { useDistanceToScreenBottom } from '@/hooks/useDistanceToScreenBottom';
 import { useTranslate } from '@tolgee/react';
 import {
   Children,
@@ -9,7 +10,6 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -25,7 +25,6 @@ import {
   useAnimatedValue,
   useWindowDimensions,
   View,
-  type ViewInstance,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -108,8 +107,7 @@ function EditDockOverlay() {
   const entry = useSyncExternalStore(store?.subscribe ?? noSubscribe, () => store?.get());
   const { colors } = useAppTheme();
   const { t } = useTranslate();
-  const host = useRef<ViewInstance>(null);
-  const [distanceToScreenBottom, setDistanceToScreenBottom] = useState(0);
+  const { ref, onLayout, distanceToScreenBottom } = useDistanceToScreenBottom();
   const isOpen = entry !== undefined;
 
   useFocusEffect(disableKeyboardWindowPan);
@@ -133,13 +131,6 @@ function EditDockOverlay() {
     const subscription = Keyboard.addListener('keyboardDidHide', entry.close);
     return () => subscription.remove();
   }, [entry]);
-
-  // The keyboard's height counts from the bottom of the screen, which can sit below the page: under the safe
-  // area on iOS, under the tab and navigation bars on Android.
-  const measureDistanceToScreenBottom = () =>
-    host.current?.measureInWindow((_x, y, _width, height) =>
-      setDistanceToScreenBottom(Math.max(0, Dimensions.get('screen').height - (y + height))),
-    );
 
   const keyboard = useReanimatedKeyboardAnimation();
   const insets = useSafeAreaInsets();
@@ -183,8 +174,8 @@ function EditDockOverlay() {
 
   return (
     <View
-      ref={host}
-      onLayout={measureDistanceToScreenBottom}
+      ref={ref}
+      onLayout={onLayout}
       style={[StyleSheet.absoluteFill, { pointerEvents: isOpen ? 'box-none' : 'none' }]}
       accessibilityViewIsModal={isOpen}
       onAccessibilityEscape={() => {

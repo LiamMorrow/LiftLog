@@ -140,7 +140,7 @@ function History() {
         testID="history-list"
         maintainVisibleContentPosition={false}
         data={visibleSessions}
-        extraData={personalRecords}
+        extraData={[personalRecords, colors.primary]}
         keyExtractor={(session) => session.id}
         onScroll={handleScroll}
         contentContainerStyle={{

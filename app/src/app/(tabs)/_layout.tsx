@@ -3,19 +3,29 @@ import { useAppSelector } from '@/store';
 import { selectIncomingFriendRequestCount } from '@/store/feed';
 import { useTranslate } from '@tolgee/react';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 export default function TabsLayout() {
   const { t } = useTranslate();
   const { colors } = useAppTheme();
   const friendRequestCount = useAppSelector(selectIncomingFriendRequestCount);
   const showFeed = useAppSelector((x) => x.settings.showFeed);
+
+  const itemColors = Platform.select({
+    ios: { iconColor: colors.onSurfaceVariant, tintColor: colors.primary },
+    default: {
+      iconColor: { default: colors.onSurfaceVariant, selected: colors.onSecondaryContainer },
+      labelStyle: { default: { color: colors.onSurfaceVariant }, selected: { color: colors.secondary } },
+    },
+  });
+
   return (
     <NativeTabs
       indicatorColor={colors.secondaryContainer}
       rippleColor={colors.onSecondaryContainer + '1A'}
       backgroundColor={colors.surfaceContainer}
       labelVisibilityMode="labeled"
-      iconColor={colors.onSurfaceVariant}
+      {...itemColors}
     >
       <NativeTabs.Trigger name="(session)">
         <NativeTabs.Trigger.Label>{t('workout.workout.label')}</NativeTabs.Trigger.Label>

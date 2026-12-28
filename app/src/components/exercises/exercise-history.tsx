@@ -1,5 +1,6 @@
 import { AppText } from '@/components/foundation/app-text';
 import { ExerciseHistoryList } from '@/components/exercises/exercise-history-list';
+import { SheetHandle } from '@/components/layout/sheet-handle';
 import { spacing } from '@/hooks/useAppTheme';
 import { ExerciseBlueprint, MovementKey } from '@liftlog/models/blueprint-models';
 import { readExerciseHistory } from '@liftlog/database/sessions';
@@ -16,11 +17,8 @@ export function ExerciseHistory(props: { movementKey: MovementKey; exerciseName:
 
   return (
     <SafeAreaView edges={{ left: 'additive', right: 'additive', top: 'off', bottom: 'off' }} style={{ flex: 1 }}>
-      <AppText
-        variant="titleLarge"
-        numberOfLines={1}
-        style={{ paddingHorizontal: spacing.pageHorizontalMargin, paddingTop: spacing.pageVerticalMargin }}
-      >
+      <SheetHandle />
+      <AppText variant="titleLarge" numberOfLines={1} style={{ paddingHorizontal: spacing.pageHorizontalMargin }}>
         {props.exerciseName}
       </AppText>
       <ExerciseHistoryList

@@ -49,7 +49,7 @@ Not all parts are required, but **order matters**.
 
 ```json
 "setup.welcome.get_started": "Get started"
-"setup.welcome.opensource.title": "Open Source"
+"setup.welcome.opensource.title": "Open source"
 "workout.finish.confirm.body": "You have not filled out all exercises."
 ```
 

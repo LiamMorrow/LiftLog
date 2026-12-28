@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import { openUrl } from '@/utils/open-url';
 import Menu, { MenuItem } from '@/components/foundation/menu';
 import { useTranslate } from '@tolgee/react';
-import { useConfirm } from '@/hooks/useConfirm';
 import ExerciseNotesDisplay from '@/components/workout/exercise-notes-display';
 import RecordedExerciseNotesEditor from '@/components/workout/recorded-exercise-notes-editor';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
@@ -46,7 +45,6 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
   const { push } = useRouter();
   const { recordedExercise } = props;
   const [notesDialogOpen, setNotesDialogOpen] = useState(false);
-  const confirm = useConfirm();
   const showStats = recordedExercise instanceof RecordedWeightedExercise;
   const showPrevious = () => {
     push(getExerciseHistoryHref(recordedExercise.blueprint), { withAnchor: true });
@@ -143,14 +141,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
             label: t('generic.remove.button'),
             icon: Delete,
             systemImage: 'trash',
-            onPress: () =>
-              confirm({
-                title: t('exercise.remove.confirm.title'),
-                message: t('exercise.remove.confirm.body'),
-                okText: t('generic.remove.button'),
-                destructive: true,
-                onOk: onRemoveExercise,
-              }),
+            onPress: onRemoveExercise,
           },
           ...(props.recordedExercise.blueprint.link
             ? [

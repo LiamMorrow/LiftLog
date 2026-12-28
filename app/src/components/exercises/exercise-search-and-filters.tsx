@@ -72,11 +72,11 @@ export default function ExerciseSearchAndFilters({
             onPress={() => setFiltersExpanded(!filtersExpanded)}
           />
         </View>
-        <CardContent>
-          <AccordionItem isExpanded={filtersExpanded}>
+        <AccordionItem isExpanded={filtersExpanded}>
+          <CardContent>
             <ExerciseMuscleSelector muscles={muscleFilters} onChange={setMuscleFilters} />
-          </AccordionItem>
-        </CardContent>
+          </CardContent>
+        </AccordionItem>
       </Card>
     </View>
   );

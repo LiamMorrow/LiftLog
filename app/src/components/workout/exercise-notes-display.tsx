@@ -22,7 +22,9 @@ export default function ExerciseNotesDisplay(props: ExerciseNotesDisplayProps) {
   const notes = props.exercise.notes ?? '';
   const showPlanNotes = useAppSelector((x) => x.settings.showPlanNotesInWorkout);
   const blueprintNotes = showPlanNotes ? (props.exercise.blueprint.notes ?? '') : '';
-  const previousNotes = props.previousExercise?.notes ? 'Last time: ' + props.previousExercise.notes : '';
+  const previousNotes = props.previousExercise?.notes
+    ? t('workout.previous_notes.label', { notes: props.previousExercise.notes })
+    : '';
   const [expanded, setExpanded] = useState(expandByDefault);
   const [maxNumberOfLines, setMaxNumberOfLines] = useState(expandByDefault ? undefined : 1);
   const iconButtonHeight = 40;

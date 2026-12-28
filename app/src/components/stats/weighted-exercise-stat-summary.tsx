@@ -39,7 +39,8 @@ export function WeightedExerciseStatSummary({
               {formatWeight(exerciseStats.totalVolumeStatistics.totalValue, 0)}
             </AppText>
             <AppText variant="bodySmall">
-              1RM: {formatWeight(exerciseStats.max1RMPerSessionStatistics.currentValue, 0)}
+              {t('stats.exercise.1rm_progress.title')}:{' '}
+              {formatWeight(exerciseStats.max1RMPerSessionStatistics.currentValue, 0)}
             </AppText>
           </View>
         </View>

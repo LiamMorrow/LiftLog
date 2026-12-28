@@ -161,7 +161,7 @@ function FeedProfile({ identity }: { identity: FeedIdentity }) {
                 onPress={() => {
                   dispatch(
                     shareString({
-                      title: 'Share feed profile',
+                      title: t('feed.share_link.row'),
                       value: t('feed.share_link.message', { link: shareUrl }),
                     }),
                   );

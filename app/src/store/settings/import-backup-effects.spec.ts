@@ -42,7 +42,7 @@ describe('import-backup-effects', () => {
     expect(dispatchedImport.payload.feed).toBeUndefined();
     expect(Object.values(dispatchedImport.payload.programs)).toHaveLength(13);
     expect(Object.values(dispatchedImport.payload.exercises ?? {})).toHaveLength(962);
-    expect(dispatchedImport.payload.successMessage).toBe('Restore complete!');
+    expect(dispatchedImport.payload.successMessage).toBe('backup.restore_complete.message');
   });
 
   it('dispatches a valid import when it is a proto', async () => {
@@ -66,7 +66,7 @@ describe('import-backup-effects', () => {
     expect(dispatchedImport.payload.workouts).toHaveLength(85);
     expect(dispatchedImport.payload.feed).toBeUndefined();
     expect(Object.values(dispatchedImport.payload.programs)).toHaveLength(0);
-    expect(dispatchedImport.payload.successMessage).toBe('Restore complete!');
+    expect(dispatchedImport.payload.successMessage).toBe('backup.restore_complete.message');
   });
   it('dispatches the appropriate actions when importing', async () => {
     const testBed = createAddEffectTestBed({
@@ -103,7 +103,7 @@ describe('import-backup-effects', () => {
         programs: mockPrograms,
         exercises: mockExercises,
         feed: mockFeed,
-        successMessage: 'Restore complete!',
+        successMessage: 'backup.restore_complete.message',
       }),
     );
 
@@ -112,7 +112,7 @@ describe('import-backup-effects', () => {
     );
     expect(testBed.getDispatchedAction(upsertSavedPlans).payload).toBe(mockPrograms);
     expect(testBed.getDispatchedAction(upsertExercises).payload).toBe(mockExercises);
-    expect(testBed.getDispatchedAction(showSnackbar).payload.text).toBe('Restore complete!');
+    expect(testBed.getDispatchedAction(showSnackbar).payload.text).toBe('backup.restore_complete.message');
     expect(testBed.getDispatchedAction(beginFeedImport).payload).toBe(mockFeed);
   });
 
@@ -170,7 +170,7 @@ describe('import-backup-effects', () => {
         workouts: [],
         programs: {},
         feed: undefined,
-        successMessage: 'Restore complete!',
+        successMessage: 'backup.restore_complete.message',
       }),
     );
 

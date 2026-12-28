@@ -28,6 +28,7 @@ interface SharedItemProps {
 }
 
 function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgramBlueprint }) {
+  const { t } = useTranslate();
   const program = sharedItem.programBlueprint;
   const preferredWeightUnit = usePreferredWeightUnit();
 
@@ -42,7 +43,9 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
       <View>
         <AppText variant="titleLarge">{program.name}</AppText>
         <AppText variant="bodyMedium" style={{ opacity: 0.7 }}>
-          {program.sessions.length} {program.sessions.length === 1 ? 'workout' : 'workouts'}
+          {t(program.sessions.length === 1 ? 'plan.summary.workout' : 'plan.summary.workouts', {
+            count: program.sessions.length,
+          })}
         </AppText>
       </View>
 
@@ -91,7 +94,7 @@ function SharedProgramBlueprintActions({ sharedItem }: { sharedItem: SharedProgr
     });
     dispatch(
       showSnackbar({
-        text: `"${program.name}" saved to your plans`,
+        text: t('plan.saved_to_plans.message', { name: program.name }),
       }),
     );
   };
@@ -173,7 +176,9 @@ export default function SharedItemComponent({ sharedItem }: SharedItemProps) {
   // Fallback for future shared item types
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <AppText variant="bodyLarge">Unsupported shared item type</AppText>
+      <AppText variant="bodyLarge">
+        <T keyName="feed.shared_item.unsupported.message" />
+      </AppText>
     </View>
   );
 }

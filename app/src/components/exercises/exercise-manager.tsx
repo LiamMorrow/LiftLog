@@ -110,7 +110,7 @@ export default function ExerciseManager() {
       updateExercise({
         id: newId,
         exercise: {
-          name: 'New exercise',
+          name: t('exercise.new_default_name.label'),
           category: '',
           equipment: null,
           force: null,

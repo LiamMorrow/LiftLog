@@ -1,6 +1,8 @@
+import GroupIcon from '@expo/material-symbols/group.xml';
 import QrCodeIcon from '@expo/material-symbols/qr_code.xml';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { useConfirm } from '@/hooks/useConfirm';
+import EmptyInfo from '@/components/foundation/empty-info';
 import Menu from '@/components/foundation/menu';
 import { PersonRow } from '@/components/feed/person-row';
 import { AppText } from '@/components/foundation/app-text';
@@ -82,6 +84,11 @@ export function FeedFriends() {
         dispatch(fetchInboxItems({ fromUserAction: true }));
       }}
       ListHeaderComponent={<ShareProfileRows />}
+      ListEmptyComponent={
+        <EmptyInfo icon={GroupIcon} systemImage="person.2" style={{ marginTop: spacing[8] }}>
+          {t('feed.no_friends.message')}
+        </EmptyInfo>
+      }
       refreshing={fetchingFeedItems}
       onScroll={handleScroll}
       data={rows}
@@ -140,7 +147,7 @@ function ShareProfileRows() {
         onPress={() => {
           dispatch(
             shareString({
-              title: 'Share feed profile',
+              title: t('feed.share_link.row'),
               value: t('feed.share_link.message', { link: getFeedShareUrl(identity) }),
             }),
           );

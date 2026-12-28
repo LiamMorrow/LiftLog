@@ -191,7 +191,7 @@ export default function SettingsPageIndex() {
           onPress={() =>
             confirm({
               title: t('settings.app_info.title'),
-              message: `LiftLog is an entirely open source app, licensed under the AGPL-3.0 license.\n\nLiftLog is currently version ${appVersion}`,
+              message: t('settings.app_info.body', { version: appVersion }),
               okText: 'GitHub',
               cancelText: t('generic.close.button'),
               onOk: () => openUrl('https://github.com/LiamMorrow/LiftLog'),

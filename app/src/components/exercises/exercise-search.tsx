@@ -71,9 +71,10 @@ export function ExerciseSearch(props: { requestId: string; exerciseName: string 
 }
 
 function ExerciseIdSearchListItem(props: { exerciseId: string; onPress: (exercise: ExerciseDescriptor) => void }) {
+  const { t } = useTranslate();
   const exercise = useAppSelectorWithArg(selectExerciseById, props.exerciseId);
   if (!exercise) {
-    return <ListItem title={'Unknown'} />;
+    return <ListItem title={t('exercise.unknown.label')} />;
   }
   return <ListItem title={exercise.name} onPress={() => props.onPress(exercise)} />;
 }
@@ -82,6 +83,7 @@ function SuggestedExerciseSearchListItem(props: {
   exercise: ExerciseDescriptor;
   onPress: (exercise: ExerciseDescriptor) => void;
 }) {
+  const { t } = useTranslate();
   const dispatch = useDispatch();
   return (
     <View style={{ padding: spacing.pageHorizontalMargin }}>
@@ -89,7 +91,7 @@ function SuggestedExerciseSearchListItem(props: {
         variant="outlined"
         icon={AddIcon}
         systemImage="plus"
-        label={`Add ${props.exercise.name}`}
+        label={t('exercise.add_named.button', { name: props.exercise.name })}
         onPress={() => {
           dispatch(updateExercise({ id: uuid(), exercise: props.exercise }));
           props.onPress(props.exercise);

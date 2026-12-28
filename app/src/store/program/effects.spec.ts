@@ -120,7 +120,11 @@ describe('program effects', () => {
       });
 
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState({ 'id-1': prog }, 'id-1'));
@@ -133,7 +137,11 @@ describe('program effects', () => {
 
     it('fetches upcoming sessions once hydrated', async () => {
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState({}, ''));
@@ -146,7 +154,11 @@ describe('program effects', () => {
 
     it('creates an empty program when DB is empty', async () => {
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState());
@@ -156,7 +168,7 @@ describe('program effects', () => {
       const action = testBed.getDispatchedAction(setSavedPlans);
       expect(Object.keys(action.payload)).toHaveLength(1);
       const [prog] = Object.values(action.payload);
-      expect((prog as ProgramBlueprint).name).toBe('My Plan');
+      expect((prog as ProgramBlueprint).name).toBe('plan.first_plan_name.label');
     });
 
     it('dispatches setActivePlan with the active row id', async () => {
@@ -168,7 +180,11 @@ describe('program effects', () => {
       });
 
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState({ 'active-id': prog }, 'active-id'));
@@ -188,7 +204,11 @@ describe('program effects', () => {
       });
 
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState({ 'only-id': prog }, 'only-id'));
@@ -207,7 +227,11 @@ describe('program effects', () => {
       });
 
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState({ 'id-1': makeProgram() }, 'id-1'));
@@ -222,7 +246,7 @@ describe('program effects', () => {
       const kvStore = makeKvStore({});
 
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: kvStore },
+        services: { tolgee: { t: (key: string) => key }, db, keyValueStore: kvStore },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState());
@@ -236,7 +260,11 @@ describe('program effects', () => {
 
     it('does not re-save built-in programs when storage flag is already set', async () => {
       const testBed = createAddEffectTestBed({
-        services: { db, keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }) },
+        services: {
+          tolgee: { t: (key: string) => key },
+          db,
+          keyValueStore: makeKvStore({ hasSavedDefaultPlans2: 'true' }),
+        },
       });
       applyProgramEffects(testBed.addEffect);
       testBed.setState(makeProgramState());

@@ -62,7 +62,7 @@ function makeSession(exercises: RecordedWeightedExercise[] | ReturnType<typeof m
 function makeFileExportService(): MockedObject<FileExportService> {
   return {
     exportBytes: vi.fn().mockResolvedValue(undefined),
-  };
+  } as unknown as MockedObject<FileExportService>;
 }
 
 describe('export-plaintext-effects', () => {

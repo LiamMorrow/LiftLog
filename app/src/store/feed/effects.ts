@@ -163,9 +163,7 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
       if (current && current.id !== action.payload.identity.id) {
         const result = await feedIdentityService.deleteFeedIdentityAsync(current);
         if (result.isError() && result.error.type !== ApiErrorType.NotFound) {
-          dispatch(
-            feedApiError({ message: 'Failed to replace the current feed account', error: result.error, action }),
-          );
+          dispatch(feedApiError({ messageKey: 'feed.error.replace_account.message', error: result.error, action }));
           return;
         }
       }
@@ -294,12 +292,12 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
     await db.delete(feedUnpublishedSessionsSchema).where(eq(feedUnpublishedSessionsSchema.sessionId, action.payload));
   });
 
-  addEffect(feedApiError, async (action, { dispatch, extra: { logger } }) => {
+  addEffect(feedApiError, async (action, { dispatch, extra: { logger, tolgee } }) => {
     if (action.payload.action.payload.fromUserAction) {
-      dispatch(showSnackbar({ text: action.payload.message }));
+      dispatch(showSnackbar({ text: tolgee.t(action.payload.messageKey) }));
     }
     logger.error(
-      action.payload.message + ' [msg=' + action.payload.error.message + '; type=' + action.payload.error.type + ']',
+      action.payload.messageKey + ' [msg=' + action.payload.error.message + '; type=' + action.payload.error.type + ']',
       {
         action,
         error: action.payload.error,
@@ -363,7 +361,7 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
       if (result.isError() && result.error.type !== ApiErrorType.NotFound) {
         dispatch(
           feedApiError({
-            message: 'Failed to reset account',
+            messageKey: 'feed.error.delete_account.message',
             error: result.error,
             action,
           }),
@@ -420,7 +418,7 @@ export function applyFeedEffects(addEffect: AddEffectFn) {
       }
       dispatch(
         feedApiError({
-          message: 'Failed to update profile',
+          messageKey: 'feed.error.update_profile.message',
           error: result.error,
           action,
         }),

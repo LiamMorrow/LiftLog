@@ -20,7 +20,7 @@ export function SharedFieldsEditor({
     <TitledSection title={t('generic.notes.label')}>
       <SegmentedGroup>
         <SegmentedListTextInput
-          label={t('plan.notes.label')}
+          label={t('exercise.instructions.label')}
           testID="exercise-notes"
           value={exercise.notes}
           onChangeText={(notes) => updateExercise({ notes })}

@@ -103,23 +103,17 @@ function ExerciseHistoryRow(props: { exercise: RecordedExercise; isFirst: boolea
   return (
     <View style={{ paddingTop: props.isFirst ? 0 : spacing[0.5] }}>
       <SegmentedListItem isFirst={props.isFirst} isLast={props.isLast}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            gap: spacing[3],
-            paddingVertical: spacing[2],
-            paddingHorizontal: spacing[3],
-          }}
-        >
-          <HistoryDate date={date} />
-          <View style={{ flex: 1, gap: spacing[1], paddingTop: spacing[1] }}>
-            {match(exercise)
-              .with(P.instanceOf(RecordedWeightedExercise), (exercise) => <WeightedRuns exercise={exercise} />)
-              .with(P.instanceOf(RecordedCardioExercise), (exercise) => <CardioSets exercise={exercise} />)
-              .exhaustive()}
-            {exercise.notes ? <HistoryNotes notes={exercise.notes} /> : undefined}
+        <View style={{ gap: spacing[2], paddingVertical: spacing[2], paddingHorizontal: spacing[3] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
+            <HistoryDate date={date} />
+            <View style={{ flex: 1, paddingTop: spacing[1] }}>
+              {match(exercise)
+                .with(P.instanceOf(RecordedWeightedExercise), (exercise) => <WeightedRuns exercise={exercise} />)
+                .with(P.instanceOf(RecordedCardioExercise), (exercise) => <CardioSets exercise={exercise} />)
+                .exhaustive()}
+            </View>
           </View>
+          {exercise.notes ? <HistoryNotes notes={exercise.notes} /> : undefined}
         </View>
       </SegmentedListItem>
     </View>

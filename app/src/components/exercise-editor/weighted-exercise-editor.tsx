@@ -80,9 +80,9 @@ export function WeightedExerciseEditor({
         <SegmentedPicker
           value={mode}
           options={[
-            { value: 'fixed', label: 'Fixed', testID: 'reps-mode-fixed' },
-            { value: 'range', label: 'Range', testID: 'reps-mode-range' },
-            { value: 'perSet', label: 'Per set', testID: 'reps-mode-per-set' },
+            { value: 'fixed', label: t('exercise.reps_mode.fixed.label'), testID: 'reps-mode-fixed' },
+            { value: 'range', label: t('exercise.reps_mode.range.label'), testID: 'reps-mode-range' },
+            { value: 'perSet', label: t('exercise.reps_mode.per_set.label'), testID: 'reps-mode-per-set' },
           ]}
           onChange={changeMode}
         />
