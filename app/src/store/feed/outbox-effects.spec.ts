@@ -6,7 +6,7 @@ import { addOutboxEffects, OUTBOX_GIVE_UP_AFTER_MS, outboxBackoffMs } from '@/st
 import { feedReducer, flushOutbox, setIdentity } from '@/store/feed';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiError, ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiError, ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 import { enqueueOutboxMessages, OutboxMessage } from '@liftlog/database/feed-outbox';
 import { feedOutboxSchema } from '@liftlog/database/schema';
 import { PutInboxMessageRequest } from '@liftlog/models/feed-api-models';

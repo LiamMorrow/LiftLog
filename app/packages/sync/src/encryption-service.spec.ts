@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { EncryptionService, joinNonceAndCiphertext, splitNonceAndCiphertext } from '@/services/encryption-service';
+import { EncryptionService, joinNonceAndCiphertext, splitNonceAndCiphertext } from './encryption-service';
 import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import type { AesEncryptedAndRsaSignedData, AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
 import { Base64Uint8ArrayJSON, fromAesKeyJSON } from '@liftlog/models/storage/versions/libs';

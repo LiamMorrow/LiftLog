@@ -34,6 +34,7 @@
     "@legendapp/list": "^3.7.0",
     "@liftlog/database": "*",
     "@liftlog/models": "*",
+    "@liftlog/sync": "*",
     "@microsoft/signalr": "^10.0.0",
     "@pchmn/expo-material3-theme": "^1.4.0",
     "@reduxjs/toolkit": "^2.11.2",

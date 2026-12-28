@@ -1,4 +1,4 @@
-import { isChangedByAnotherDevice } from '@/db/device-sync-records';
+import { isChangedByAnotherDevice } from '@liftlog/sync/db/device-sync-records';
 import { selectSyncsWithOtherDevices } from '@/store/device-sync';
 import { AddEffectFn, RootState } from '@/store/store';
 import { selectFeedIdentityRemote, selectSharingLive, setIdentity } from '@/store/feed';
@@ -11,7 +11,7 @@ import {
   selectActiveSessionId,
   sessionFinished,
 } from '@/store/stored-sessions';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { FeedHubService } from '@/services/feed-hub-service';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 

@@ -1,4 +1,4 @@
-import { readDeviceSync } from '@/db/device-sync';
+import { readDeviceSync } from '@liftlog/sync/db/device-sync';
 import {
   clearBackendAssignment,
   putBackend,
@@ -11,16 +11,13 @@ import {
   deleteReplacedFeedAccount,
   initializeDeviceSyncSlice,
   patchDeviceSyncState,
-  putReceiver,
-  removeReceiver,
   resetDeviceSync,
   setIsHydrated,
-  setPairingState,
 } from '@/store/device-sync';
 import { addInboxEffects } from '@/store/device-sync/inbox-effects';
 import { addOutboxEffects } from '@/store/device-sync/outbox-effects';
 import { addPairingEffects } from '@/store/device-sync/pairing-effects';
-import { addReceiveInitialSyncEffects } from '@/store/device-sync/receive-initial-sync';
+import { addReplacedFeedAccountEffects } from '@/store/device-sync/replaced-feed-account-effects';
 import { addRemoveDeviceEffects } from '@/store/device-sync/remove-device-effects';
 import { addWorkoutInProgressEffects } from '@/store/device-sync/workout-in-progress';
 import { setLiveSyncEnabled } from '@/store/settings';
@@ -38,10 +35,7 @@ export function applyDeviceSyncEffects(addEffect: AddEffectFn) {
   addEffect(
     [
       patchDeviceSyncState,
-      setPairingState,
       resetDeviceSync,
-      putReceiver,
-      removeReceiver,
       setLiveSyncEnabled,
       setActiveSessionId,
       deleteStoredSession,
@@ -56,7 +50,7 @@ export function applyDeviceSyncEffects(addEffect: AddEffectFn) {
   );
 
   addPairingEffects(addEffect);
-  addReceiveInitialSyncEffects(addEffect);
+  addReplacedFeedAccountEffects(addEffect);
   addRemoveDeviceEffects(addEffect);
   addWorkoutInProgressEffects(addEffect);
   addInboxEffects(addEffect);

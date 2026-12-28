@@ -1,5 +1,5 @@
-import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
-import { normalizeExerciseName, SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { SessionBlueprint } from '@liftlog/models/blueprint-models';
+import { DescriptorIndex, getExerciseNameKey } from '@liftlog/models/exercise-descriptor-index';
 import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 
 export const secondaryMuscleWeight = 0.5;
@@ -31,8 +31,6 @@ export interface MuscleVolumeAnalysis {
   unmatchedExercises: UnmatchedExercise[];
 }
 
-export type DescriptorIndex = Map<string, { id: string; descriptor: ExerciseDescriptor }>;
-
 export function plannedExerciseSets(sessions: SessionBlueprint[]): ExerciseSets[] {
   return sessions.flatMap((session) =>
     session.exercises.flatMap((exercise) =>
@@ -49,26 +47,6 @@ export function completedExerciseSets(session: Session): ExerciseSets[] {
   );
 }
 
-function matchKey(name: string) {
-  return normalizeExerciseName(name.replace(/[^\p{L}\p{N}]+/gu, ' '));
-}
-
-export function indexDescriptorsByName(exercises: Record<string, ExerciseDescriptor>): DescriptorIndex {
-  const index: DescriptorIndex = new Map();
-  for (const [id, descriptor] of Object.entries(exercises)) {
-    for (const key of [descriptor.name, id, `${descriptor.name}s`, `${descriptor.name}es`].map(matchKey)) {
-      if (!index.get(key)?.descriptor.muscles.length) {
-        index.set(key, { id, descriptor });
-      }
-    }
-  }
-  return index;
-}
-
-export function findDescriptorByName(index: DescriptorIndex, name: string) {
-  return index.get(matchKey(name));
-}
-
 function contributionVolume(contribution: MuscleContribution) {
   return contribution.sets * (contribution.secondary ? secondaryMuscleWeight : 1);
 }
@@ -82,7 +60,7 @@ export function analyseMuscleVolume(
   const unmatched = new Map<string, UnmatchedExercise>();
 
   for (const exercise of exercises) {
-    const key = matchKey(exercise.name);
+    const key = getExerciseNameKey(exercise.name);
     const entry = index.get(key);
     if (!entry?.descriptor.muscles.length) {
       unmatched.set(key, unmatched.get(key) ?? { name: exercise.name, exerciseId: entry?.id });

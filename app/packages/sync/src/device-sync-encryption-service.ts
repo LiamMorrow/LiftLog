@@ -1,10 +1,10 @@
 import { DeviceSyncMessage, DeviceSyncMessagePart, PairInvite } from '@liftlog/models/device-sync-models';
-import { AesKey, RsaPrivateKey, RsaPublicKey } from '@liftlog/models/encryption-models';
+import { AesKey, RsaKeyPair, RsaPrivateKey, RsaPublicKey } from '@liftlog/models/encryption-models';
 import { AnyVersionPairInviteJSON } from '@liftlog/models/storage/versions/any';
 import { DeviceSyncMessagePartJSON } from '@liftlog/models/storage/versions/latest';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from './encryption-service';
 import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
-import { toUrlSafeHexString } from '@/utils/to-url-safe-hex-string';
+import { toUrlSafeHexString } from './utils/to-url-safe-hex-string';
 
 const RsaChunkLengthBytes = 256;
 const ReplaceKeyLength = 40;
@@ -13,6 +13,16 @@ const MessagePartDataLengthBytes = 90 * 1024;
 
 export class DeviceSyncEncryptionService {
   constructor(private readonly encryptionService: EncryptionService) {}
+
+  /** Other devices encrypt their messages to this key. */
+  async generateDecryptionKeyAsync(): Promise<AesKey> {
+    return this.encryptionService.generateAesKey();
+  }
+
+  /** The public key encrypts the pair invite. */
+  async generatePairingKeysAsync(): Promise<RsaKeyPair> {
+    return this.encryptionService.generateRsaKeys();
+  }
 
   /** `encryptionKey` is the key that encrypts the messages sent with this token. */
   async getInboxTokenAsync(encryptionKey: AesKey | RsaPublicKey): Promise<string> {
@@ -74,6 +84,10 @@ export class DeviceSyncEncryptionService {
       console.warn('Could not decrypt a pair invite', error);
       return undefined;
     }
+  }
+
+  async hashJsonAsync(value: unknown): Promise<string> {
+    return toUrlSafeHexString(await this.encryptionService.sha256(toJsonBytes(value)));
   }
 
   private async hmacHexAsync(keyBytes: Uint8Array, text: string): Promise<string> {

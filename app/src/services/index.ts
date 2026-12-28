@@ -1,8 +1,10 @@
 import { AiChatServiceV2 } from '@/services/ai-chat-service-v2';
-import { DeviceSyncApiService } from '@/services/device-sync-api';
-import { DeviceSyncEncryptionService } from '@/services/device-sync-encryption-service';
+import { createApiClientOptions } from '@/services/api-client-options';
+import { DeviceSyncApiService } from '@liftlog/sync/api/device-sync-api-service';
+import { DeviceSyncEncryptionService } from '@liftlog/sync/device-sync-encryption-service';
+import { DeviceSyncHubConnection } from '@liftlog/sync/device-sync/hub-connection';
 import { DeviceSyncHubService } from '@/services/device-sync-hub-service';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { FeedApiService } from '@/services/feed-api';
 import { FeedFollowService } from '@/services/feed-follow-service';
 import { FeedHubService } from '@/services/feed-hub-service';
@@ -10,7 +12,7 @@ import { FeedIdentityService } from '@/services/feed-identity-service';
 import { FeedInboxDecryptionService } from '@/services/feed-inbox-decryption-service';
 import { FileExportService } from '@/services/file-export-service';
 import { FilePickerService } from '@/services/file-picker-service';
-import { HubConnectionFactory } from '@/services/hub-connection-factory';
+import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
 import { KeyValueStore } from '@/services/key-value-store';
 import { Logger } from '@/services/logger';
 import { NotificationService } from '@/services/notification-service';
@@ -47,13 +49,13 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
   const feedIdentityService = new FeedIdentityService(feedApiService, encryptionService);
   const feedInboxDecryptionService = new FeedInboxDecryptionService(encryptionService, feedApiService);
   const feedFollowService = new FeedFollowService(feedApiService, encryptionService);
-  const deviceSyncApiService = new DeviceSyncApiService(store.getState);
+  const deviceSyncApiService = new DeviceSyncApiService(createApiClientOptions(store.getState, 'deviceSync'));
   const deviceSyncEncryptionService = new DeviceSyncEncryptionService(encryptionService);
-  const deviceSyncHubService = new DeviceSyncHubService(new HubConnectionFactory(), store.getState);
-  deviceSyncHubService.setListener({
+  const deviceSyncHubConnection = new DeviceSyncHubConnection(new HubConnectionFactory(), {
     connected: () => store.dispatch(fetchDeviceSyncInbox()),
     messageReceived: (message) => store.dispatch(deviceSyncMessageReceived(message)),
   });
+  const deviceSyncHubService = new DeviceSyncHubService(deviceSyncHubConnection, store.getState);
   const stringSharer = new StringSharer();
   const fileExportService = new FileExportService();
   const filePickerService = new FilePickerService();

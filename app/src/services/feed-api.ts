@@ -18,14 +18,15 @@ import {
   CreateSharedItemResponse,
   GetSharedItemResponse,
 } from '@liftlog/models/feed-api-models';
-import { ApiResult } from '@/services/api-error';
-import { BackendApiService, Base64Response, RequestTarget } from '@/services/backend-api-service';
+import { ApiResult } from '@liftlog/sync/api/api-error';
+import { createApiClientOptions } from '@/services/api-client-options';
+import { ApiClient, Base64Response, RequestTarget } from '@liftlog/sync/api/api-client';
 import type { RootState } from '@/store/store';
 import { base64ToUint8Array } from '@liftlog/models/utils/base64';
 
-export class FeedApiService extends BackendApiService {
+export class FeedApiService extends ApiClient {
   constructor(getState: () => RootState) {
-    super(getState, 'feed');
+    super(createApiClientOptions(getState, 'feed'));
   }
 
   async getUserEventsAsync(request: GetEventsRequest): Promise<ApiResult<GetEventsResponse>> {

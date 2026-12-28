@@ -250,12 +250,17 @@ Every device uses the same feed account.
 
 ## Where the code is
 
-All paths are under `app/src/`.
+Paths are under `app/src/`, unless they start with `packages/`, which is `app/packages/`.
 
 - `components/device-sync/`, `app/device-sync/` and `app/(tabs)/settings/device-sync/` - the screens.
-- `store/device-sync/` - pairing, sending, receiving and applying changes. Every write to synced data has to use
+- `store/device-sync/` - the Redux state, showing received changes, and when to send and fetch. Every write to synced data has to use
   `commit-synced-change.ts`.
-- `services/device-sync-*.ts` - the server requests, the hub connection and the encryption.
-- `db/device-sync.ts` and `db/device-sync-records.ts` - the `device_sync` tables. Backups never include them, because they have the
+- `packages/sync/src/device-sync/` - the protocol: pairing, removing devices, the outbox, the inbox, the changes, the initial
+  sync, the drift check and the hub connection. `DeviceSyncHost` in `host.ts` is what the protocol needs from the program that it runs in, and
+  `store/device-sync/device-sync-host.ts` implements `DeviceSyncHost` with Redux.
+- `packages/sync/src/api/` - the server requests.
+- `services/device-sync-hub-service.ts` - when the app is connected to the hub.
+- `packages/sync/src/device-sync-encryption-service.ts` and `packages/sync/src/pairing-link.ts` - the encryption and the pairing link.
+- `packages/sync/src/db/device-sync.ts` and `packages/sync/src/db/device-sync-records.ts` - the `device_sync` tables. Backups never include them, because they have the
   device's secret and keys.
-- `models/device-sync-models.ts` and `models/storage/versions/*/device-sync.ts` - the messages and their [migrations](./Migrations.md).
+- `packages/models/src/device-sync-models.ts` and `packages/models/src/storage/versions/*/device-sync.ts` - the messages and their [migrations](./Migrations.md).

@@ -7,16 +7,11 @@ import {
   GetDeviceSyncMessagesResponse,
   PutDeviceSyncMessageRequest,
 } from '@liftlog/models/device-sync-api-models';
-import { ApiResult } from '@/services/api-error';
-import { BackendApiService, Base64Response } from '@/services/backend-api-service';
-import type { RootState } from '@/store/store';
 import { base64ToUint8Array } from '@liftlog/models/utils/base64';
+import { ApiClient, Base64Response } from './api-client';
+import { ApiResult } from './api-error';
 
-export class DeviceSyncApiService extends BackendApiService {
-  constructor(getState: () => RootState) {
-    super(getState, 'deviceSync');
-  }
-
+export class DeviceSyncApiService extends ApiClient {
   async createDeviceAsync(request: CreateDeviceSyncDeviceRequest): Promise<ApiResult<CreateDeviceSyncDeviceResponse>> {
     return this.getApiResultAsync(async () => {
       const response = await this.request(`/device-sync/create`, { method: 'POST', body: request });

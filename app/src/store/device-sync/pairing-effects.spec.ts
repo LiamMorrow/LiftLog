@@ -1,6 +1,6 @@
 import { writeBackendAssignment } from '@liftlog/database/backends';
-import { readDeviceSync } from '@/db/device-sync';
-import { endSyncedWorkout, readFeedAccount, toRecordIds } from '@/db/device-sync-records';
+import { readDeviceSync } from '@liftlog/sync/db/device-sync';
+import { endSyncedWorkout, readFeedAccount, toRecordIds } from '@liftlog/sync/db/device-sync-records';
 import { upsert } from '@liftlog/database/helpers';
 import { readActiveProgramId, readPrograms, setActiveProgram, writeProgram } from '@liftlog/database/programs';
 import {
@@ -30,9 +30,9 @@ import { builtInBackendId } from '@liftlog/models/backend';
 import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { EmptySession, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
-import { DeviceSyncEncryptionService } from '@/services/device-sync-encryption-service';
-import { EncryptionService } from '@/services/encryption-service';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
+import { DeviceSyncEncryptionService } from '@liftlog/sync/device-sync-encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { backendsReducer } from '@/store/backends';
 import {
   cancelPairing,
@@ -65,7 +65,7 @@ import {
 } from '@/store/stored-sessions';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
-import { fromPairingUrlFragment } from '@/utils/pairing-link';
+import { fromPairingUrlFragment } from '@liftlog/sync/pairing-link';
 import { LocalDate, OffsetDateTime } from '@js-joda/core';
 import { combineReducers } from '@reduxjs/toolkit';
 import { eq } from 'drizzle-orm';

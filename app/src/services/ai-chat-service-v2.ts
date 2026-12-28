@@ -3,7 +3,7 @@ import { aiPlanMigrations } from '@liftlog/models/storage/versions/migrations';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr';
 import { AsyncIterableSubject } from 'data-async-iterators';
 import { match, P } from 'ts-pattern';
-import { HubConnectionFactory } from '@/services/hub-connection-factory';
+import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
 import { selectBackendForFeature } from '@/store/backends';
 import { ResolvedBackendForFeature } from '@liftlog/models/backend';
 import { RootState } from '@/store';

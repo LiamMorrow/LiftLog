@@ -1,4 +1,4 @@
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { fromJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { FeedApiService } from './feed-api';
 import { FeedIdentity, fromInboxMessageJSON } from '@liftlog/models/feed-models';
@@ -12,7 +12,7 @@ import {
 } from '@liftlog/models/storage/versions/latest';
 import { AnyVersionInboxMessageJSON } from '@liftlog/models/storage/versions/any';
 import { inboxMessageMigrations } from '@liftlog/models/storage/versions/migrations';
-import { ApiErrorType } from '@/services/api-error';
+import { ApiErrorType } from '@liftlog/sync/api/api-error';
 
 export type DecryptedInboxMessage =
   | { kind: 'ok'; serverId: string; messageId: string; sentAtMs: number; json: AnyVersionInboxMessageJSON }

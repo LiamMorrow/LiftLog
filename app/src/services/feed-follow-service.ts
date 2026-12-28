@@ -1,12 +1,12 @@
 import { Instant } from '@js-joda/core';
 import { FeedApiService } from './feed-api';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { FeedIdentity, Reaction } from '@liftlog/models/feed-models';
 import { RsaPublicKey } from '@liftlog/models/encryption-models';
 import { FeedInboxDecryptionService } from './feed-inbox-decryption-service';
 import { uuid } from '@liftlog/models/utils/uuid';
-import { ApiResult } from '@/services/api-error';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import {
   InboxDeliveryJSON,
   InboxMessageJSON,

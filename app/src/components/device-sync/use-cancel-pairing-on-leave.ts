@@ -1,5 +1,6 @@
 import { useAppStore } from '@/store';
-import { cancelPairing, PairingState } from '@/store/device-sync';
+import { cancelPairing } from '@/store/device-sync';
+import type { PairingState } from '@liftlog/sync/device-sync/host';
 import { useEffect } from 'react';
 
 /** Cancels pairing if the component unmounts while pairing is still in this state. */

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { EncryptionService, splitNonceAndCiphertext } from '@/services/encryption-service';
+import { EncryptionService, splitNonceAndCiphertext } from '@liftlog/sync/encryption-service';
 import { FeedIdentityService } from '@/services/feed-identity-service';
-import { ApiResult } from '@/services/api-error';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { getFeedShareUrl } from '@/store/feed';
 import { PutUserDataRequest } from '@liftlog/models/feed-api-models';

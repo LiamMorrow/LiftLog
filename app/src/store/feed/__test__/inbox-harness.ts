@@ -8,7 +8,7 @@ import { addFriendEffects } from '@/store/feed/friend-effects';
 import { feedReducer } from '@/store/feed';
 import { FeedIdentity, Friend, ReceivedReaction } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiResult } from '@/services/api-error';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import { Session } from '@liftlog/models/session-models';
 import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { DecryptedInboxMessage, FeedInboxDecryptionService } from '@/services/feed-inbox-decryption-service';

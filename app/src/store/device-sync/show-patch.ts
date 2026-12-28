@@ -1,16 +1,9 @@
-import { findLostFeedKey, readFeedAccount, withoutOldChanges, writePatch } from '@/db/device-sync-records';
-import { upsert } from '@liftlog/database/helpers';
+import { readFeedAccount } from '@liftlog/sync/db/device-sync-records';
 import { readActiveProgramId, readPrograms } from '@liftlog/database/programs';
-import { feedIdentitySchema } from '@liftlog/database/schema';
-import { readSyncedWorkoutId } from '@/db/synced-workout';
-import {
-  ChangedRecord,
-  DeviceSyncFeedAccount,
-  DeviceSyncFeedPatch,
-  DeviceSyncPatch,
-} from '@liftlog/models/device-sync-models';
+import { readSyncedWorkoutId } from '@liftlog/sync/db/synced-workout';
+import type { AppliedPatch } from '@liftlog/sync/device-sync/apply-patch';
+import { ChangedRecord, DeviceSyncFeedAccount, DeviceSyncFeedPatch } from '@liftlog/models/device-sync-models';
 import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
-import { AesKey } from '@liftlog/models/encryption-models';
 import { RemoteData } from '@liftlog/models/remote';
 import { Session } from '@liftlog/models/session-models';
 import { initializeBackendsStateSlice } from '@/store/backends';
@@ -19,26 +12,16 @@ import { showWorkoutInProgress } from '@/store/device-sync/show-workout-in-progr
 import { patchFeedState, putFriends, removeFriends, rotateFeedKey, setIdentity } from '@/store/feed';
 import { fetchUpcomingSessions, setActivePlan, setSavedPlans, upsertSavedPlans } from '@/store/program';
 import { closeSession, openSession, sessionsChanged, setActiveSessionId, setExercises } from '@/store/stored-sessions';
-import { Instant } from '@js-joda/core';
-import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 
-/** Saves the changes that win against the changes on this device, and shows them. */
-export function applyPatch(context: DeviceSyncContext, patch: DeviceSyncPatch, ownDeviceSyncId: string) {
+/** Updates the store with changes that are already in the database. */
+export function showPatch(
+  context: DeviceSyncContext,
+  { changes, previousSyncedWorkoutId, previousFeedAccount, hasLostFeedKey }: AppliedPatch,
+) {
   const {
     dispatch,
     extra: { db },
   } = context;
-  const changes = withoutOldChanges(db, patch);
-  const previousSyncedWorkoutId = readSyncedWorkoutId(db);
-  const previousFeedAccount = readFeedAccount(db);
-  const lostFeedKey = findLostFeedKey(db, changes, ownDeviceSyncId);
-  db.transaction((tx) => {
-    writePatch(tx, changes);
-    if (lostFeedKey) {
-      addPreviousFeedKey(tx, lostFeedKey);
-    }
-  });
-
   showSessions(context, changes.sessions);
   showWorkoutInProgress(context, { previousSyncedWorkoutId, receivedSessions: changes.sessions });
   const syncedWorkoutId = readSyncedWorkoutId(db);
@@ -57,16 +40,8 @@ export function applyPatch(context: DeviceSyncContext, patch: DeviceSyncPatch, o
   if (changes.feed) {
     showFeed(context, changes.feed, previousFeedAccount);
   }
-  if (lostFeedKey) {
+  if (hasLostFeedKey) {
     dispatch(rotateFeedKey());
-  }
-}
-
-function addPreviousFeedKey(tx: ExpoSQLiteDatabase, key: AesKey) {
-  const identity = readFeedAccount(tx)?.identity;
-  if (identity) {
-    const previousAesKeys = [{ key, supersededAt: Instant.now() }, ...identity.previousAesKeys];
-    upsert(tx, feedIdentitySchema, [{ id: 0, payload: identity.with({ previousAesKeys }).toJSON() }]);
   }
 }
 

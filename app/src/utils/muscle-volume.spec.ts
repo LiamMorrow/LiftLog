@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
+import { indexDescriptorsByName } from '@liftlog/models/exercise-descriptor-index';
 import { ExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { CardioExerciseBlueprint, SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
-import {
-  analyseMuscleVolume,
-  indexDescriptorsByName,
-  plannedExerciseSets,
-  secondaryMuscleWeight,
-} from '@/utils/muscle-volume';
+import { analyseMuscleVolume, plannedExerciseSets, secondaryMuscleWeight } from '@/utils/muscle-volume';
 
 function descriptor(name: string, muscles: string[], secondaryMuscles?: string[]): ExerciseDescriptor {
   return {

@@ -40,7 +40,7 @@ import { addRotationEffects, keyHolders } from '@/store/feed/rotation-effects';
 import { addRepairEffects } from '@/store/feed/repair-effects';
 import { addLiveSessionEffects } from '@/store/feed/live-session-effects';
 import { addFeedHubEffects } from '@/store/feed/feed-hub-effects';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 import { Platform } from 'react-native';
 import {
   feedIdentitySchema,
@@ -54,14 +54,19 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { upsert } from '@liftlog/database/helpers';
 import { FeedIdentity, ReceivedReaction, SentReaction, SessionUserEvent } from '@liftlog/models/feed-models';
 import { Dispatch } from '@reduxjs/toolkit';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { Logger } from '@/services/logger';
 import { toRecord } from '@/utils/reduce';
 import { feedIdentityMigrations, sessionUserEventMigrations } from '@liftlog/models/storage/versions/migrations';
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
 import { readFriends, writeFriends } from '@liftlog/database/feed-friends';
 import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';
-import { feedAccountRecord, readFeedRecordIds, toRecordIds, uniqueRecordIds } from '@/db/device-sync-records';
+import {
+  feedAccountRecord,
+  readFeedRecordIds,
+  toRecordIds,
+  uniqueRecordIds,
+} from '@liftlog/sync/db/device-sync-records';
 import { wipeFeedTables } from '@liftlog/database/wipe-feed-tables';
 import { selectSyncsWithOtherDevices } from '@/store/device-sync';
 import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';

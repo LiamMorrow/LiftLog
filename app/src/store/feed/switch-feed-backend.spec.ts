@@ -14,7 +14,7 @@ import {
 import { setBackendAssignment, switchFeedBackend } from '@/store/backends';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiResult, ApiErrorType } from '@/services/api-error';
+import { ApiResult, ApiErrorType } from '@liftlog/sync/api/api-error';
 
 function makeIdentity(): FeedIdentity {
   return new FeedIdentity(

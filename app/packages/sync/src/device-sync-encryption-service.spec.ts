@@ -1,8 +1,8 @@
 import { DeviceSyncMessage, DeviceSyncRotateKey, PairInvite } from '@liftlog/models/device-sync-models';
 import { AnyVersionDeviceSyncMessageJSON } from '@liftlog/models/storage/versions/any';
 import { deviceSyncMessageMigrations, pairInviteMigrations } from '@liftlog/models/storage/versions/migrations';
-import { DeviceSyncEncryptionService } from '@/services/device-sync-encryption-service';
-import { EncryptionService } from '@/services/encryption-service';
+import { DeviceSyncEncryptionService } from './device-sync-encryption-service';
+import { EncryptionService } from './encryption-service';
 import { Instant } from '@js-joda/core';
 import { describe, expect, it } from 'vitest';
 

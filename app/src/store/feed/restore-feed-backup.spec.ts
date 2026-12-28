@@ -6,7 +6,7 @@ import { applyFeedEffects } from '@/store/feed/effects';
 import { feedReducer, initializeFeedStateSlice, restoreFeedBackup } from '@/store/feed';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiResult } from '@/services/api-error';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import { InboxRecipient } from '@/services/feed-follow-service';
 import { OutboxMessage } from '@liftlog/database/feed-outbox';
 import { feedIdentitySchema } from '@liftlog/database/schema';

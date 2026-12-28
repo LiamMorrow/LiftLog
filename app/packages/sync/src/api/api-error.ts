@@ -1,4 +1,4 @@
-import type { FetchResponse } from 'expo/build/winter/fetch/FetchResponse';
+import type { FetchResponse } from './fetch';
 
 export enum ApiErrorType {
   Unknown = 0,

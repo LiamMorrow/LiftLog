@@ -1,13 +1,12 @@
-import { enqueueDeviceSyncMessage, writePairingState } from '@/db/device-sync';
-import { countRecordsToSend, deleteUnsentRecords, queueAllRecords, readNextPatch } from '@/db/device-sync-records';
+import { enqueueDeviceSyncMessage, writePairingState } from '../db/device-sync';
+import { countRecordsToSend, deleteUnsentRecords, queueAllRecords, readNextPatch } from '../db/device-sync-records';
 import { DeviceSyncAddDevice, DeviceSyncReceiver } from '@liftlog/models/device-sync-models';
-import { setPairingProgress, setPairingState } from '@/store/device-sync';
-import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
-import { sendMessage } from '@/store/device-sync/send-message';
+import type { DeviceSyncHost } from './host';
+import { sendMessage } from './send-message';
 
 /** Queues every record for the new device, and introduces the new device to the other receivers. */
-export function queueInitialSync({ dispatch, getState, extra: { db } }: DeviceSyncContext) {
-  const { identity, pairingState, receivers } = getState().deviceSync;
+export function queueInitialSync(host: DeviceSyncHost) {
+  const { identity, pairingState, receivers } = host.state.get();
   if (
     !identity ||
     pairingState.type !== 'sending-initial-sync' ||
@@ -21,8 +20,8 @@ export function queueInitialSync({ dispatch, getState, extra: { db } }: DeviceSy
   if (!newReceiver) {
     return;
   }
-  const options = { isLiveSyncOn: getState().settings.liveSyncEnabled };
-  const queued = db.transaction((tx) => {
+  const options = { isLiveSyncOn: host.device.isLiveSyncOn() };
+  const queued = host.db.transaction((tx) => {
     queueAllRecords(tx, receiverDeviceSyncId, identity.deviceSyncId);
     for (const receiver of Object.values(receivers)) {
       if (receiver.deviceSyncId !== receiverDeviceSyncId) {
@@ -34,7 +33,7 @@ export function queueInitialSync({ dispatch, getState, extra: { db } }: DeviceSy
     writePairingState(tx, stateWithCount);
     return stateWithCount;
   });
-  dispatch(setPairingState(queued));
+  host.state.update({ pairingState: queued });
 }
 
 function toAddDevice({ deviceSyncId, name, aesKey }: DeviceSyncReceiver) {
@@ -42,14 +41,10 @@ function toAddDevice({ deviceSyncId, name, aesKey }: DeviceSyncReceiver) {
 }
 
 /** Returns false if there are records to retry. */
-export async function sendInitialSync(context: DeviceSyncContext): Promise<boolean> {
-  const {
-    dispatch,
-    getState,
-    extra: { db },
-  } = context;
+export async function sendInitialSync(host: DeviceSyncHost): Promise<boolean> {
+  const { db } = host;
   while (true) {
-    const { pairingState, receivers } = getState().deviceSync;
+    const { pairingState, receivers } = host.state.get();
     if (pairingState.type !== 'sending-initial-sync' || pairingState.recordCount === undefined || pairingState.isSent) {
       return true;
     }
@@ -59,13 +54,13 @@ export async function sendInitialSync(context: DeviceSyncContext): Promise<boole
       return true;
     }
 
-    const options = { isLiveSyncOn: getState().settings.liveSyncEnabled };
+    const options = { isLiveSyncOn: host.device.isLiveSyncOn() };
     const { patch, records } = readNextPatch(db, receiverDeviceSyncId, options, { recordCount });
-    const result = await sendMessage(context, receiverDeviceSyncId, patch, receiver.aesKey);
+    const result = await sendMessage(host, receiverDeviceSyncId, patch, receiver.aesKey);
     if (result !== 'sent') {
       return result === 'receiver-gone' || result === 'stopped-syncing';
     }
-    const isStillPairing = getState().deviceSync.pairingState === pairingState;
+    const isStillPairing = host.state.get().pairingState === pairingState;
     const sentState = patch.isEndOfInitialSync && isStillPairing ? { ...pairingState, isSent: true } : undefined;
     db.transaction((tx) => {
       deleteUnsentRecords(tx, receiverDeviceSyncId, records);
@@ -73,9 +68,9 @@ export async function sendInitialSync(context: DeviceSyncContext): Promise<boole
         writePairingState(tx, sentState);
       }
     });
-    dispatch(setPairingProgress(patch.initialSyncProgress ?? 0));
+    host.state.update({ pairingProgress: patch.initialSyncProgress ?? 0 });
     if (sentState) {
-      dispatch(setPairingState(sentState));
+      host.state.update({ pairingState: sentState });
     }
   }
 }

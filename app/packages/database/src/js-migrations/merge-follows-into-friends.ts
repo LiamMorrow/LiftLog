@@ -6,7 +6,7 @@ import {
   LegacyPendingUser,
   mergeLegacyRelationships,
 } from '@liftlog/models/storage/versions/migrations/steps/merge-legacy-relationships';
-import type { JsMigration } from '.';
+import type { JsMigration } from './index';
 
 const feedIdentity = sqliteTable('feed_identity', {
   id: integer().primaryKey(),

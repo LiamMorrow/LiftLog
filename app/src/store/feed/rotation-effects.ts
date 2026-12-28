@@ -4,7 +4,7 @@ import { flushOutbox, rotateFeedKey, selectFeedIdentityRemote, setIdentity, upda
 import { Friend } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
 import { OutboxMessage, replaceOutboxMessage } from '@liftlog/database/feed-outbox';
-import { feedAccountRecord, getNextChangedAt } from '@/db/device-sync-records';
+import { feedAccountRecord, getNextChangedAt } from '@liftlog/sync/db/device-sync-records';
 import { feedIdentitySchema } from '@liftlog/database/schema';
 import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { upsert } from '@liftlog/database/helpers';

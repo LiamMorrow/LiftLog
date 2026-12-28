@@ -1,6 +1,6 @@
 import { AppText } from '@/components/foundation/app-text';
 import { useAppSelector } from '@/store';
-import { PairingError } from '@/store/device-sync';
+import type { PairingError } from '@liftlog/sync/device-sync/host';
 import { TranslationKey, useTranslate } from '@tolgee/react';
 
 const pairingErrorKeys: Record<PairingError, TranslationKey> = {

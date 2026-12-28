@@ -32,7 +32,7 @@ import {
   readSession,
   writeSession,
 } from '@liftlog/database/sessions';
-import { readSyncedWorkoutId, writeSyncedWorkoutId } from '@/db/synced-workout';
+import { readSyncedWorkoutId, writeSyncedWorkoutId } from './synced-workout';
 import { wipeFeedTables, wipeUnsyncedFeedTables } from '@liftlog/database/wipe-feed-tables';
 import { builtInBackendId } from '@liftlog/models/backend';
 import {

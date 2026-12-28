@@ -13,7 +13,7 @@ import {
 import { RemoteData } from '@liftlog/models/remote';
 import { uint8ArrayToBase64Url } from '@liftlog/models/utils/base64';
 import { FeedBackupData } from '@liftlog/models/backup';
-import { ApiError } from '@/services/api-error';
+import { ApiError } from '@liftlog/sync/api/api-error';
 import type { FeedHubLease } from '@/services/feed-hub-service';
 import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';

@@ -1,4 +1,4 @@
-import { recordChanges, SyncedRecordId } from '@/db/device-sync-records';
+import { recordChanges, SyncedRecordId } from '@liftlog/sync/db/device-sync-records';
 import { sendDeviceSyncChanges } from '@/store/device-sync';
 import type { AppDispatch } from '@/store/store';
 import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';

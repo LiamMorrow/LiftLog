@@ -1,6 +1,6 @@
 import { Backend } from '@liftlog/models/backend';
 import { AiChatServiceV2 } from '@/services/ai-chat-service-v2';
-import { HubConnectionFactory } from '@/services/hub-connection-factory';
+import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
 import { RootState } from '@/store';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -26,7 +26,7 @@ import CheckIcon from '@expo/material-symbols/check.xml';
 import { useDispatch } from 'react-redux';
 import { match } from 'ts-pattern';
 import { base64UrlToUint8Array } from '@liftlog/models/utils/base64';
-import { ShareSecretLengthBytes } from '@/services/encryption-service';
+import { ShareSecretLengthBytes } from '@liftlog/sync/encryption-service';
 
 export default function FeedSharePage() {
   const { t } = useTranslate();

@@ -1,41 +1,13 @@
 import { DeviceSyncMessageResponse } from '@liftlog/models/device-sync-api-models';
-import { DeviceSyncIdentity, DeviceSyncReceiver, InitialSyncPairingState } from '@liftlog/models/device-sync-models';
-import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
+import type { DeviceSyncHostState } from '@liftlog/sync/device-sync/host';
+import { canRemoveDevices } from '@liftlog/sync/device-sync/remove-device';
 import { selectBackendForFeature } from '@/store/backends';
 import type { RootState } from '@/store/store';
-import { PairingLink, toPairingUrl } from '@/utils/pairing-link';
+import { PairingLink, toPairingUrl } from '@liftlog/sync/pairing-link';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-export type PairingState =
-  | { type: 'not-pairing' }
-  | { type: 'listening'; rsaKeyPair: RsaKeyPair; keepsWorkouts: boolean }
-  | InitialSyncPairingState;
-
-export type PairingError =
-  | 'server-unavailable'
-  | 'different-backend'
-  | 'link-expired'
-  | 'cancelled-by-other-device'
-  | 'update-required'
-  | 'copy-failed'
-  | 'removed-by-other-device'
-  | 'registration-expired';
-
-export interface DeviceSyncState {
+export interface DeviceSyncState extends DeviceSyncHostState {
   isHydrated: boolean;
-  // While pairing state is listening, device will accept a pair invite from another device,
-  // Should be showing QR code (with public key) and connected to the device sync SignalR hub
-  pairingState: PairingState;
-  pairingError: PairingError | undefined;
-  /** How much of the initial sync this device has sent or received, from 0 to 1. */
-  pairingProgress: number;
-  identity: DeviceSyncIdentity | undefined;
-  /** The server deletes a device that has not connected for 90 days. */
-  isRegistrationExpired: boolean;
-  /** Messages that were sent before this device got a new key still use the old key. */
-  previousDecryptionKeys: AesKey[];
-  receivers: Record<string, DeviceSyncReceiver>;
-  removedDeviceSyncIds: string[];
   /** The workout in progress across devices, if the user has left the workout on this device. */
   leftSessionId: string | undefined;
 }
@@ -62,21 +34,6 @@ const deviceSyncSlice = createSlice({
     },
     patchDeviceSyncState(state, action: PayloadAction<Partial<DeviceSyncState>>) {
       Object.assign(state, action.payload);
-    },
-    setPairingState(state, action: PayloadAction<PairingState>) {
-      state.pairingState = action.payload;
-    },
-    setPairingError(state, action: PayloadAction<PairingError | undefined>) {
-      state.pairingError = action.payload;
-    },
-    setPairingProgress(state, action: PayloadAction<number>) {
-      state.pairingProgress = action.payload;
-    },
-    putReceiver(state, action: PayloadAction<DeviceSyncReceiver>) {
-      state.receivers[action.payload.deviceSyncId] = action.payload;
-    },
-    removeReceiver(state, action: PayloadAction<string>) {
-      delete state.receivers[action.payload];
     },
     setLeftSessionId(state, action: PayloadAction<string | undefined>) {
       state.leftSessionId = action.payload;
@@ -118,17 +75,7 @@ export const deviceSyncReceiverGone = createAction<{ deviceSyncId: string }>('de
 /** Pairing replaced the feed account that this device had. The server still has the old account. */
 export const deleteReplacedFeedAccount = createAction('deleteReplacedFeedAccount');
 
-export const {
-  setIsHydrated,
-  patchDeviceSyncState,
-  setPairingState,
-  setPairingError,
-  setPairingProgress,
-  putReceiver,
-  removeReceiver,
-  setLeftSessionId,
-  resetDeviceSync,
-} = deviceSyncSlice.actions;
+export const { setIsHydrated, patchDeviceSyncState, setLeftSessionId, resetDeviceSync } = deviceSyncSlice.actions;
 
 export const deviceSyncReducer = deviceSyncSlice.reducer;
 
@@ -152,11 +99,8 @@ export function selectCanReceiveDeviceSyncChanges(state: RootState): boolean {
   return !!deviceSync.identity && [deviceSync, backends, program, storedSessions, feed].every((x) => x.isHydrated);
 }
 
-/** While a new device is connecting, it needs the keys that removing a device would replace. */
-export function selectCanRemoveDevices({ deviceSync: { pairingState } }: RootState): boolean {
-  return (
-    pairingState.type === 'not-pairing' || (pairingState.type === 'sending-initial-sync' && pairingState.isConnected)
-  );
+export function selectCanRemoveDevices(state: RootState): boolean {
+  return canRemoveDevices(state.deviceSync.pairingState);
 }
 
 export function selectSyncsWithOtherDevices(state: RootState): boolean {

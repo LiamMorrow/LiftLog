@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { DecryptedInboxMessage, FeedInboxDecryptionService } from './feed-inbox-decryption-service';
 import { FeedFollowService } from './feed-follow-service';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { type FeedApiService } from './feed-api';
 import { FeedIdentity, SharedFeedUser } from '@liftlog/models/feed-models';
 import { GetInboxMessageResponse, GetUserResponse } from '@liftlog/models/feed-api-models';
 import { RsaPrivateKey } from '@liftlog/models/encryption-models';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 import { InboxMessageJSON, toBase64Uint8ArrayJSON, toJsonString } from '@liftlog/models/storage/versions/latest';
 
 const SERVER_ID = '00000000-0000-0000-0000-000000000000';

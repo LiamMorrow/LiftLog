@@ -45,6 +45,8 @@ Platform-specific implementations use the `foo.tsx` + `foo.android.tsx` split (M
   needs its own entry in the `exports` of `package.json`.
 - `database/` - `@liftlog/database`: the Drizzle ORM schema, the SQL and JS migrations, and the functions that read and
   write the database. Functions take the driver-neutral `Database` type, not `ExpoSQLiteDatabase`.
+- `sync/` - `@liftlog/sync`: the device sync protocol, encryption and the API client. `sync` uses `database`, and
+  `database` never imports from `sync`.
 
 Packages have to run outside the app. Lint rejects imports of app code (`@/`), React Native and Expo. Inside a
 package, use relative imports. Translated and locale-formatted text belongs in the app.

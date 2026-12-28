@@ -1,5 +1,5 @@
 import { readSession } from '@liftlog/database/sessions';
-import { readSyncedWorkoutId } from '@/db/synced-workout';
+import { readSyncedWorkoutId } from '@liftlog/sync/db/synced-workout';
 import { ChangedRecord } from '@liftlog/models/device-sync-models';
 import { Session } from '@liftlog/models/session-models';
 import { setLeftSessionId } from '@/store/device-sync';

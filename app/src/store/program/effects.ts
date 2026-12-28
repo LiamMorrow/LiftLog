@@ -16,7 +16,7 @@ import {
 import { uuid } from '@liftlog/models/utils/uuid';
 import { AsyncStream } from 'data-async-iterators';
 import { Logger } from '@/services/logger';
-import { activeProgramRecord, SyncedRecordId, toRecordIds } from '@/db/device-sync-records';
+import { activeProgramRecord, SyncedRecordId, toRecordIds } from '@liftlog/sync/db/device-sync-records';
 import { programsSchema } from '@liftlog/database/schema';
 import { toLocalDateJSON } from '@liftlog/models/storage/versions/latest';
 import { programBlueprintMigrations } from '@liftlog/models/storage/versions/migrations';

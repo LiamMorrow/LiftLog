@@ -1,4 +1,4 @@
-import { enqueueDeviceSyncMessage, writeDeviceSyncReceiver } from '@/db/device-sync';
+import { enqueueDeviceSyncMessage, writeDeviceSyncReceiver } from '../db/device-sync';
 import { deviceSyncInboxQueueSchema } from '@liftlog/database/schema';
 import {
   DeviceSyncAddDevice,
@@ -9,18 +9,14 @@ import {
 import { AnyVersionDeviceSyncMessageJSON } from '@liftlog/models/storage/versions/any';
 import { deviceSyncMessageMigrations } from '@liftlog/models/storage/versions/migrations';
 import { UnsupportedVersionError } from '@liftlog/models/storage/versions/migrations/migrator';
-import {
-  flushDeviceSyncOutbox,
-  putReceiver,
-  selectCanReceiveDeviceSyncChanges,
-  setPairingError,
-} from '@/store/device-sync';
-import { applyPatch } from '@/store/device-sync/apply-patch';
-import { handleDriftCheck, handleRecordVersions } from '@/store/device-sync/drift-check';
-import { DeviceSyncContext, handlePairingResult, handleRotateKey } from '@/store/device-sync/pairing-effects';
-import { handleRemoveDevice } from '@/store/device-sync/remove-device-effects';
 import { Instant } from '@js-joda/core';
 import { asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { applyPatch } from './apply-patch';
+import { handleDriftCheck, handleRecordVersions } from './drift-check';
+import type { DeviceSyncHost } from './host';
+import { handlePairingResult, handleRotateKey } from './pairing';
+import { withReceiver } from './receivers';
+import { handleRemoveDevice } from './remove-device';
 
 const HandledTypes: DeviceSyncMessageContents['type'][] = [
   'patch',
@@ -35,14 +31,10 @@ const HandledTypes: DeviceSyncMessageContents['type'][] = [
 const TypesHandledBeforeInitialSync: DeviceSyncMessageContents['type'][] = ['removeDevice'];
 const messageType = sql`json_extract(${deviceSyncInboxQueueSchema.payload}, '$.contents.type')`;
 
-export async function handleQueuedMessages(context: DeviceSyncContext) {
-  const {
-    dispatch,
-    getState,
-    extra: { db, logger },
-  } = context;
-  const { identity, pairingState } = getState().deviceSync;
-  if (!selectCanReceiveDeviceSyncChanges(getState())) {
+export async function handleQueuedMessages(host: DeviceSyncHost) {
+  const { db, logger } = host;
+  const { identity, pairingState } = host.state.get();
+  if (!host.device.canReceiveChanges()) {
     return;
   }
   const handledTypes = pairingState.type === 'receiving-initial-sync' ? TypesHandledBeforeInitialSync : HandledTypes;
@@ -61,17 +53,17 @@ export async function handleQueuedMessages(context: DeviceSyncContext) {
   for (const { seq } of rows) {
     const isRow = eq(deviceSyncInboxQueueSchema.seq, seq);
     const row = db.select().from(deviceSyncInboxQueueSchema).where(isRow).get();
-    if (!row || getState().deviceSync.identity?.deviceSyncId !== identity?.deviceSyncId) {
+    if (!row || host.state.get().identity?.deviceSyncId !== identity?.deviceSyncId) {
       return;
     }
-    const message = readMessage(context, row.payload);
+    const message = readMessage(host, row.payload);
     if (message === 'update-required') {
       isUpdateRequired = true;
       continue;
     }
     if (message !== 'unreadable') {
       try {
-        await handleMessage(context, message);
+        await handleMessage(host, message);
       } catch (error) {
         logger.error(`Could not handle a ${message.contents.type} message`, error);
         continue;
@@ -80,12 +72,12 @@ export async function handleQueuedMessages(context: DeviceSyncContext) {
     db.delete(deviceSyncInboxQueueSchema).where(isRow).run();
   }
   if (isUpdateRequired) {
-    dispatch(setPairingError('update-required'));
+    host.state.update({ pairingError: 'update-required' });
   }
 }
 
 function readMessage(
-  { extra: { logger } }: DeviceSyncContext,
+  { logger }: DeviceSyncHost,
   payload: AnyVersionDeviceSyncMessageJSON,
 ): DeviceSyncMessage | 'update-required' | 'unreadable' {
   try {
@@ -99,26 +91,22 @@ function readMessage(
   }
 }
 
-async function handleMessage(context: DeviceSyncContext, message: DeviceSyncMessage) {
-  const {
-    dispatch,
-    getState,
-    extra: { db, logger },
-  } = context;
+async function handleMessage(host: DeviceSyncHost, message: DeviceSyncMessage) {
+  const { db, logger } = host;
   const { contents, senderDeviceSyncId, sentAt } = message;
   if (contents.type === 'rotateKey') {
-    handleRotateKey(context, message, contents);
+    handleRotateKey(host, message, contents);
     return;
   }
   if (contents.type === 'pairingResult') {
-    handlePairingResult(context, senderDeviceSyncId, contents);
+    handlePairingResult(host, senderDeviceSyncId, contents);
     return;
   }
-  const { identity, receivers, removedDeviceSyncIds } = getState().deviceSync;
+  const { identity, receivers, removedDeviceSyncIds } = host.state.get();
   const sender = receivers[senderDeviceSyncId];
   const isFromExpiredDevice = !sender && !removedDeviceSyncIds.includes(senderDeviceSyncId);
   if (identity && isFromExpiredDevice && contents.type === 'patch') {
-    applyPatch(context, contents, identity.deviceSyncId);
+    host.events.onPatchApplied(applyPatch(db, contents, identity.deviceSyncId));
     return;
   }
   if (!identity || !sender) {
@@ -126,31 +114,27 @@ async function handleMessage(context: DeviceSyncContext, message: DeviceSyncMess
     return;
   }
   if (contents.type === 'removeDevice') {
-    await handleRemoveDevice(context, sender, contents);
+    await handleRemoveDevice(host, sender, contents);
     return;
   }
   if (contents.type === 'patch') {
-    applyPatch(context, contents, identity.deviceSyncId);
+    host.events.onPatchApplied(applyPatch(db, contents, identity.deviceSyncId));
   } else if (contents.type === 'addDevice') {
-    addDevice(context, sender, contents);
+    addDevice(host, sender, contents);
   } else if (contents.type === 'driftCheck') {
-    await handleDriftCheck(context, message, contents);
+    await handleDriftCheck(host, message, contents);
   } else {
-    handleRecordVersions(context, message, contents);
+    handleRecordVersions(host, message, contents);
   }
   if (sentAt.isAfter(sender.lastHeardFromAt)) {
     const updatedSender = { ...sender, lastHeardFromAt: sentAt };
     writeDeviceSyncReceiver(db, updatedSender);
-    dispatch(putReceiver(updatedSender));
+    host.state.update({ receivers: withReceiver(host.state.get().receivers, updatedSender) });
   }
 }
 
-function addDevice(
-  { dispatch, getState, extra: { db } }: DeviceSyncContext,
-  sender: DeviceSyncReceiver,
-  contents: DeviceSyncAddDevice,
-) {
-  const { identity, receivers, removedDeviceSyncIds } = getState().deviceSync;
+function addDevice(host: DeviceSyncHost, sender: DeviceSyncReceiver, contents: DeviceSyncAddDevice) {
+  const { identity, receivers, removedDeviceSyncIds } = host.state.get();
   const { deviceSyncId, deviceName, encryptionKey } = contents;
   if (
     deviceSyncId === identity?.deviceSyncId ||
@@ -160,12 +144,12 @@ function addDevice(
     return;
   }
   const newReceiver = { deviceSyncId, name: deviceName, aesKey: encryptionKey, lastHeardFromAt: Instant.now() };
-  db.transaction((tx) => {
+  host.db.transaction((tx) => {
     writeDeviceSyncReceiver(tx, newReceiver);
     Object.keys(receivers)
       .filter((id) => id !== sender.deviceSyncId)
       .forEach((id) => enqueueDeviceSyncMessage(tx, id, contents));
   });
-  dispatch(putReceiver(newReceiver));
-  dispatch(flushDeviceSyncOutbox());
+  host.state.update({ receivers: withReceiver(receivers, newReceiver) });
+  host.tasks.flushOutbox();
 }

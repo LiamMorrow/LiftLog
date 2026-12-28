@@ -8,7 +8,7 @@ import {
   RestJSON,
 } from '@liftlog/models/storage/versions/latest';
 import { sessionMigrations } from '@liftlog/models/storage/versions/migrations';
-import type { JsMigration } from '.';
+import type { JsMigration } from './index';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const sessionLegacy = sqliteTable('session_legacy', {

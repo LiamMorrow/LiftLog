@@ -1,5 +1,5 @@
 import { OriginalDevicePairing } from '@/components/device-sync/original-device-pairing';
-import { fromPairingUrlFragment } from '@/utils/pairing-link';
+import { fromPairingUrlFragment } from '@liftlog/sync/pairing-link';
 import { useLocalSearchParams } from 'expo-router';
 
 export default function DeviceSyncPairPage() {

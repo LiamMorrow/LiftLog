@@ -1,10 +1,6 @@
-import { BackendFeature } from '@liftlog/models/backend';
-import { ApiErrorType, ApiResult, ResponseError } from '@/services/api-error';
-import { selectBackendForFeature } from '@/store/backends';
-import type { RootState } from '@/store/store';
-import type { FetchResponse } from 'expo/build/winter/fetch/FetchResponse';
-import { fetch } from 'expo/fetch';
 import { uint8ArrayToBase64 } from '@liftlog/models/utils/base64';
+import { ApiErrorType, ApiResult, ResponseError } from './api-error';
+import type { Fetch, FetchResponse } from './fetch';
 
 export type Base64Response<T> = T extends Uint8Array
   ? string
@@ -16,35 +12,28 @@ export type Base64Response<T> = T extends Uint8Array
         ? { [K in keyof T]: Base64Response<T[K]> }
         : T;
 
-/** Thrown when a feature has no usable backend - unhydrated, or pointed somewhere that does not serve the feature. */
-export class NoBackendError extends Error {
-  constructor(feature: BackendFeature) {
-    super(`No backend is configured for ${feature}`);
-  }
-}
-
 export interface RequestTarget {
   url: string;
   headers: Record<string, string>;
 }
 
-export abstract class BackendApiService {
-  constructor(
-    private readonly getState: () => RootState,
-    private readonly feature: BackendFeature,
-  ) {}
+export interface ApiClientOptions {
+  fetch: Fetch;
+  /** Called for every request. An error that this function throws becomes the error of the request. */
+  getTarget: () => RequestTarget;
+}
 
-  /** Uses the backend of the feature unless there is a `target`. */
+export abstract class ApiClient {
+  constructor(private readonly options: ApiClientOptions) {}
+
+  /** Uses the target from the options unless there is a `target`. */
   protected async request(
     path: `/${string}`,
     init?: { method?: string; body?: unknown; target?: RequestTarget | undefined },
   ): Promise<FetchResponse> {
-    const target = init?.target ?? selectBackendForFeature(this.getState(), this.feature);
-    if (!target) {
-      throw new NoBackendError(this.feature);
-    }
+    const target = init?.target ?? this.options.getTarget();
     const hasBody = init?.body !== undefined;
-    const response = await fetch(`${target.url}${path}`, {
+    const response = await this.options.fetch(`${target.url}${path}`, {
       method: init?.method ?? 'GET',
       headers: {
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),

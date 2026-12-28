@@ -1,11 +1,9 @@
 import {
   enqueueDeviceSyncMessage,
-  readFeedAccountToDelete,
   writeDeviceSyncReceiver,
   writeFeedAccountToDelete,
-  readDeviceSync,
   writePairingState,
-} from '@/db/device-sync';
+} from '../db/device-sync';
 import {
   deleteSyncedDataExceptSessions,
   hasRecordVersion,
@@ -14,7 +12,7 @@ import {
   readKeptExerciseNames,
   withoutOldChanges,
   writePatch,
-} from '@/db/device-sync-records';
+} from '../db/device-sync-records';
 import { upsert } from '@liftlog/database/helpers';
 import { setActiveProgram } from '@liftlog/database/programs';
 import { deviceSyncInboxQueueSchema, exercisesSchema } from '@liftlog/database/schema';
@@ -25,78 +23,30 @@ import {
   setActiveSession,
   writeSession,
 } from '@liftlog/database/sessions';
-import { backendHeaderRecord } from '@liftlog/models/backend';
 import {
-  DeviceSyncFeedBackend,
   DeviceSyncMessage,
   DeviceSyncMessageContents,
   DeviceSyncPairingResult,
 } from '@liftlog/models/device-sync-models';
-import {
-  ExerciseDescriptor,
-  fromExerciseDescriptorJSON,
-  toExerciseDescriptorJSON,
-} from '@liftlog/models/exercise-models';
-import { deviceSyncMessageMigrations, exerciseDescriptorMigrations } from '@liftlog/models/storage/versions/migrations';
+import { ExerciseDescriptor, toExerciseDescriptorJSON } from '@liftlog/models/exercise-models';
+import { findDescriptorByName, indexDescriptorsByName } from '@liftlog/models/exercise-descriptor-index';
+import { deviceSyncMessageMigrations } from '@liftlog/models/storage/versions/migrations';
 import { UnsupportedVersionError } from '@liftlog/models/storage/versions/migrations/migrator';
-import { ApiErrorType } from '@/services/api-error';
-import { RequestTarget } from '@/services/backend-api-service';
-import { builtInBackend, initializeBackendsStateSlice } from '@/store/backends';
-import { deleteReplacedFeedAccount, patchDeviceSyncState, setPairingError } from '@/store/device-sync';
-import { showPrograms } from '@/store/device-sync/apply-patch';
-import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
-import { showWorkoutInProgress } from '@/store/device-sync/show-workout-in-progress';
-import { createRetry, createTaskQueue } from '@/store/device-sync/task-queue';
-import { fetchUpcomingSessions } from '@/store/program';
-import type { AddEffectFn } from '@/store/store';
-import { closeSession, setActiveSessionId, setExercises } from '@/store/stored-sessions';
-import { findDescriptorByName, indexDescriptorsByName } from '@/utils/muscle-volume';
 import { Instant, OffsetDateTime } from '@js-joda/core';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
-import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
+import type { Database } from '@liftlog/database/database';
+import { readExercises } from '@liftlog/database/exercises';
+import type { DeviceSyncHost } from './host';
 
 type ExerciseRecord = Record<string, ExerciseDescriptor>;
 
-export function addReceiveInitialSyncEffects(addEffect: AddEffectFn) {
-  const enqueueTask = createTaskQueue();
-  const retry = createRetry();
-
-  addEffect(deleteReplacedFeedAccount, (_, { dispatch, extra: { db, feedApiService, logger } }) =>
-    enqueueTask(async () => {
-      const account = readFeedAccountToDelete(db);
-      if (!account) {
-        return;
-      }
-      const result = await feedApiService.deleteUserAsync(
-        { id: account.id, password: account.password },
-        toRequestTarget(account.backend),
-      );
-      if (result.isError()) {
-        logger.warn('Could not delete the feed account that this device had before pairing', result.error);
-        if ([ApiErrorType.Unknown, ApiErrorType.RateLimited].includes(result.error.type)) {
-          retry.schedule(() => dispatch(deleteReplacedFeedAccount()));
-          return;
-        }
-      }
-      retry.reset();
-      writeFeedAccountToDelete(db, undefined);
-    }),
-  );
-}
-
-function toRequestTarget(backend: DeviceSyncFeedBackend): RequestTarget {
-  return backend.type === 'built-in'
-    ? { url: builtInBackend.url, headers: {} }
-    : { url: backend.url, headers: backendHeaderRecord(backend) };
-}
-
-export function isEndOfInitialSyncQueued({ getState, extra: { db } }: DeviceSyncContext): boolean {
-  const { pairingState } = getState().deviceSync;
+export function isEndOfInitialSyncQueued(host: DeviceSyncHost): boolean {
+  const { pairingState } = host.state.get();
   if (pairingState.type !== 'receiving-initial-sync') {
     return false;
   }
   const isEndPatch = eq(sql`json_extract(${deviceSyncInboxQueueSchema.payload}, '$.contents.isEndOfInitialSync')`, 1);
-  const endPatch = db
+  const endPatch = host.db
     .select({ seq: deviceSyncInboxQueueSchema.seq })
     .from(deviceSyncInboxQueueSchema)
     .where(and(isMessageFrom(pairingState.senderDeviceSyncId, 'patch'), isEndPatch))
@@ -104,7 +54,7 @@ export function isEndOfInitialSyncQueued({ getState, extra: { db } }: DeviceSync
   return endPatch !== undefined;
 }
 
-export function readInitialSyncProgress(db: ExpoSQLiteDatabase, senderDeviceSyncId: string): number {
+export function readInitialSyncProgress(db: Database, senderDeviceSyncId: string): number {
   const latestPatch = db
     .select({
       progress: sql<
@@ -123,35 +73,30 @@ export function readInitialSyncProgress(db: ExpoSQLiteDatabase, senderDeviceSync
  * Replaces the data on this device once the whole initial sync has arrived. Only call this after fetching the
  * whole inbox, because the hub can deliver the last patch before an earlier patch.
  */
-export function receiveInitialSync(context: DeviceSyncContext) {
-  const {
-    dispatch,
-    getState,
-    extra: { db, logger },
-  } = context;
-  const { identity, pairingState, removedDeviceSyncIds } = getState().deviceSync;
+export function receiveInitialSync(host: DeviceSyncHost) {
+  const { identity, pairingState, removedDeviceSyncIds } = host.state.get();
   if (
     !identity ||
     pairingState.type !== 'receiving-initial-sync' ||
     !pairingState.isConnectionConfirmed ||
-    !isEndOfInitialSyncQueued(context)
+    !isEndOfInitialSyncQueued(host)
   ) {
     return;
   }
   try {
     const devicesToIgnore = [identity.deviceSyncId, ...removedDeviceSyncIds];
-    const { builtInExercises } = getState().storedSessions;
-    replaceData(db, identity.deviceSyncId, pairingState, { devicesToIgnore, builtInExercises });
+    const builtInExercises = host.device.getBuiltInExercises();
+    replaceData(host.db, identity.deviceSyncId, pairingState, { devicesToIgnore, builtInExercises });
   } catch (error) {
-    logger.error('Could not save the initial sync', error);
-    dispatch(setPairingError(error instanceof UnsupportedVersionError ? 'update-required' : 'copy-failed'));
+    host.logger.error('Could not save the initial sync', error);
+    host.state.update({ pairingError: error instanceof UnsupportedVersionError ? 'update-required' : 'copy-failed' });
     return;
   }
-  reloadStore(context);
+  host.events.onInitialSyncReceived();
 }
 
 function replaceData(
-  db: ExpoSQLiteDatabase,
+  db: Database,
   ownDeviceSyncId: string,
   { senderDeviceSyncId, keepsWorkouts }: { senderDeviceSyncId: string; keepsWorkouts: boolean },
   { devicesToIgnore, builtInExercises }: { devicesToIgnore: string[]; builtInExercises: ExerciseRecord },
@@ -203,11 +148,7 @@ function replaceData(
 }
 
 /** Keeps the custom exercises that the kept workouts use, unless there is another exercise with the same name. */
-function keepUsedExercises(
-  tx: ExpoSQLiteDatabase,
-  previousExercises: ExerciseRecord,
-  builtInExercises: ExerciseRecord,
-) {
+function keepUsedExercises(tx: Database, previousExercises: ExerciseRecord, builtInExercises: ExerciseRecord) {
   const previousExercisesByName = indexDescriptorsByName(previousExercises);
   const exercisesByName = indexDescriptorsByName({ ...builtInExercises, ...readExercises(tx) });
   for (const name of readKeptExerciseNames(tx)) {
@@ -222,14 +163,7 @@ function keepUsedExercises(
   }
 }
 
-function readExercises(db: ExpoSQLiteDatabase): ExerciseRecord {
-  const rows = db.select().from(exercisesSchema).all();
-  return Object.fromEntries(
-    rows.map((x) => [x.id, fromExerciseDescriptorJSON(exerciseDescriptorMigrations.migrate(x.payload))]),
-  );
-}
-
-function endWorkoutInProgress(tx: ExpoSQLiteDatabase) {
+function endWorkoutInProgress(tx: Database) {
   const workout = readActiveSession(tx);
   if (!workout) {
     return;
@@ -252,7 +186,7 @@ function isMessageFrom(senderDeviceSyncId: string, type: DeviceSyncMessageConten
 
 /** Reads one message at a time, because together the messages have all of the sender's data. */
 function takeQueuedMessages(
-  tx: ExpoSQLiteDatabase,
+  tx: Database,
   senderDeviceSyncId: string,
   type: DeviceSyncMessageContents['type'],
   handle: (contents: DeviceSyncMessageContents) => void,
@@ -271,22 +205,4 @@ function takeQueuedMessages(
       tx.delete(deviceSyncInboxQueueSchema).where(isRow).run();
     }
   }
-}
-
-function reloadStore(context: DeviceSyncContext) {
-  const {
-    dispatch,
-    getState,
-    extra: { db },
-  } = context;
-  dispatch(setActiveSessionId(undefined));
-  Object.keys(getState().storedSessions.openSessions).forEach((id) => dispatch(closeSession(id)));
-
-  dispatch(setExercises(readExercises(db)));
-
-  showPrograms(context);
-  dispatch(patchDeviceSyncState({ ...readDeviceSync(db), pairingError: undefined }));
-  showWorkoutInProgress(context);
-  dispatch(fetchUpcomingSessions());
-  dispatch(initializeBackendsStateSlice());
 }

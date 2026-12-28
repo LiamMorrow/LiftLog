@@ -32,7 +32,7 @@ import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { Weight } from '@liftlog/models/weight';
 import { AesKey, RsaKeyPair } from '@liftlog/models/encryption-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiResult } from '@/services/api-error';
+import { ApiResult } from '@liftlog/sync/api/api-error';
 import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { AnyVersionUserEventJSON } from '@liftlog/models/storage/versions/any';
 import { InboxRecipient } from '@/services/feed-follow-service';

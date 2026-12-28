@@ -7,7 +7,7 @@ import { feedReducer, setIdentity, updateFeedIdentity } from '@/store/feed';
 import { FeedIdentity } from '@liftlog/models/feed-models';
 import { AesKey } from '@liftlog/models/encryption-models';
 import { RemoteData } from '@liftlog/models/remote';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 
 const rsaKeyPair = {
   publicKey: { spkiPublicKeyBytes: new Uint8Array([2]) },

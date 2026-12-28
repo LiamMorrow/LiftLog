@@ -18,13 +18,13 @@ import {
 } from '@/store/feed';
 import { RemoteData } from '@liftlog/models/remote';
 import { AesKey, RsaPublicKey } from '@liftlog/models/encryption-models';
-import { EncryptionService } from '@/services/encryption-service';
+import { EncryptionService } from '@liftlog/sync/encryption-service';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { addFriendEffects } from '@/store/feed/friend-effects';
 import { feedReducer } from '@/store/feed';
 import { backendsReducer } from '@/store/backends';
 import { builtInBackendId } from '@liftlog/models/backend';
-import { ApiErrorType, ApiResult } from '@/services/api-error';
+import { ApiErrorType, ApiResult } from '@liftlog/sync/api/api-error';
 import { feedFollowRequestsSchema, feedRevokedFollowSecretsSchema } from '@liftlog/database/schema';
 import { readFriends } from '@liftlog/database/feed-friends';
 import { enqueueOutboxMessages } from '@liftlog/database/feed-outbox';

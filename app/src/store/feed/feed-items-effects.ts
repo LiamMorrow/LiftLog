@@ -33,7 +33,7 @@ import {
 import { enqueueLivePublish, settleLivePublish } from '@/store/feed/live-publish-queue';
 import { Session } from '@liftlog/models/session-models';
 import { GetUserResponse, UserEventResponse } from '@liftlog/models/feed-api-models';
-import { EncryptionService, splitNonceAndCiphertext } from '@/services/encryption-service';
+import { EncryptionService, splitNonceAndCiphertext } from '@liftlog/sync/encryption-service';
 import { fromJsonBytes, toJsonBytes } from '@liftlog/models/utils/json-bytes';
 import { FeedApiService } from '@/services/feed-api';
 import { readSession } from '@liftlog/database/sessions';
