@@ -24,17 +24,6 @@ Run:
 `create-release.ts` starts `cli-publish.yml`, which publishes `@liftlog/cli` to npm with the version of the app. The CLI is released with
 every app version, because it can't read messages from a newer app. A prerelease gets the npm tag `next`, and `npx` ignores that tag.
 
-The workflow signs in to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), and doesn't need a token. This has to be
-set up once:
-
-1. Publish the first version by hand. In `app/packages/cli`, run `npm login` and `npm publish --access public`, and
-   confirm with 2FA. A trusted publisher can only be added to a package that exists.
-2. In the settings of the package on npmjs.com, add GitHub Actions as a trusted publisher, with the repository `LiamMorrow/LiftLog` and the
-   workflow `cli-publish.yml`. Allow `npm publish`.
-3. Run `cli-publish.yml` within 2 days with a higher version than the first one, because an unused trusted publisher expires.
-4. Under **Publishing access** in the settings of the package, choose **Require two-factor authentication and disallow tokens**. The workflow
-   still works, because trusted publishing doesn't use a token.
-
 ## Releasing the plan builder skill
 
 The plan-builder skill writes plans against the format on `main`, but plan files only

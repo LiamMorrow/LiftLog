@@ -6,6 +6,7 @@ import { CliError } from './cli-error';
 import { apply, ApplyOptions } from './commands/apply';
 import { edit } from './commands/edit';
 import { get } from './commands/get';
+import { mcp } from './commands/mcp';
 import { pair } from './commands/pair';
 import { sync } from './commands/sync';
 import { undo } from './commands/undo';
@@ -22,7 +23,6 @@ const program = new Command('liftlog')
     `
 Getting started:
   $ liftlog pair                          Connect this computer to your phone
-  $ liftlog sync                          Fetch the latest data
   $ liftlog get workouts --latest 5       Print your last 5 workouts
   $ liftlog edit workouts --latest 1      Edit your last workout in a text editor
 
@@ -57,7 +57,7 @@ program
   .summary('Send and receive changes')
   .description(
     'Fetches changes from your other devices, and sends changes that have not been sent yet.\n\n' +
-      'This computer only syncs when you run sync, apply, edit or undo.',
+      'Every command that reads or changes data also syncs first. Run sync on a schedule to keep this computer up to date.',
   )
   .action(sync);
 
@@ -65,8 +65,8 @@ const getCommand = program
   .command('get')
   .summary('Print workouts, plans or exercises as JSON')
   .description(
-    'Prints records as JSON, with one record on each line. The records come from the copy on this computer. ' +
-      'Run sync first to get the latest data.',
+    'Syncs, and prints records as JSON, with one record on each line. ' +
+      'Without a connection, the records come from the copy on this computer.',
   )
   .addHelpText(
     'after',
@@ -114,7 +114,7 @@ program
       'other devices. Records that you did not edit are left alone.',
   )
   .argument('<file>', 'a file in the format that get prints, or - to read stdin')
-  .option('--dry-run', 'only show what will change, compared to the copy on this computer')
+  .option('--dry-run', 'only show what will change')
   .option('-y, --yes', 'apply the changes without asking')
   .addHelpText(
     'after',
@@ -149,6 +149,26 @@ program
   )
   .option('-y, --yes', 'unpair without asking')
   .action((options: { yes?: boolean }) => unpair(options));
+
+program
+  .command('mcp')
+  .summary('Let Claude and other AI apps read and edit your data')
+  .description(
+    'Runs an MCP server, which an AI app starts and connects to. ' +
+      'The app can read your workouts, plans and exercises, and propose changes to them.',
+  )
+  .addHelpText(
+    'after',
+    `
+Pair this computer first, with the pair command.
+
+Add LiftLog to Claude Code:
+  $ claude mcp add --scope user liftlog -- npx -y @liftlog/cli@latest mcp
+
+Add LiftLog to another app, in the MCP settings of the app:
+  {"mcpServers": {"liftlog": {"command": "npx", "args": ["-y", "@liftlog/cli@latest", "mcp"]}}}`,
+  )
+  .action(mcp);
 
 function addRecordCommands<TOptions>(
   parent: Command,

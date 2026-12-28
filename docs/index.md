@@ -31,7 +31,7 @@ work to find the docs relevant to your area, and update it whenever you add, rem
 - [DeviceSyncGuide.md](./DeviceSyncGuide.md) - user guide for device sync: adding a phone, connecting a computer with the CLI, and
   editing data there. The device sync page in the app links to this guide.
 - [Cli.md](./Cli.md) - the `liftlog` command, which joins device sync from a computer: pairing, syncing,
-  reading and editing data as JSON, undo, where the data and keys are stored, and how to build and run the CLI.
+  reading and editing data as JSON, undo, the MCP server for AI apps, where the data and keys are stored, and how to build and run the CLI.
 - [DeviceSync.md](./DeviceSync.md) - the protocol that syncs one person's devices:
   the keys, pairing by QR code, replacing the new device's data, the initial sync, the message types, how big messages are split, and removing a device.
 - [Progression.md](./Progression.md) - how last session's

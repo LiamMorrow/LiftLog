@@ -3,12 +3,11 @@ import { readFileSync } from 'node:fs';
 import { text } from 'node:stream/consumers';
 import { CliError } from '../cli-error';
 import { confirm } from '../confirm';
-import { withDatabase } from '../database';
 import { countRecords, describeChanges } from '../describe-changes';
 import { readRecordChanges } from '../exported-record';
 import { applyChanges, RecordChange, writeAppliedChanges } from '../record-changes';
 import type { SyncDevice } from '../sync-device';
-import { sendAndReport, syncDevice, withSyncedDevice } from '../synced-device';
+import { sendChanges, syncDevice, withLatestData, withSyncedDevice } from '../synced-device';
 
 export interface ApplyOptions {
   dryRun?: boolean;
@@ -23,7 +22,7 @@ export async function apply(file: string, { dryRun, yes }: ApplyOptions) {
   }
   const input = await readInput(file);
   if (dryRun) {
-    await withDatabase((db) => {
+    await withLatestData(console.error, (db) => {
       showChanges(readRecordChanges(db, input));
     });
     return;
@@ -56,7 +55,7 @@ export async function confirmAndSave(
     await syncDevice(device);
   }
   applyChanges(db, changes, writeAppliedChanges);
-  await sendAndReport(device, `Changed ${countRecords(changes)}. Run "liftlog undo" to revert.`);
+  console.log(await sendChanges(device, `Changed ${countRecords(changes)}. Run "liftlog undo" to revert.`));
   return true;
 }
 

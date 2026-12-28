@@ -1,11 +1,11 @@
 import { writeFileSync } from 'node:fs';
 import { CliError } from '../cli-error';
-import { withDatabase } from '../database';
 import { countRecords } from '../describe-changes';
 import type { RecordSelection } from '../select-records';
+import { withLatestData } from '../synced-device';
 
 export async function get(selectRecords: RecordSelection, { output }: { output?: string }) {
-  await withDatabase((db) => {
+  await withLatestData(console.error, (db) => {
     const records = selectRecords(db);
     const lines = records.map((x) => `${JSON.stringify(x)}\n`).join('');
     if (!output) {

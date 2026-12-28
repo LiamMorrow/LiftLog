@@ -36,6 +36,8 @@ export type RecordTypeName = 'workout' | 'plan' | 'exercise';
 
 export interface RecordType {
   syncedType: DeviceSyncRecordType;
+  /** The JSON schema of the value. */
+  schema: AnySchema;
   readAll(db: Database): Record<string, JsonObject>;
   read(db: Database, id: string): JsonObject | undefined;
   write(tx: Database, id: string, value: JsonObject): void;
@@ -51,8 +53,7 @@ export interface RecordType {
   getLabel(value: JsonObject): string;
 }
 
-interface RecordTypeOptions<TModel> extends Pick<RecordType, 'syncedType' | 'remove' | 'findLock'> {
-  schema: AnySchema;
+interface RecordTypeOptions<TModel> extends Pick<RecordType, 'syncedType' | 'schema' | 'remove' | 'findLock'> {
   migrate(value: JsonObject): object;
   fromLatestJSON(value: JsonObject): TModel;
   toJSON(model: TModel): object;
@@ -70,8 +71,8 @@ const ajv = new Ajv({
 });
 
 function createRecordType<TModel>(options: RecordTypeOptions<TModel>): RecordType {
-  const { fromLatestJSON, toJSON, syncedType, remove, findLock } = options;
-  const validate = ajv.compile(options.schema);
+  const { fromLatestJSON, toJSON, syncedType, schema, remove, findLock } = options;
+  const validate = ajv.compile(schema);
   const migrate = (value: JsonObject) => toJsonObject(options.migrate(value));
   const migrateUnknownValue = (value: JsonObject) => {
     try {
@@ -85,6 +86,7 @@ function createRecordType<TModel>(options: RecordTypeOptions<TModel>): RecordTyp
   const toJsonValue = (model: TModel) => toJsonObject(toJSON(model));
   return {
     syncedType,
+    schema,
     remove,
     findLock,
     findProblems: (value) => options.findProblems(fromLatestJSON(value)),

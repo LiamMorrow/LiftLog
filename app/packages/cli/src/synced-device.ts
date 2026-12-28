@@ -5,11 +5,26 @@ import { pairingErrorText } from './pairing-error-text';
 import { SyncDevice } from './sync-device';
 
 /** Syncs with the other devices before calling `run`. */
-export async function withSyncedDevice(run: (device: SyncDevice, db: Database) => void | Promise<void>) {
-  await withDatabase(async (db) => {
+export async function withSyncedDevice<T>(run: (device: SyncDevice, db: Database) => T | Promise<T>): Promise<T> {
+  return withDatabase(async (db) => {
     const device = new SyncDevice(db, { retriesTasks: false });
     await syncDevice(device);
-    await run(device, db);
+    return run(device, db);
+  });
+}
+
+/** Syncs before calling `run`. If the sync fails, `run` gets the copy on this computer. */
+export async function withLatestData<T>(warn: (message: string) => void, run: (db: Database) => T): Promise<T> {
+  return withDatabase(async (db) => {
+    try {
+      await syncDevice(new SyncDevice(db, { retriesTasks: false }));
+    } catch (error) {
+      if (!(error instanceof CliError)) {
+        throw error;
+      }
+      warn(`${error.message} The data may be out of date.`);
+    }
+    return run(db);
   });
 }
 
@@ -35,7 +50,10 @@ export async function syncDevice(device: SyncDevice) {
   }
 }
 
-export async function sendAndReport(device: SyncDevice, message: string) {
+/** Returns the message, and what to do if the changes could not be sent. */
+export async function sendChanges(device: SyncDevice, message: string): Promise<string> {
   await device.sendChanges();
-  console.log(device.hasUnsentChanges ? `${message} Run the sync command to send the changes.` : message);
+  return device.hasUnsentChanges
+    ? `${message} The other devices will get the changes the next time this computer syncs.`
+    : message;
 }

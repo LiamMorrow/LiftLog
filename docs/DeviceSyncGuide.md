@@ -40,7 +40,6 @@ After you save and close the file, the tool shows what will change and asks you 
 To change many workouts at once, save them to a file, edit the file, and apply it:
 
 ```bash
-npx @liftlog/cli sync
 npx @liftlog/cli get workouts --exercise "bench press" --output bench.jsonl
 npx @liftlog/cli apply bench.jsonl
 ```
@@ -51,10 +50,28 @@ npx @liftlog/cli apply bench.jsonl
 
 The [CLI reference](./Cli.md) has every command and the format of the data.
 
+## Use Claude or another AI app
+
+An AI app on the computer can answer questions about your workouts, and make changes such as renaming an exercise everywhere. Connect the
+computer first, and then add LiftLog to the app. For Claude Code, run this:
+
+```bash
+claude mcp add --scope user liftlog -- npx -y @liftlog/cli@latest mcp
+```
+
+For another app, add this to its MCP settings:
+
+```json
+{ "mcpServers": { "liftlog": { "command": "npx", "args": ["-y", "@liftlog/cli@latest", "mcp"] } } }
+```
+
+- The app sends the workouts, plans and exercises that it reads to its AI provider.
+- Check the changes that the app shows you before you accept them. Ask the app to undo the last change if something is wrong.
+
 ## Good to know
 
-- The computer only syncs when you run the `sync`, `apply`, `edit` or `undo` command.
-- If the tool asks for an update, run `npx @liftlog/cli@latest sync`.
+- The computer syncs each time you run a command or an AI app reads your data. Run `npx @liftlog/cli sync` to only sync.
+- If the tool asks for an update, run `npx @liftlog/cli@latest sync`. Restart an AI app to update its copy of the tool.
 - A device or computer that doesn't connect for 90 days stops syncing, and has to be paired again.
 - To disconnect a computer, run `npx @liftlog/cli unpair` there. If you no longer have the computer, go to **Settings → Device sync** on your
   phone and remove it. Data that was already copied stays on the computer.

@@ -32,14 +32,14 @@ export async function openDatabase(path: string): Promise<OpenDatabase> {
 }
 
 /** Opens the database of a computer that has been paired before. */
-export async function withDatabase(run: (db: Database) => void | Promise<void>) {
+export async function withDatabase<T>(run: (db: Database) => T | Promise<T>): Promise<T> {
   const path = getDatabasePath();
   if (!existsSync(path)) {
     throw new CliError('This computer is not paired. Run the pair command first.');
   }
   const { db, close } = await openDatabase(path);
   try {
-    await run(db);
+    return await run(db);
   } finally {
     close();
   }
