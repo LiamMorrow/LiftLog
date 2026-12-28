@@ -3,7 +3,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant } from '@js-joda/core';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { setIdentity, updateFeedIdentity } from '@/store/feed';
+import { feedReducer, setIdentity, updateFeedIdentity } from '@/store/feed';
 import { FeedIdentity } from '@/models/feed-models';
 import { AesKey } from '@/models/encryption-models';
 import { RemoteData } from '@/models/remote';
@@ -44,9 +44,14 @@ function makeTestBed(publishResult: ApiResult<void> = ApiResult.success()) {
     initialState: {
       feed: { identity: RemoteData.success(makeIdentity()) },
       program: { isHydrated: false },
+      deviceSync: { receivers: {} },
     },
     services: { feedIdentityService },
-    reducer: combineReducers({ feed: feedReducer, program: (state: object = { isHydrated: false }) => state }),
+    reducer: combineReducers({
+      feed: feedReducer,
+      program: (state: object = { isHydrated: false }) => state,
+      deviceSync: (state: object = {}) => state,
+    }),
   });
   applyFeedEffects(testBed.addEffect);
   const identity = () => testBed.getState().feed.identity.unwrapOr(undefined)!;

@@ -24,13 +24,18 @@ import {
   upsertExercises,
   upsertStoredSessions,
 } from './index';
+import { autoFinishSyncedWorkout } from '@/store/device-sync';
+import { commitSyncedChange } from '@/store/device-sync/commit-synced-change';
 import { fetchUpcomingSessions } from '@/store/program';
 import { addUnpublishedSessionId } from '@/store/feed';
 import { setStatsIsDirty } from '@/store/stats';
 import { setPreferredLanguage } from '@/store/settings';
+import { endSyncedWorkout, toRecordIds } from '@/db/device-sync-records';
 import { exercisesSchema } from '@/db/schema';
+import { upsert } from '@/db/helpers';
 import { deleteSession, readActiveSession, setActiveSession, writeSession } from '@/db/sessions';
-import { eq, sql } from 'drizzle-orm';
+import { readSyncedWorkoutId } from '@/db/synced-workout';
+import { eq } from 'drizzle-orm';
 import { toRecord } from '@/utils/reduce';
 import { fromExerciseDescriptorJSON, toExerciseDescriptorJSON } from '@/models/exercise-models';
 import { loadBuiltInExercises } from '@/services/exercise-catalog';
@@ -51,7 +56,7 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
       await logger.time('initializeStoredSessions', async () => {
         const activeSession = readActiveSession(db);
         const now = OffsetDateTime.now();
-        if (activeSession?.isDueToAutoFinishAt(now)) {
+        if (activeSession?.isDueToAutoFinishAt(now) && readSyncedWorkoutId(db) !== activeSession.id) {
           const finished = activeSession.finishedAsOf(now);
           db.transaction((tx) => {
             writeSession(tx, finished);
@@ -119,7 +124,10 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
       dispatch(setActiveSessionId(undefined));
     }
     // Written here rather than left to the persist effect, so whoever re-reads on the revision bump sees it.
-    db.transaction((tx) => writeSession(tx, workout));
+    commitSyncedChange(db, dispatch, (tx) => {
+      writeSession(tx, workout);
+      return [...toRecordIds('sessions', [workout.id]), ...endSyncedWorkout(tx, workout.id)];
+    });
     dispatch(sessionsChanged());
     dispatch(closeSession(workout.id));
     dispatch(addUnpublishedSessionId(workout.id));
@@ -144,16 +152,22 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
     dispatch(putStoredSession(sessionService.restoreNormalSession(session)));
   });
 
-  addEffect(autoFinishWorkout, (_, { getState, dispatch }) => {
+  addEffect(autoFinishWorkout, (_, { getState, dispatch, extra: { db } }) => {
     const activeSession = selectActiveSession(getState());
-    if (activeSession?.isDueToAutoFinishAt(OffsetDateTime.now())) {
-      dispatch(sessionFinished(activeSession.id));
+    if (!activeSession?.isDueToAutoFinishAt(OffsetDateTime.now())) {
+      return;
     }
+    dispatch(
+      readSyncedWorkoutId(db) === activeSession.id ? autoFinishSyncedWorkout() : sessionFinished(activeSession.id),
+    );
   });
 
   addEffect(deleteStoredSession, async (action, { dispatch, extra: { logger, db } }) => {
     await logger.time('deleteStoredSession', async () => {
-      db.transaction((tx) => deleteSession(tx, action.payload));
+      commitSyncedChange(db, dispatch, (tx) => {
+        deleteSession(tx, action.payload);
+        return [...toRecordIds('sessions', [action.payload]), ...endSyncedWorkout(tx, action.payload)];
+      });
     });
     dispatch(sessionsChanged());
   });
@@ -170,12 +184,13 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
   });
 
   // Content only. The `active` flag has a single writer below, so a recorded set never touches it.
-  addEffect([putStoredSession, updateStoredSession], async (action, { getState, extra: { db, logger } }) => {
+  addEffect([putStoredSession, updateStoredSession], async (action, { dispatch, getState, extra: { db, logger } }) => {
     const sessionId = putStoredSession.match(action)
       ? action.payload.id
       : updateStoredSession.match(action)
         ? action.payload.sessionId
         : undefined;
+    const isTimerCheckpoint = updateStoredSession.match(action) && action.payload.isTimerCheckpoint;
     // Read at write time rather than from stateAfterReduce, so a slow write still stores the newest
     // content if a later edit overtakes it.
     const session = sessionId === undefined ? undefined : selectSession(getState(), sessionId);
@@ -183,7 +198,10 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
       return;
     }
     await logger.time('persistStoredSession', async () => {
-      db.transaction((tx) => writeSession(tx, session));
+      commitSyncedChange(db, dispatch, (tx) => {
+        writeSession(tx, session);
+        return isTimerCheckpoint ? [] : toRecordIds('sessions', [session.id]);
+      });
     });
   });
 
@@ -202,12 +220,18 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
     await logger.time('upsertStoredSessions', async () => {
       // Restored sessions are never active - a backup should not resume someone else's workout, and an
       // in-progress workout on this device keeps its flag because writing content never touches it.
-      db.transaction((tx) => action.payload.forEach((session) => writeSession(tx, session)));
+      commitSyncedChange(db, dispatch, (tx) => {
+        action.payload.forEach((session) => writeSession(tx, session));
+        return toRecordIds(
+          'sessions',
+          action.payload.map((x) => x.id),
+        );
+      });
     });
     dispatch(sessionsChanged());
   });
 
-  addEffect(deleteExercise, async (action, { stateAfterReduce, extra: { db, keyValueStore } }) => {
+  addEffect(deleteExercise, async (action, { dispatch, stateAfterReduce, extra: { db, keyValueStore } }) => {
     if (stateAfterReduce.storedSessions.builtInExercises[action.payload]) {
       // Built-ins are tombstoned rather than removed; their override row (if any) is kept for undo.
       await keyValueStore.setItem(
@@ -215,7 +239,10 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
         JSON.stringify(stateAfterReduce.storedSessions.hiddenBuiltInIds),
       );
     } else {
-      await db.delete(exercisesSchema).where(eq(exercisesSchema.id, action.payload));
+      commitSyncedChange(db, dispatch, (tx) => {
+        tx.delete(exercisesSchema).where(eq(exercisesSchema.id, action.payload)).run();
+        return toRecordIds('exercises', [action.payload]);
+      });
     }
   });
 
@@ -226,40 +253,26 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
     );
   });
 
-  addEffect(updateExercise, async (action, { extra: { db } }) => {
-    await db
-      .insert(exercisesSchema)
-      .values({
-        id: action.payload.id,
-        payload: toExerciseDescriptorJSON(action.payload.exercise),
-      })
-      .onConflictDoUpdate({
-        target: exercisesSchema.id,
-        set: {
-          payload: sql.raw(`excluded.${exercisesSchema.payload.name}`),
-        },
-      });
+  addEffect(updateExercise, (action, { dispatch, extra: { db } }) => {
+    const { id, exercise } = action.payload;
+    commitSyncedChange(db, dispatch, (tx) => {
+      upsert(tx, exercisesSchema, [{ id, payload: toExerciseDescriptorJSON(exercise) }]);
+      return toRecordIds('exercises', [id]);
+    });
   });
 
-  addEffect(upsertExercises, async (action, { extra: { db } }) => {
-    const exercises = Object.entries(action.payload).map(([id, exercise]) => ({
-      id,
-      payload: toExerciseDescriptorJSON(exercise),
-    }));
-    if (!exercises.length) {
-      return;
-    }
-    await db
-      .insert(exercisesSchema)
-      .values(exercises)
-      .onConflictDoUpdate({
-        target: exercisesSchema.id,
-        set: {
-          payload: sql.raw(`excluded.${exercisesSchema.payload.name}`),
-        },
-      });
+  addEffect(upsertExercises, (action, { dispatch, extra: { db } }) => {
+    commitSyncedChange(db, dispatch, (tx) => {
+      upsert(
+        tx,
+        exercisesSchema,
+        Object.entries(action.payload).map(([id, exercise]) => ({ id, payload: toExerciseDescriptorJSON(exercise) })),
+      );
+      return toRecordIds('exercises', Object.keys(action.payload));
+    });
   });
 
+  // Only for exercises that came from the database. No other device is told about them.
   addEffect(setExercises, async (action, { stateAfterReduce, extra: { db } }) => {
     if (!stateAfterReduce.storedSessions.isHydrated) {
       return;

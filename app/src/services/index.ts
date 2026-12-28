@@ -1,4 +1,7 @@
 import { AiChatServiceV2 } from '@/services/ai-chat-service-v2';
+import { DeviceSyncApiService } from '@/services/device-sync-api';
+import { DeviceSyncEncryptionService } from '@/services/device-sync-encryption-service';
+import { DeviceSyncHubService } from '@/services/device-sync-hub-service';
 import { EncryptionService } from '@/services/encryption-service';
 import { FeedApiService } from '@/services/feed-api';
 import { FeedFollowService } from '@/services/feed-follow-service';
@@ -17,6 +20,7 @@ import { StringSharer } from '@/services/string-sharer';
 import { getTolgee } from '@/services/tolgee';
 import { WorkoutWorker } from '@/services/workout-worker';
 import { RootState } from '@/store';
+import { deviceSyncMessageReceived, fetchDeviceSyncInbox } from '@/store/device-sync';
 import { feedHubConnected, inboxNudged, liveFrameEnded, liveFrameReceived } from '@/store/feed';
 import { Store } from '@reduxjs/toolkit';
 import { HealthExportService } from './health-export-service';
@@ -43,6 +47,13 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
   const feedIdentityService = new FeedIdentityService(feedApiService, encryptionService);
   const feedInboxDecryptionService = new FeedInboxDecryptionService(encryptionService, feedApiService);
   const feedFollowService = new FeedFollowService(feedApiService, encryptionService);
+  const deviceSyncApiService = new DeviceSyncApiService(store.getState);
+  const deviceSyncEncryptionService = new DeviceSyncEncryptionService(encryptionService);
+  const deviceSyncHubService = new DeviceSyncHubService(new HubConnectionFactory(), store.getState);
+  deviceSyncHubService.setListener({
+    connected: () => store.dispatch(fetchDeviceSyncInbox()),
+    messageReceived: (message) => store.dispatch(deviceSyncMessageReceived(message)),
+  });
   const stringSharer = new StringSharer();
   const fileExportService = new FileExportService();
   const filePickerService = new FilePickerService();
@@ -75,6 +86,9 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
     feedApiService,
     feedHubService,
     feedIdentityService,
+    deviceSyncApiService,
+    deviceSyncEncryptionService,
+    deviceSyncHubService,
     healthExportService,
     stringSharer,
     fileExportService,

@@ -21,7 +21,7 @@ import { AesKey, RsaPublicKey } from '@/models/encryption-models';
 import { EncryptionService } from '@/services/encryption-service';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { addFriendEffects } from '@/store/feed/friend-effects';
-import feedReducer from '@/store/feed';
+import { feedReducer } from '@/store/feed';
 import { backendsReducer } from '@/store/backends';
 import { builtInBackendId } from '@/models/backend';
 import { ApiErrorType, ApiResult } from '@/services/api-error';

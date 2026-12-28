@@ -1,4 +1,6 @@
 import {
+  AnyVersionDeviceSyncMessageContentsJSON,
+  AnyVersionDeviceSyncMessageJSON,
   AnyVersionExerciseDescriptorJSON,
   AnyVersionFeedIdentityJSON,
   AnyVersionFollowRequestInboxMessageJSON,
@@ -11,12 +13,15 @@ import {
   AnyVersionSessionUserEventJSON,
 } from '@/models/storage/versions/any';
 import { BackendFeature, BackendKind } from '@/models/backend';
+import type { FeedAccountToDelete, InitialSyncPairingState } from '@/models/device-sync-models';
 import type { FriendRepairKind } from '@/models/feed-models';
 import { MovementKey, ProgressionKey } from '@/models/blueprint-models';
 import type {
+  AesKeyJSON,
   Base64Uint8ArrayJSON,
   BigNumberJSON,
   CardioTargetJSON,
+  DeviceSyncRecordTypeJSON,
   DistanceUnitJSON,
   LocalDateJSON,
   OffsetDateTimeJSON,
@@ -337,4 +342,87 @@ export const backendHeadersSchema = sqliteTable(
 export const backendAssignmentsSchema = sqliteTable('backend_assignment', {
   feature: text().$type<BackendFeature>().primaryKey(),
   backendId: text().notNull(),
+});
+
+// A missing row means this device is not registered for device sync.
+export const deviceSyncSchema = sqliteTable(
+  'device_sync',
+  {
+    id: integer().primaryKey(),
+    deviceSyncId: text().notNull(),
+    name: text().notNull(),
+    secret: text().notNull(),
+    decryptionKey: text({ mode: 'json' }).$type<AesKeyJSON>().notNull(),
+    pairingState: text({ mode: 'json' }).$type<InitialSyncPairingState>(),
+    // The synced value, which differs from this device's own workout in progress while live sync is off.
+    activeSessionId: text(),
+    leftSessionId: text(),
+    feedAccountToDelete: text({ mode: 'json' }).$type<FeedAccountToDelete>(),
+  },
+  () => [check('single_device_sync', sql`id = 0`)],
+);
+
+export const deviceSyncReceiversSchema = sqliteTable('device_sync_receiver', {
+  deviceSyncId: text().primaryKey(),
+  name: text().notNull(),
+  aesKey: text({ mode: 'json' }).$type<AesKeyJSON>().notNull(),
+  lastHeardFromAtMs: integer().notNull(),
+  lastDriftCheckAtMs: integer(),
+});
+
+export const deviceSyncRemovedDevicesSchema = sqliteTable('device_sync_removed_device', {
+  deviceSyncId: text().primaryKey(),
+});
+
+// The last change to every synced record. The row stays when the record is deleted.
+export const deviceSyncRecordsSchema = sqliteTable(
+  'device_sync_record',
+  {
+    type: text().$type<DeviceSyncRecordTypeJSON>().notNull(),
+    id: text().notNull(),
+    changedAtMs: integer().notNull(),
+    changedBy: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.type, table.id] })],
+);
+
+export const deviceSyncUnsentRecordsSchema = sqliteTable(
+  'device_sync_unsent_record',
+  {
+    receiverDeviceSyncId: text()
+      .notNull()
+      .references(() => deviceSyncReceiversSchema.deviceSyncId, { onDelete: 'cascade' }),
+    type: text().$type<DeviceSyncRecordTypeJSON>().notNull(),
+    id: text().notNull(),
+    // Only delete the row after sending if this still matches, or a change made during the send is lost.
+    changedAtMs: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.receiverDeviceSyncId, table.type, table.id] })],
+);
+
+// Patches are not stored here. They are built from device_sync_unsent_record when they are sent.
+export const deviceSyncOutboxSchema = sqliteTable('device_sync_outbox', {
+  seq: integer().primaryKey({ autoIncrement: true }),
+  receiverDeviceSyncId: text().notNull(),
+  contents: text({ mode: 'json' }).$type<AnyVersionDeviceSyncMessageContentsJSON>().notNull(),
+  // Overrides the receiver's current key. A removeDevice is encrypted with the old key.
+  encryptionKey: text({ mode: 'json' }).$type<AesKeyJSON>(),
+});
+
+// Parts wait here until every part of the message has arrived. The message then moves to device_sync_inbox_queue.
+export const deviceSyncInboxPartsSchema = sqliteTable(
+  'device_sync_inbox_part',
+  {
+    messageId: text().notNull(),
+    partIndex: integer().notNull(),
+    data: text().$type<Base64Uint8ArrayJSON>().notNull(),
+    receivedAtMs: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.messageId, table.partIndex] })],
+);
+
+export const deviceSyncInboxQueueSchema = sqliteTable('device_sync_inbox_queue', {
+  seq: integer().primaryKey({ autoIncrement: true }),
+  messageId: text().notNull().unique(),
+  payload: text({ mode: 'json' }).$type<AnyVersionDeviceSyncMessageJSON>().notNull(),
 });

@@ -3,7 +3,8 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { addFeedHubEffects, INBOX_NUDGE_COALESCE_MS } from '@/store/feed/feed-hub-effects';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import feedReducer, {
+import {
+  feedReducer,
   acquireFeedHubLease,
   fetchFeedItems,
   fetchInboxItems,
@@ -13,6 +14,7 @@ import feedReducer, {
   removeFriend,
   watchLiveSessions,
 } from '@/store/feed';
+import { deviceSyncReducer } from '@/store/device-sync';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import {
   FEED_EVENT_RETENTION_SECONDS,
@@ -74,6 +76,7 @@ function hubTestBed({
         feed,
         liveSessions,
       },
+      deviceSync: { receivers: {} },
     },
     services: {
       feedHubService,
@@ -83,7 +86,7 @@ function hubTestBed({
         ),
       },
     },
-    reducer: combineReducers({ feed: feedReducer }),
+    reducer: combineReducers({ feed: feedReducer, deviceSync: deviceSyncReducer }),
   });
   addFeedHubEffects(testBed.addEffect);
   return Object.assign(testBed, { feedHubService });

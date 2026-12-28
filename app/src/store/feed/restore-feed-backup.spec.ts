@@ -3,7 +3,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { applyFeedEffects } from '@/store/feed/effects';
-import feedReducer, { initializeFeedStateSlice, restoreFeedBackup } from '@/store/feed';
+import { feedReducer, initializeFeedStateSlice, restoreFeedBackup } from '@/store/feed';
 import { FeedIdentity } from '@/models/feed-models';
 import { RemoteData } from '@/models/remote';
 import { ApiResult } from '@/services/api-error';

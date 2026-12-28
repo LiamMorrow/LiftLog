@@ -104,6 +104,7 @@ export const {
   setKeepScreenAwakeDuringWorkout,
   setExportToHealthAggregator,
   setShowPostWorkoutSummary,
+  setLiveSyncEnabled,
   setDeloadStyle,
   setDeloadWeightPercent,
   setDeloadSetsPercent,

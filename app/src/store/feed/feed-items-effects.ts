@@ -14,7 +14,10 @@ import {
   setLiveSessions,
   upsertFeedItems,
 } from '@/store/feed';
-import { AddEffectFn, AppDispatch, RootState } from '@/store/store';
+import { selectSyncsWithOtherDevices } from '@/store/device-sync';
+import { fetchChanges } from '@/store/device-sync/inbox-effects';
+import type { DeviceSyncContext } from '@/store/device-sync/pairing-effects';
+import { AddEffectFn } from '@/store/store';
 import { compareFeedItems } from '@/store/feed/feed-timeline';
 import {
   FeedIdentity,
@@ -43,7 +46,8 @@ const MIN_TIMESTAMP = Instant.parse('2000-01-01T00:00:00Z');
 export function addFeedItemEffects(addEffect: AddEffectFn) {
   let fetchAgain = false;
 
-  addEffect(fetchFeedItems, async (action, { dispatch, getState, extra: { feedApiService, encryptionService } }) => {
+  addEffect(fetchFeedItems, async (action, context) => {
+    const { dispatch, getState } = context;
     if (getState().feed.isFetching) {
       fetchAgain = true;
       return;
@@ -55,7 +59,7 @@ export function addFeedItemEffects(addEffect: AddEffectFn) {
       let undecryptable: string[] | undefined;
       do {
         fetchAgain = false;
-        undecryptable = await fetchOnce(action, dispatch, getState, feedApiService, encryptionService);
+        undecryptable = await fetchOnce(action, context);
       } while (fetchAgain);
       if (undecryptable) {
         dispatch(repairFriends({ undecryptable }));
@@ -106,11 +110,13 @@ export function addFeedItemEffects(addEffect: AddEffectFn) {
 
 async function fetchOnce(
   action: ReturnType<typeof fetchFeedItems>,
-  dispatch: AppDispatch,
-  getState: () => RootState,
-  feedApiService: FeedApiService,
-  encryptionService: EncryptionService,
+  context: DeviceSyncContext,
 ): Promise<string[] | undefined> {
+  const {
+    dispatch,
+    getState,
+    extra: { feedApiService, encryptionService },
+  } = context;
   const state = getState();
   const friends = selectAcceptedFriends(state).filter((x) => x.theirSecret && x.theirKeys.length);
 
@@ -159,7 +165,7 @@ async function fetchOnce(
   dispatch(patchFriendProfiles(profiles.filter((x) => x !== undefined && x !== 'undecryptable')));
 
   const invalidFollowSecrets = new Set(feedResponse.data.invalidFollowSecrets);
-  removeFriendsWithInvalidSecrets(invalidFollowSecrets, dispatch, getState);
+  await removeFriendsWithInvalidSecrets(invalidFollowSecrets, context);
 
   const friendsById = new Map(friends.map((x) => [x.id, x]));
   const decryptedEvents = await Promise.all(
@@ -218,15 +224,19 @@ async function fetchOnce(
   return friends.filter((x) => undecryptable.has(x.id) && !invalidFollowSecrets.has(x.theirSecret!)).map((x) => x.id);
 }
 
-export function removeFriendsWithInvalidSecrets(
-  invalidFollowSecrets: Set<string>,
-  dispatch: AppDispatch,
-  getState: () => RootState,
-) {
-  for (const friend of selectAcceptedFriends(getState())) {
-    if (friend.theirSecret && invalidFollowSecrets.has(friend.theirSecret)) {
-      dispatch(removeFriend({ friendId: friend.id, notify: false, fromUserAction: false }));
-    }
+export async function removeFriendsWithInvalidSecrets(invalidFollowSecrets: Set<string>, context: DeviceSyncContext) {
+  const { dispatch, getState } = context;
+  const findFriends = () =>
+    selectAcceptedFriends(getState()).filter((x) => x.theirSecret && invalidFollowSecrets.has(x.theirSecret));
+  if (!findFriends().length) {
+    return;
+  }
+  // The user may have added the friend again on another device, which gives the friend a new secret.
+  if (selectSyncsWithOtherDevices(getState()) && (await fetchChanges(context)) !== 'fetched') {
+    return;
+  }
+  for (const friend of findFriends()) {
+    dispatch(removeFriend({ friendId: friend.id, notify: false, fromUserAction: false }));
   }
 }
 

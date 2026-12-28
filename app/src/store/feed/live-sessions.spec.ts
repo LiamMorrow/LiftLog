@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combineReducers } from '@reduxjs/toolkit';
 import { Instant, LocalDate } from '@js-joda/core';
 import { addFeedItemEffects, encryptLiveSessionAsync } from '@/store/feed/feed-items-effects';
+import { deviceSyncReducer } from '@/store/device-sync';
 import { addLiveSessionEffects, LIVE_PUBLISH_COALESCE_MS } from '@/store/feed/live-session-effects';
 import { addReactionEffects } from '@/store/feed/reaction-effects';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
-import feedReducer, { cheerFeedItem, fetchFeedItems, publishUnpublishedSessions, setIdentity } from '@/store/feed';
+import { feedReducer, cheerFeedItem, fetchFeedItems, publishUnpublishedSessions, setIdentity } from '@/store/feed';
 import { feedUnpublishedSessionsSchema } from '@/db/schema';
 import { makeFriend } from '@/store/feed/__test__/friends';
 import {
@@ -253,7 +254,11 @@ describe('live session effects', () => {
         storedSessions: { openSessions: { [sessionId]: active }, activeSessionId: sessionId },
       },
       services: { encryptionService, feedHubService },
-      reducer: combineReducers({ feed: feedReducer, storedSessions: storedSessionsReducer }),
+      reducer: combineReducers({
+        feed: feedReducer,
+        storedSessions: storedSessionsReducer,
+        deviceSync: deviceSyncReducer,
+      }),
     });
     addLiveSessionEffects(testBed.addEffect);
     const update = async () => {

@@ -18,49 +18,14 @@ import {
   CreateSharedItemResponse,
   GetSharedItemResponse,
 } from '@/models/feed-api-models';
-import { ApiErrorType, ApiResult, ResponseError } from '@/services/api-error';
-import { selectBackendForFeature } from '@/store/backends';
+import { ApiResult } from '@/services/api-error';
+import { BackendApiService, Base64Response, RequestTarget } from '@/services/backend-api-service';
 import type { RootState } from '@/store/store';
-import type { FetchResponse } from 'expo/build/winter/fetch/FetchResponse';
-import { fetch } from 'expo/fetch';
-import { base64ToUint8Array, uint8ArrayToBase64 } from '@/utils/base64';
+import { base64ToUint8Array } from '@/utils/base64';
 
-type Base64Response<T> = T extends Uint8Array
-  ? string
-  : T extends Uint8Array | undefined
-    ? string | undefined
-    : T extends (infer U)[]
-      ? Base64Response<U>[]
-      : T extends object
-        ? { [K in keyof T]: Base64Response<T[K]> }
-        : T;
-
-/** Thrown when the feed has no usable backend - unhydrated, or pointed somewhere that has no feed. */
-export class NoFeedBackendError extends Error {
-  constructor() {
-    super('No backend is configured for the feed');
-  }
-}
-
-export class FeedApiService {
-  constructor(private readonly getState: () => RootState) {}
-
-  private async request(path: `/${string}`, init?: { method?: string; body?: unknown }): Promise<FetchResponse> {
-    const resolved = selectBackendForFeature(this.getState(), 'feed');
-    if (!resolved) {
-      throw new NoFeedBackendError();
-    }
-    const hasBody = init?.body !== undefined;
-    const response = await fetch(`${resolved.url}${path}`, {
-      method: init?.method ?? 'GET',
-      headers: {
-        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-        ...resolved.headers,
-      },
-      body: hasBody ? stringify(init.body) : undefined,
-    });
-    this.ensureSuccessStatusCode(response);
-    return response;
+export class FeedApiService extends BackendApiService {
+  constructor(getState: () => RootState) {
+    super(getState, 'feed');
   }
 
   async getUserEventsAsync(request: GetEventsRequest): Promise<ApiResult<GetEventsResponse>> {
@@ -142,9 +107,10 @@ export class FeedApiService {
     });
   }
 
-  async deleteUserAsync(request: DeleteUserRequest): Promise<ApiResult<void>> {
+  /** Deletes an account on the feed's backend unless there is a `target`. */
+  async deleteUserAsync(request: DeleteUserRequest, target?: RequestTarget): Promise<ApiResult<void>> {
     return this.getApiResultAsync(async () => {
-      await this.request(`/user/delete`, { method: 'POST', body: request });
+      await this.request(`/user/delete`, { method: 'POST', body: request, target });
     });
   }
 
@@ -209,64 +175,4 @@ export class FeedApiService {
       };
     });
   }
-
-  private async getApiResultAsync<T>(action: () => Promise<T>): Promise<ApiResult<T>> {
-    try {
-      const data = await action();
-      return new ApiResult<T>(data);
-    } catch (error) {
-      if (error instanceof ResponseError) {
-        const response = error.response;
-        console.debug('Error response', response, await response.text());
-        const status = response.status;
-
-        if (status === 400) {
-          return ApiResult.fromError({
-            type: ApiErrorType.BadRequest,
-            message: response.statusText,
-            exception: error,
-          });
-        } else if (status === 404) {
-          return ApiResult.fromError({
-            type: ApiErrorType.NotFound,
-            message: response.statusText,
-            exception: error,
-          });
-        } else if (status === 401) {
-          return ApiResult.fromError({
-            type: ApiErrorType.Unauthorized,
-            message: response.statusText,
-            exception: error,
-          });
-        } else if (status === 429) {
-          return ApiResult.fromError({
-            type: ApiErrorType.RateLimited,
-            message: response.statusText,
-            exception: error,
-          });
-        }
-      }
-
-      return ApiResult.fromError({
-        type: ApiErrorType.Unknown,
-        message: (error as { message: string })?.message || 'An unknown error occurred',
-        exception: error,
-      });
-    }
-  }
-
-  private ensureSuccessStatusCode(response: FetchResponse): void {
-    if (!response.ok) {
-      throw new ResponseError(response);
-    }
-  }
-}
-
-function stringify(value: unknown): string {
-  return JSON.stringify(value, (key, val: unknown) => {
-    if (val instanceof Uint8Array) {
-      return uint8ArrayToBase64(val);
-    }
-    return val;
-  });
 }

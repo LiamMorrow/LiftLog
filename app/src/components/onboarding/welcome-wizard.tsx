@@ -1,5 +1,6 @@
 import CalendarMonthIcon from '@expo/material-symbols/calendar_month.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
+import DevicesIcon from '@expo/material-symbols/devices.xml';
 import ForumIcon from '@expo/material-symbols/forum.xml';
 import LinkIcon from '@expo/material-symbols/link.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
@@ -9,6 +10,7 @@ import { NativeButton } from '@/components/foundation/native-button';
 import { Pager } from '@/components/foundation/pager';
 import { SelectPickerOption } from '@/components/foundation/select-picker';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
+import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -79,7 +81,8 @@ export function WelcomeWizard() {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const settings = useAppSelector((state) => state.settings);
-  const { dismiss } = useRouter();
+  const hasSetUpDeviceSync = useAppSelector((x) => !!x.deviceSync.identity);
+  const { dismiss, push } = useRouter();
   const { colors } = useAppTheme();
   const [currentPage, setCurrentPage] = useState(0);
   const canExportHealth = useCanExportHealth();
@@ -87,17 +90,31 @@ export function WelcomeWizard() {
 
   const totalPages = 3;
 
+  const closeWizard = () => {
+    dispatch(setWelcomeWizardCompleted(true));
+    dispatch(setLastSeenWhatsNewId(latestWhatsNewId));
+    dismiss();
+  };
+
+  const requestNotificationPermission = async () => {
+    if (notificationsEnabled) {
+      await notificationService.requestPermission();
+    }
+  };
+
   const handleNext = async () => {
     if (currentPage < totalPages - 1) {
       setCurrentPage(currentPage + 1);
     } else {
-      dispatch(setWelcomeWizardCompleted(true));
-      dispatch(setLastSeenWhatsNewId(latestWhatsNewId));
-      dismiss();
-      if (notificationsEnabled) {
-        await notificationService.requestPermission();
-      }
+      closeWizard();
+      await requestNotificationPermission();
     }
+  };
+
+  const setUpDeviceSync = async () => {
+    closeWizard();
+    push('/settings/device-sync/new-device', { withAnchor: true });
+    await requestNotificationPermission();
   };
 
   const handlePrevious = () => {
@@ -224,6 +241,24 @@ export function WelcomeWizard() {
           />
           {canExportHealth ? <HealthExportSwitch /> : undefined}
         </SegmentedGroup>
+
+        {hasSetUpDeviceSync ? undefined : (
+          <>
+            <AppText variant="titleMedium" style={styles.topSpacing}>
+              {t('device_sync.title')}
+            </AppText>
+            <SegmentedGroup>
+              <SegmentedListLink
+                testID="welcome-device-sync"
+                label={t('onboarding.device_sync.label')}
+                icon={DevicesIcon}
+                systemImage="ipad.and.iphone"
+                supportingText={t('onboarding.device_sync.subtitle')}
+                onPress={() => void setUpDeviceSync()}
+              />
+            </SegmentedGroup>
+          </>
+        )}
       </View>
     </View>
   );

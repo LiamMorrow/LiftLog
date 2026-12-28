@@ -13,7 +13,7 @@ export function fromBase64(base64: string): string | undefined {
 }
 
 export function uint8ArrayToBase64(value: Uint8Array): string {
-  return btoa(String.fromCharCode(...value));
+  return Buffer.from(value).toString('base64');
 }
 
 export function base64ToUint8Array(value: string): Uint8Array {

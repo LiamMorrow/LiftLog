@@ -83,24 +83,28 @@ export function addFeedHubEffects(addEffect: AddEffectFn) {
     }
   });
 
-  addEffect(
-    watchLiveSessions,
-    async (_, { dispatch, getState, signal, cancelActiveListeners, extra: { feedHubService, encryptionService } }) => {
-      cancelActiveListeners();
-      const friends = selectAcceptedFriends(getState()).filter((x) => x.theirSecret && x.theirKeys.length);
-      const response = await feedHubService.watch(friends.map((x) => x.theirSecret!));
-      if (!response || signal.aborted) {
-        return;
-      }
-      removeFriendsWithInvalidSecrets(new Set(response.invalidFollowSecrets), dispatch, getState);
-      const sessions = await Promise.all(
-        response.frames.map((frame) => decryptLiveFrameAsync(frame, getState, encryptionService)),
-      );
-      if (!signal.aborted) {
-        dispatch(setLiveSessions(sessions.filter((x) => x !== undefined)));
-      }
-    },
-  );
+  addEffect(watchLiveSessions, async (_, context) => {
+    const {
+      dispatch,
+      getState,
+      signal,
+      cancelActiveListeners,
+      extra: { feedHubService, encryptionService },
+    } = context;
+    cancelActiveListeners();
+    const friends = selectAcceptedFriends(getState()).filter((x) => x.theirSecret && x.theirKeys.length);
+    const response = await feedHubService.watch(friends.map((x) => x.theirSecret!));
+    if (!response || signal.aborted) {
+      return;
+    }
+    const sessions = await Promise.all(
+      response.frames.map((frame) => decryptLiveFrameAsync(frame, getState, encryptionService)),
+    );
+    if (!signal.aborted) {
+      dispatch(setLiveSessions(sessions.filter((x) => x !== undefined)));
+    }
+    await removeFriendsWithInvalidSecrets(new Set(response.invalidFollowSecrets), context);
+  });
 
   addEffect(liveFrameReceived, async (action, { dispatch, getState, extra: { encryptionService } }) => {
     const session = await decryptLiveFrameAsync(action.payload, getState, encryptionService);

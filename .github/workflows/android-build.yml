@@ -40,6 +40,7 @@ jobs:
 
       - name: Build Android
         run: ./gradlew build
+          --init-script ../../.github/android-native-build.init.gradle
           -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
           -Pkotlin.daemon.jvmargs=-Xmx2g

@@ -5,7 +5,7 @@ import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
 import { addInboxEffects } from '@/store/feed/inbox-effects';
 import { addFriendEffects } from '@/store/feed/friend-effects';
-import feedReducer from '@/store/feed';
+import { feedReducer } from '@/store/feed';
 import { FeedIdentity, Friend, ReceivedReaction } from '@/models/feed-models';
 import { RemoteData } from '@/models/remote';
 import { ApiResult } from '@/services/api-error';

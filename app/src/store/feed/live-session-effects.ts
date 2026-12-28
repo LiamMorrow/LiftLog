@@ -1,3 +1,5 @@
+import { isChangedByAnotherDevice } from '@/db/device-sync-records';
+import { selectSyncsWithOtherDevices } from '@/store/device-sync';
 import { AddEffectFn, RootState } from '@/store/store';
 import { selectFeedIdentityRemote, selectSharingLive, setIdentity } from '@/store/feed';
 import { encryptLiveSessionAsync } from '@/store/feed/feed-items-effects';
@@ -11,6 +13,7 @@ import {
 } from '@/store/stored-sessions';
 import { EncryptionService } from '@/services/encryption-service';
 import { FeedHubService } from '@/services/feed-hub-service';
+import { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 
 /** Logging a set touches the session several times in a row, which friends should see as one update. */
 export const LIVE_PUBLISH_COALESCE_MS = 2_000;
@@ -59,11 +62,18 @@ export function addLiveSessionEffects(addEffect: AddEffectFn) {
 /** Only while the workout screen holds the trainer lease. Coming back to it publishes the workout again. */
 export async function publishActiveSessionLive(
   getState: () => RootState,
-  { encryptionService, feedHubService }: { encryptionService: EncryptionService; feedHubService: FeedHubService },
+  {
+    db,
+    encryptionService,
+    feedHubService,
+  }: { db: ExpoSQLiteDatabase; encryptionService: EncryptionService; feedHubService: FeedHubService },
 ) {
   const identity = selectFeedIdentityRemote(getState()).unwrapOr(undefined);
   const session = selectActiveSession(getState());
   if (!identity?.sharesLiveWorkouts || !session || !feedHubService.hasLease('trainer')) {
+    return;
+  }
+  if (selectSyncsWithOtherDevices(getState()) && isChangedByAnotherDevice(db, { type: 'sessions', id: session.id })) {
     return;
   }
   publishedSessionId = session.id;

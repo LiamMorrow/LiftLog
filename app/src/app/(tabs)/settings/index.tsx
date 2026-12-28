@@ -4,6 +4,7 @@ import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
 import BoltIcon from '@expo/material-symbols/bolt.xml';
 import BugReportIcon from '@expo/material-symbols/bug_report.xml';
+import DevicesIcon from '@expo/material-symbols/devices.xml';
 import CampaignIcon from '@expo/material-symbols/campaign.xml';
 import DirectionsRunIcon from '@expo/material-symbols/directions_run.xml';
 import DnsIcon from '@expo/material-symbols/dns.xml';
@@ -111,6 +112,13 @@ export default function SettingsPageIndex() {
       </SegmentedGroup>
 
       <SegmentedGroup>
+        <SegmentedListLink
+          testID="deviceSync"
+          label={t('device_sync.title')}
+          icon={DevicesIcon}
+          systemImage="ipad.and.iphone"
+          onPress={() => push('/settings/device-sync')}
+        />
         <SegmentedListLink
           label={t('backends.title')}
           icon={DnsIcon}

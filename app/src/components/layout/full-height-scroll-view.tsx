@@ -15,6 +15,7 @@ export default function FullHeightScrollView({
   avoidKeyboard,
   contentContainerStyle,
   modal,
+  centered,
 }: {
   children: React.ReactNode;
   floatingChildren?: React.ReactNode;
@@ -23,6 +24,8 @@ export default function FullHeightScrollView({
   scrollStyle?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   modal?: boolean;
+  /** Centres the content in the space between the header and the floating children. */
+  centered?: boolean;
 }) {
   const { colors } = useAppTheme();
   const { handleScroll } = useScroll();
@@ -32,6 +35,9 @@ export default function FullHeightScrollView({
 
   const headerInset = useHeaderInset();
   const topInsetHeight = modal ? headerInset : 0;
+  const centeredStyle: ViewStyle | undefined = centered
+    ? { flexGrow: 1, justifyContent: 'center', paddingBottom: spacing.pageVerticalMargin + topInsetHeight }
+    : undefined;
 
   return (
     <SafeAreaView
@@ -50,6 +56,7 @@ export default function FullHeightScrollView({
           style={[scrollStyle]}
           contentContainerStyle={[
             { insetBlockStart: topInsetHeight, paddingVertical: spacing.pageVerticalMargin },
+            centeredStyle,
             contentContainerStyle,
           ]}
         >
@@ -65,6 +72,7 @@ export default function FullHeightScrollView({
           style={[scrollStyle]}
           contentContainerStyle={[
             { insetBlockStart: topInsetHeight, paddingVertical: spacing.pageVerticalMargin },
+            centeredStyle,
             contentContainerStyle,
           ]}
         >
