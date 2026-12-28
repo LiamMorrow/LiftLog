@@ -35,6 +35,22 @@ createSingleSchema(
   'ProgramBlueprint',
 );
 
+// Create schemas for the other records that the CLI can edit. The docs copy is published for users to write
+// scripts against, and the CLI validates staged records with the other copy.
+createSingleSchema(
+  join(modelsDir, 'storage/versions/latest/session.ts'),
+  [join(docsSchemasPath, 'session/Session.json'), join(modelsDir, 'generated/session.schema.json')],
+  'Session',
+);
+createSingleSchema(
+  join(modelsDir, 'storage/versions/latest/exercise-descriptor.ts'),
+  [
+    join(docsSchemasPath, 'exercise-descriptor/ExerciseDescriptor.json'),
+    join(modelsDir, 'generated/exercise-descriptor.schema.json'),
+  ],
+  'ExerciseDescriptor',
+);
+
 /**
  * Write a single self-contained JSON Schema file rooted at `rootType`.
  * The root definition's body becomes the top-level schema; every other

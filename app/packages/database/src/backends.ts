@@ -6,10 +6,14 @@ import { Database } from './database';
 
 /** Undefined when no backend is assigned to the feed. */
 export function readFeedBackend(db: Database): DeviceSyncFeedBackend | undefined {
+  return readAssignedBackend(db, 'feed');
+}
+
+export function readAssignedBackend(db: Database, feature: BackendFeature): DeviceSyncFeedBackend | undefined {
   const assignment = db
     .select({ backendId: backendAssignmentsSchema.backendId })
     .from(backendAssignmentsSchema)
-    .where(eq(backendAssignmentsSchema.feature, 'feed'))
+    .where(eq(backendAssignmentsSchema.feature, feature))
     .get();
   if (!assignment || assignment.backendId === builtInBackendId) {
     return assignment && { type: 'built-in' };

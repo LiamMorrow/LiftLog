@@ -157,6 +157,10 @@ const workflows = [
     inputs: { version_code: version, release_notes: storeNotes },
   },
   { name: "api-publish.yml", inputs: { version_code: version } },
+  {
+    name: "cli-publish.yml",
+    inputs: { version_code: version, npm_tag: prereleaseFlag ? "next" : "latest" },
+  },
 ];
 
 for (const { name, inputs } of workflows) {

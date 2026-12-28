@@ -47,6 +47,8 @@ Platform-specific implementations use the `foo.tsx` + `foo.android.tsx` split (M
   write the database. Functions take the driver-neutral `Database` type, not `ExpoSQLiteDatabase`.
 - `sync/` - `@liftlog/sync`: the device sync protocol, encryption and the API client. `sync` uses `database`, and
   `database` never imports from `sync`.
+- `cli/` - `@liftlog/cli`: the `liftlog` command, which joins device sync as one more device. It can use Node APIs. See
+  [`docs/Cli.md`](docs/Cli.md).
 
 Packages have to run outside the app. Lint rejects imports of app code (`@/`), React Native and Expo. Inside a
 package, use relative imports. Translated and locale-formatted text belongs in the app.
@@ -60,7 +62,7 @@ ones that do; they explain the patterns and architecture you'll need.
 When you add, remove, rename, or repurpose a doc, **update `docs/index.md` in the same change** so the
 index stays trustworthy.
 
-`docs/schemas/` holds **generated** JSON schemas (ai-plan, program-blueprint, workout-worker).
+`docs/schemas/` holds **generated** JSON schemas (ai-plan, exercise-descriptor, program-blueprint, session, workout-worker).
 Regenerate with `npm run json-schema`; don't hand-edit.
 
 ## Commands (run from `app/`)

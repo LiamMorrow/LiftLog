@@ -55,7 +55,7 @@ export default function DeviceSyncPage() {
     });
 
   return (
-    <SettingsPage title={t('device_sync.title')} caption={t('device_sync.explanation')}>
+    <SettingsPage title={t('device_sync.title')} caption={t('device_sync.explanation')} docs="DeviceSyncGuide.md">
       {isErrorShown ? <PairingErrorText /> : undefined}
 
       {isPairing ? (

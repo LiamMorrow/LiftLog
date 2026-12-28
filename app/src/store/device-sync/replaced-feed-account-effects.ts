@@ -5,7 +5,7 @@ import { ApiErrorType } from '@liftlog/sync/api/api-error';
 import { readFeedAccountToDelete, writeFeedAccountToDelete } from '@liftlog/sync/db/device-sync';
 import { builtInBackend } from '@/store/backends';
 import { deleteReplacedFeedAccount } from '@/store/device-sync';
-import { createRetry, createTaskQueue } from '@/store/device-sync/task-queue';
+import { createRetry, createTaskQueue } from '@liftlog/sync/device-sync/task-queue';
 import type { AddEffectFn } from '@/store/store';
 
 export function addReplacedFeedAccountEffects(addEffect: AddEffectFn) {

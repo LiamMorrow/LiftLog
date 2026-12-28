@@ -8,6 +8,8 @@ on:
       - app/scripts/generate-json-schemas.js
       - app/scripts/build-plan-validator.mjs
       - app/packages/models/src/storage/versions/latest/blueprint.ts
+      - app/packages/models/src/storage/versions/latest/exercise-descriptor.ts
+      - app/packages/models/src/storage/versions/latest/session.ts
       - .github/workflows/plan-builder-skill-build.yml
 
 permissions:

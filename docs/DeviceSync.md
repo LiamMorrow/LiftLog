@@ -270,6 +270,7 @@ Paths are under `app/src/`, unless they start with `packages/`, which is `app/pa
 - `packages/sync/src/device-sync/` - the protocol: pairing, removing devices, the outbox, the inbox, the changes, the initial
   sync, the drift check and the hub connection. `DeviceSyncHost` in `host.ts` is what the protocol needs from the program that it runs in, and
   `store/device-sync/device-sync-host.ts` implements `DeviceSyncHost` with Redux.
+- `packages/cli/` - the [CLI](./Cli.md). `sync-device.ts` implements `DeviceSyncHost` without Redux.
 - `packages/sync/src/api/` - the server requests.
 - `services/device-sync-hub-service.ts` - when the app is connected to the hub.
 - `packages/sync/src/device-sync-encryption-service.ts` and `packages/sync/src/pairing-link.ts` - the encryption and the pairing link.

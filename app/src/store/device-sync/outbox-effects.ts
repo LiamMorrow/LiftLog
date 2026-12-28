@@ -1,7 +1,7 @@
 import { flushOutbox } from '@liftlog/sync/device-sync/flush-outbox';
 import { flushDeviceSyncOutbox, sendDeviceSyncChanges } from '@/store/device-sync';
 import { createDeviceSyncHost } from '@/store/device-sync/device-sync-host';
-import { createRetry, createTaskQueue } from '@/store/device-sync/task-queue';
+import { createRetry, createTaskQueue } from '@liftlog/sync/device-sync/task-queue';
 import type { AddEffectFn } from '@/store/store';
 import { sleep } from '@/utils/sleep';
 

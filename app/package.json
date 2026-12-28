@@ -17,6 +17,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "postinstall": "patch-package",
+    "cli": "node ./scripts/build-cli.mjs && node --disable-warning=ExperimentalWarning ./packages/cli/dist/liftlog.cjs",
     "json-schema": "node ./scripts/generate-json-schemas.js && node ./scripts/build-plan-validator.mjs",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",

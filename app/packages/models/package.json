@@ -10,6 +10,7 @@
     "./storage/versions/latest": "./src/storage/versions/latest/index.ts",
     "./storage/versions/libs": "./src/storage/versions/libs/index.ts",
     "./storage/versions/migrations": "./src/storage/versions/migrations/index.ts",
+    "./generated/*.json": "./src/generated/*.json",
     "./*": "./src/*.ts"
   },
   "dependencies": {
