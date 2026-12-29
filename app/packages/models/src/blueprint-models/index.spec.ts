@@ -525,10 +525,22 @@ describe('WeightedExerciseBlueprint rep schemes', () => {
       expect(names(session)).toEqual(['Squat', 'Bench']);
     });
 
-    it('removes an exercise by value', () => {
-      expect(names(session.withoutExercise(WeightedExerciseBlueprint.empty().with({ name: 'Squat' })))).toEqual([
-        'Bench',
-      ]);
+    it('removes the exercise at an index', () => {
+      expect(names(session.withoutExercise(0))).toEqual(['Bench']);
+    });
+
+    it('removes only the chosen one of two identical exercises', () => {
+      const repeated = new SessionBlueprint('Workout A', [squat, bench, squat], '');
+
+      expect(names(repeated.withoutExercise(2))).toEqual(['Squat', 'Bench']);
+      expect(names(repeated.withoutExercise(0))).toEqual(['Bench', 'Squat']);
+    });
+
+    it('moves the chosen one of two identical exercises', () => {
+      const repeated = new SessionBlueprint('Workout A', [squat, bench, squat], '');
+
+      expect(names(repeated.withExerciseMovedUp(2))).toEqual(['Squat', 'Squat', 'Bench']);
+      expect(names(repeated.withExerciseMovedDown(0))).toEqual(['Bench', 'Squat', 'Squat']);
     });
 
     it('replaces the exercise at an index', () => {
@@ -543,19 +555,20 @@ describe('WeightedExerciseBlueprint rep schemes', () => {
     });
 
     it('moves an exercise up and down', () => {
-      expect(names(session.withExerciseMovedDown(squat))).toEqual(['Bench', 'Squat']);
-      expect(names(session.withExerciseMovedUp(bench))).toEqual(['Bench', 'Squat']);
+      expect(names(session.withExerciseMovedDown(0))).toEqual(['Bench', 'Squat']);
+      expect(names(session.withExerciseMovedUp(1))).toEqual(['Bench', 'Squat']);
     });
 
     it('leaves the session alone when the move would fall off either end', () => {
-      expect(session.withExerciseMovedUp(squat)).toBe(session);
-      expect(session.withExerciseMovedDown(bench)).toBe(session);
+      expect(session.withExerciseMovedUp(0)).toBe(session);
+      expect(session.withExerciseMovedDown(1)).toBe(session);
     });
 
-    it('leaves the session alone when the exercise is not in it', () => {
-      const missing = WeightedExerciseBlueprint.empty().with({ name: 'Nowhere' });
-      expect(session.withExerciseMovedUp(missing)).toBe(session);
-      expect(session.withExerciseMovedDown(missing)).toBe(session);
+    it('leaves the session alone when there is no exercise at the index', () => {
+      expect(session.withoutExercise(5)).toBe(session);
+      expect(session.withoutExercise(-1)).toBe(session);
+      expect(session.withExerciseMovedUp(5)).toBe(session);
+      expect(session.withExerciseMovedDown(-1)).toBe(session);
     });
   });
 
@@ -585,14 +598,21 @@ describe('WeightedExerciseBlueprint rep schemes', () => {
       const workoutC = new SessionBlueprint('Workout C', [], '');
 
       expect(names(program.withAddedSession(workoutC))).toEqual(['Workout A', 'Workout B', 'Workout C']);
-      expect(names(program.withoutSession(new SessionBlueprint('Workout A', [], '')))).toEqual(['Workout B']);
+      expect(names(program.withoutSession(0))).toEqual(['Workout B']);
     });
 
     it('moves a workout up and down', () => {
-      expect(names(program.withSessionMovedDown(workoutA))).toEqual(['Workout B', 'Workout A']);
-      expect(names(program.withSessionMovedUp(workoutB))).toEqual(['Workout B', 'Workout A']);
-      expect(program.withSessionMovedUp(workoutA)).toBe(program);
-      expect(program.withSessionMovedDown(workoutB)).toBe(program);
+      expect(names(program.withSessionMovedDown(0))).toEqual(['Workout B', 'Workout A']);
+      expect(names(program.withSessionMovedUp(1))).toEqual(['Workout B', 'Workout A']);
+      expect(program.withSessionMovedUp(0)).toBe(program);
+      expect(program.withSessionMovedDown(1)).toBe(program);
+    });
+
+    it('removes and moves only the chosen one of two identical workouts', () => {
+      const repeated = program.withAddedSession(workoutA);
+
+      expect(names(repeated.withoutSession(2))).toEqual(['Workout A', 'Workout B']);
+      expect(names(repeated.withSessionMovedUp(2))).toEqual(['Workout A', 'Workout A', 'Workout B']);
     });
   });
 });

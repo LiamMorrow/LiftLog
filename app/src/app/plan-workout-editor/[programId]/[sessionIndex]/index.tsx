@@ -176,8 +176,8 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
                             canMoveUp={index > 0}
                             canMoveDown={index < lastIndex}
                             onEdit={() => openExerciseEditor(index)}
-                            onMoveUp={() => updateSession((s) => s.withExerciseMovedUp(blueprint))}
-                            onMoveDown={() => updateSession((s) => s.withExerciseMovedDown(blueprint))}
+                            onMoveUp={() => updateSession((s) => s.withExerciseMovedUp(index))}
+                            onMoveDown={() => updateSession((s) => s.withExerciseMovedDown(index))}
                             onRemove={() =>
                               confirm({
                                 title: t('exercise.remove.confirm.title'),
@@ -187,7 +187,7 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
                                 }),
                                 okText: t('generic.remove.button'),
                                 destructive: true,
-                                onOk: () => updateSession((s) => s.withoutExercise(blueprint)),
+                                onOk: () => updateSession((s) => s.withoutExercise(index)),
                               })
                             }
                             onCopyTo={() => push(getCopyExerciseHref({ ...location, exerciseIndex: index }))}
