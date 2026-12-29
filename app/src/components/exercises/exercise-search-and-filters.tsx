@@ -29,7 +29,8 @@ export default function ExerciseSearchAndFilters({
   const { t } = useTranslate();
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const selectedFiltersSubtitle =
-    muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') || 'No filters applied';
+    muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') ||
+    t('exercise.filters.none_applied.label');
 
   return (
     <View style={{ gap: spacing[2] }}>

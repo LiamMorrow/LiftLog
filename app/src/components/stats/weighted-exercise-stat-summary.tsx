@@ -4,6 +4,7 @@ import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { spacing } from '@/hooks/useAppTheme';
 import { WeightedExerciseStatistics } from '@/store/stats';
+import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
 
@@ -14,6 +15,7 @@ export function WeightedExerciseStatSummary({
   exerciseStats: WeightedExerciseStatistics;
   onPress: (item: WeightedExerciseStatistics) => void;
 }) {
+  const { t } = useTranslate();
   return (
     <TouchableRipple onPress={() => onPress(exerciseStats)}>
       <View
@@ -33,7 +35,8 @@ export function WeightedExerciseStatSummary({
             }}
           >
             <AppText variant="bodySmall">
-              Total lifted: {formatWeight(exerciseStats.totalVolumeStatistics.totalValue, 0)}
+              {t('stats.exercise.total_lifted.label')}:{' '}
+              {formatWeight(exerciseStats.totalVolumeStatistics.totalValue, 0)}
             </AppText>
             <AppText variant="bodySmall">
               1RM: {formatWeight(exerciseStats.max1RMPerSessionStatistics.currentValue, 0)}

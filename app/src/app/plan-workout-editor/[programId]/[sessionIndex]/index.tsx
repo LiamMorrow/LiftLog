@@ -71,7 +71,7 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
     updateSession((s) =>
       s.withAddedExercise(
         WeightedExerciseBlueprint.empty().with({
-          name: `Exercise ${session.exercises.length + 1}`,
+          name: t('plan.exercise_default_name.label', { number: session.exercises.length + 1 }),
           repsConfig: { type: 'fixed', reps: 10 },
           sets: 3,
           link: '',
