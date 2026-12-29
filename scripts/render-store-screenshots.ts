@@ -92,9 +92,9 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const job of jobs) {
-    const { device, caption, outputPath } = job;
+    const { device, screenshot, caption, outputPath } = job;
     const captureUrl = await getCaptureUrl(page, job);
-    writeFileSync(pagePath, renderPage({ device, caption, captureUrl, fontStylesheetUrls }));
+    writeFileSync(pagePath, renderPage({ device, screenshot, caption, captureUrl, fontStylesheetUrls }));
     await page.setViewportSize(device.canvas);
     await page.goto(pathToFileURL(pagePath).href);
     await page.evaluate("document.fonts.ready");

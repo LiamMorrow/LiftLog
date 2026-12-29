@@ -164,6 +164,7 @@ const allScreenshotCoords = [
   "stats",
   "exercise-stats",
   "history",
+  "post-workout",
   "home",
   "workoutpage",
   "exerciseeditor",

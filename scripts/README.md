@@ -78,7 +78,8 @@ The script also writes plain iPhone screens, without a caption or background, to
 
 - `store-screenshots/captions.json` has the captions and the order of the images. Text between `**` is bold.
 - `store-screenshots/devices.ts` has the image size and layout of each device. To support another device, add an entry there and
-  add its simulator to `collect-screenshots.ts`.
+  add its simulator to `collect-screenshots.ts`. In order to move the bottom edge of one screen, set its width in
+  `widthByScreenshot`.
 
 ## Releasing the CLI
 
