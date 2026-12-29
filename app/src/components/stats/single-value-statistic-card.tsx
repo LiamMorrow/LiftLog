@@ -1,3 +1,5 @@
+import KeyboardArrowUpIcon from '@expo/material-symbols/keyboard_arrow_up.xml';
+import KeyboardArrowDownIcon from '@expo/material-symbols/keyboard_arrow_down.xml';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import { Card, CardContent } from '@/components/foundation/card';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
@@ -12,6 +14,7 @@ export default function SingleValueStatisticCard(props: {
   icon: ImageSourcePropType;
   systemImage: SFSymbol;
   onPress?: () => void;
+  isExpanded?: boolean;
 }) {
   const { colors } = useAppTheme();
   return (
@@ -25,9 +28,17 @@ export default function SingleValueStatisticCard(props: {
           }}
         >
           <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.primary} />
-          <AppText variant="labelLarge" numberOfLines={1}>
+          <AppText variant="labelLarge" numberOfLines={1} style={props.onPress ? { flex: 1 } : undefined}>
             {props.title}
           </AppText>
+          {props.onPress ? (
+            <NativeIcon
+              icon={props.isExpanded ? KeyboardArrowUpIcon : KeyboardArrowDownIcon}
+              systemImage={props.isExpanded ? 'chevron.up' : 'chevron.down'}
+              size={20}
+              color={colors.onSurfaceVariant}
+            />
+          ) : undefined}
         </View>
         <AppText>{props.value}</AppText>
       </CardContent>

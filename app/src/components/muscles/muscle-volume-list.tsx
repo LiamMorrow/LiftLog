@@ -1,3 +1,6 @@
+import KeyboardArrowUpIcon from '@expo/material-symbols/keyboard_arrow_up.xml';
+import KeyboardArrowDownIcon from '@expo/material-symbols/keyboard_arrow_down.xml';
+import { NativeIcon } from '@/components/foundation/native-icon';
 import { SegmentedList, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { translateExerciseMeta } from '@/utils/exercise-meta';
@@ -47,9 +50,21 @@ function MuscleVolumeRow(props: {
     <SegmentListFormElement
       label={<AppText style={{ color: textColor }}>{translateExerciseMeta(t, 'muscle', volume.muscle)}</AppText>}
       right={
-        <AppText variant="labelLarge" style={{ color: textColor }}>
-          {volume.sets.toLocaleString()}
-        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+          <AppText variant="labelLarge" style={{ color: textColor }}>
+            {volume.sets.toLocaleString()}
+          </AppText>
+          <View style={{ width: 20 }}>
+            {props.onPress ? (
+              <NativeIcon
+                icon={props.expanded ? KeyboardArrowUpIcon : KeyboardArrowDownIcon}
+                systemImage={props.expanded ? 'chevron.up' : 'chevron.down'}
+                size={20}
+                color={colors.onSurfaceVariant}
+              />
+            ) : undefined}
+          </View>
+        </View>
       }
       onPress={props.onPress}
       line2={

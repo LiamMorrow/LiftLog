@@ -1,6 +1,8 @@
+import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import { formatWeight } from '@/utils/format-weight';
 import { showSnackbar } from '@/store/app';
 import { Card, CardContent } from '@/components/foundation/card';
+import { NativeIcon } from '@/components/foundation/native-icon';
 import { useDispatch } from 'react-redux';
 import { View } from 'react-native';
 import EmptyInfo from '@/components/foundation/empty-info';
@@ -250,33 +252,46 @@ export default function SessionComponent(props: {
 
   const workoutSummary = (
     <Card onPress={isActiveWorkout ? props.openPostWorkoutSummary : undefined}>
-      <CardContent style={{ paddingHorizontal: spacing[3] }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <AppText variant="bodyMedium">
-            <T keyName="workout.total_weight_lifted.label" />
-          </AppText>
-          <WeightFormat fontWeight="bold" color="primary" weight={session.totalWeightLifted} decimalPlaces={0} />
+      <CardContent
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[3] }}
+      >
+        <View style={{ flex: 1 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <AppText variant="bodyMedium">
+              <T keyName="workout.total_weight_lifted.label" />
+            </AppText>
+            <WeightFormat fontWeight="bold" color="primary" weight={session.totalWeightLifted} decimalPlaces={0} />
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <AppText variant="bodyMedium">
+              <T keyName="workout.total_time.label" />
+            </AppText>
+            <AppText variant="bodyMedium" style={{ color: colors.primary, fontWeight: 'bold' }}>
+              {(session.duration && formatDuration(session.duration, 'hours-mins')) || '-'}
+            </AppText>
+          </View>
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <AppText variant="bodyMedium">
-            <T keyName="workout.total_time.label" />
-          </AppText>
-          <AppText variant="bodyMedium" style={{ color: colors.primary, fontWeight: 'bold' }}>
-            {(session.duration && formatDuration(session.duration, 'hours-mins')) || '-'}
-          </AppText>
-        </View>
+        {isActiveWorkout && props.openPostWorkoutSummary ? (
+          <NativeIcon
+            icon={ChevronRightIcon}
+            systemImage="chevron.right"
+            size={20}
+            color={colors.onSurfaceVariant}
+            mirrored
+          />
+        ) : undefined}
       </CardContent>
     </Card>
   );
