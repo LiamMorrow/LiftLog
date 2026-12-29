@@ -1,0 +1,23 @@
+/** What most people train, by the id the exercises have in the built-in catalog. */
+export const commonExerciseIds = [
+  'Squat',
+  'Bench Press',
+  'Deadlift',
+  'Overhead Press',
+  'Bent Over Row',
+  'Pullups',
+  'Leg Press',
+  'Dumbbell Bench Press',
+  'Romanian Deadlift',
+  'Wide-Grip Lat Pulldown',
+  'Barbell Curl',
+  'Triceps Pushdown',
+  'Side Lateral Raise',
+  'Seated Cable Rows',
+  'Leg Extensions',
+  'Leg Curl',
+  'Barbell Hip Thrust',
+  'Dumbbell Bicep Curl',
+  'Pushups',
+  'Plank',
+];

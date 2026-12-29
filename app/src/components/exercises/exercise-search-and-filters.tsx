@@ -13,7 +13,7 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import KeyboardArrowUpIcon from '@expo/material-symbols/keyboard_arrow_up.xml';
 import KeyboardArrowDownIcon from '@expo/material-symbols/keyboard_arrow_down.xml';
 
-const EXAMPLE_SEARCHES = ['ohp', 'db curl', 'bb squat', 'press incline'];
+const EXAMPLE_SEARCHES = ['rdl', 'ohp', 'db curl', 'press incline'];
 
 export default function ExerciseSearchAndFilters({
   searchText,

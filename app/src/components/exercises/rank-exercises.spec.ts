@@ -1,4 +1,6 @@
+import { commonExerciseIds } from '@/components/exercises/common-exercises';
 import { rankExercises } from '@/components/exercises/rank-exercises';
+import { loadCanonicalBuiltInExercises } from '@/services/exercise-catalog';
 import { newExerciseDescriptor } from '@liftlog/models/exercise-models';
 import { ProgressionKey } from '@liftlog/models/blueprint-models';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +32,35 @@ describe('rankExercises', () => {
     const usage = { squat: used('Squat', 3), curl: used('Curl', 8) };
 
     expect(rankExercises(exercises, { usage, inSession: new Set(['curl']) }).at(-1)).toBe('Curl');
+  });
+
+  it('leads with what usually comes next, until something is searched', () => {
+    const usage = { squat: used('Squat', 3), curl: used('Curl', 8) };
+    const likelyNext = ['squat'];
+
+    expect(rankExercises(exercises, { usage, likelyNext })[0]).toBe('Squat');
+    expect(rankExercises(exercises, { usage, likelyNext, searchText: 'curl' })[0]).toBe('Curl');
+    expect(rankExercises(exercises, { usage, likelyNext, inSession: new Set(['squat']) })[0]).toBe('Curl');
+  });
+
+  it('lists common exercises after the performed ones, and before the rest', () => {
+    const usage = { curl: used('Curl', 1) };
+
+    expect(rankExercises(exercises, { usage, commonIds: ['Squat', 'Curl'] })).toEqual([
+      'Curl',
+      'Squat',
+      'Bench Press',
+      'Dumbbell Bench Press',
+    ]);
+  });
+
+  it('opens the built-in catalog on the common exercises', async () => {
+    const catalog = await loadCanonicalBuiltInExercises();
+
+    expect(rankExercises(catalog, { commonIds: commonExerciseIds }).slice(0, commonExerciseIds.length)).toEqual(
+      commonExerciseIds,
+    );
+    expect(rankExercises(catalog, { commonIds: commonExerciseIds, searchText: 'rdl' })[0]).toBe('Romanian Deadlift');
   });
 
   it('prefers a performed match, but never over the exact name', () => {

@@ -14,6 +14,7 @@ import {
   readPreviousComparableSession,
   readExerciseHistory,
   readExerciseUsage,
+  readLikelyNextExercises,
   readPreviousExercises,
   readSession,
   readSessions,
@@ -515,6 +516,29 @@ describe('readExerciseUsage', () => {
     expect(Object.values(readExerciseUsage(db))).toEqual([
       expect.objectContaining({ count: 1, progressionKey: cardio.progressionKey() }),
     ]);
+  });
+});
+
+describe('readLikelyNextExercises', () => {
+  const done = (name: string, sets: (number | undefined)[] = [10]) =>
+    makeRecordedExercise(makeWeightedBlueprint({ name }), sets, new Weight(50, 'kilograms'), () => tickAt(9, 0));
+  const nextAfter = async (name: string, ...workouts: Session[]) => {
+    const db = await createDb();
+    db.transaction((tx) => workouts.forEach((x) => writeSession(tx, x)));
+    return readLikelyNextExercises(db, makeWeightedBlueprint({ name }).movementKey());
+  };
+
+  it('lists what was performed after a movement, the closest first', async () => {
+    const push = () => sessionOf('Push', [done('Warmup'), done('Bench'), done('Dip'), done('Curl')]);
+
+    expect(await nextAfter('Bench', push(), push())).toEqual(['dip', 'curl']);
+  });
+
+  it('leaves out what came after it once, or was skipped', async () => {
+    const once = sessionOf('Once', [done('Bench'), done('Row'), done('Curl')]);
+    const skipped = () => sessionOf('Skipped', [done('Bench'), done('Dip', [undefined]), done('Curl')]);
+
+    expect(await nextAfter('Bench', once, skipped(), skipped())).toEqual(['curl']);
   });
 });
 

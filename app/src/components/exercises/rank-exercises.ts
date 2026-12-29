@@ -9,17 +9,24 @@ interface RankOptions {
   /** Both keyed by normalized name. */
   usage?: Record<string, ExerciseUsage>;
   inSession?: Set<string>;
+  /** What usually comes after the last exercise of the workout, by normalized name, likeliest first. */
+  likelyNext?: string[];
+  /** Ids to list before other exercises never done, best known first. In a search, each counts as done once more. */
+  commonIds?: string[];
 }
 
 /**
- * The ids of the exercises matching a search, best first. Ties keep the order they came in. Of several saved under
- * one name, only the one that says the most about its muscles is listed.
+ * The ids of the exercises matching a search, best first. Without a search, what usually comes next leads.
+ * Ties keep the order they came in. Of several saved under one name, only the one that says the most about its
+ * muscles is listed.
  */
 export function rankExercises(
   exercises: Record<string, ExerciseDescriptor>,
-  { searchText = '', muscles = [], usage = {}, inSession = new Set() }: RankOptions,
+  { searchText = '', muscles = [], usage = {}, inSession = new Set(), likelyNext = [], commonIds = [] }: RankOptions,
 ): string[] {
   const query = searchText.trim();
+  const nextPositions = new Map(query ? [] : likelyNext.map((key, position) => [key, position]));
+  const commonPositions = new Map(commonIds.map((id, position) => [id, position]));
   const listed = new Map<string, ExerciseDescriptor>();
   for (const exercise of Object.values(exercises)) {
     const key = normalizeExerciseName(exercise.name);
@@ -41,10 +48,15 @@ export function rankExercises(
       return {
         id,
         inSession: Number(inSession.has(key)),
-        score: query ? match + Math.min(count, 10) * 0.15 : count,
+        next: nextPositions.get(key) ?? nextPositions.size,
+        score: query ? match + (Math.min(count, 10) + Number(commonPositions.has(id))) * 0.15 : count,
         last: usage[key]?.lastCompletedAtMs ?? 0,
+        common: commonPositions.get(id) ?? commonPositions.size,
       };
     })
-    .sort((a, b) => a.inSession - b.inSession || b.score - a.score || b.last - a.last)
+    .sort(
+      (a, b) =>
+        a.inSession - b.inSession || a.next - b.next || b.score - a.score || b.last - a.last || a.common - b.common,
+    )
     .map((x) => x.id);
 }

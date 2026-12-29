@@ -37,6 +37,7 @@ import { Duration, LocalDate, OffsetDateTime } from '@js-joda/core';
 import {
   and,
   count,
+  countDistinct,
   desc,
   eq,
   exists,
@@ -56,7 +57,7 @@ import {
 } from 'drizzle-orm';
 import Enumerable from 'linq';
 import { Database } from './database';
-import { SQLiteColumn } from 'drizzle-orm/sqlite-core';
+import { alias, SQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 type SessionRow = typeof sessionsSchema.$inferSelect;
 type RecordedExerciseRow = typeof recordedExercisesSchema.$inferSelect;
@@ -471,15 +472,20 @@ export interface ExerciseUsage {
   progressionKey: ProgressionKey;
 }
 
+const isStarted = (db: Database) =>
+  or(
+    isNotNull(recordedExercisesSchema.totalReps),
+    exists(
+      db
+        .select({ ord: cardioSetsSchema.ord })
+        .from(cardioSetsSchema)
+        .where(and(ofExercise(cardioSetsSchema), isNotNull(cardioSetsSchema.completedAtMs))),
+    ),
+  );
+
 /** How often each exercise was performed and which lineage it was last performed as, by normalized name. */
 export function readExerciseUsage(db: Database): Record<string, ExerciseUsage> {
   const exercises = recordedExercisesSchema;
-  const isStartedCardio = exists(
-    db
-      .select({ ord: cardioSetsSchema.ord })
-      .from(cardioSetsSchema)
-      .where(and(ofExercise(cardioSetsSchema), isNotNull(cardioSetsSchema.completedAtMs))),
-  );
   // SQLite takes the bare columns from the row that holds the max, which is the latest performance.
   // A cross join keeps it reading session by session: grouping along the movement index is three times slower.
   const rows = db
@@ -491,18 +497,32 @@ export function readExerciseUsage(db: Database): Record<string, ExerciseUsage> {
     })
     .from(sessionsSchema)
     .crossJoin(exercises)
-    .where(
-      and(
-        eq(exercises.sessionId, sessionsSchema.id),
-        isFinished,
-        isNotDeload,
-        or(isNotNull(exercises.totalReps), isStartedCardio),
-      ),
-    )
+    .where(and(eq(exercises.sessionId, sessionsSchema.id), isFinished, isNotDeload, isStarted(db)))
     .groupBy(exercises.movementKey)
     .orderBy(sql`max(${sessionsSchema.lastCompletedAtMs})`)
     .all();
   return Object.fromEntries(rows.map((row) => [normalizeExerciseName(row.name), row]));
+}
+
+/**
+ * Normalized names of what was performed after a movement in more than one finished session, likeliest first.
+ * The closer it came after, the more a session counts.
+ */
+export function readLikelyNextExercises(db: Database, movementKey: MovementKey): string[] {
+  const exercises = recordedExercisesSchema;
+  const previous = alias(recordedExercisesSchema, 'previous');
+  const closeness = sql`sum(1.0 / (${exercises.ord} - ${previous.ord}))`;
+  return db
+    .select({ name: exercises.name })
+    .from(previous)
+    .innerJoin(exercises, and(eq(exercises.sessionId, previous.sessionId), gt(exercises.ord, previous.ord)))
+    .innerJoin(sessionsSchema, eq(sessionsSchema.id, previous.sessionId))
+    .where(and(eq(previous.movementKey, movementKey), isFinished, isStarted(db)))
+    .groupBy(exercises.movementKey)
+    .having(gt(countDistinct(previous.sessionId), 1))
+    .orderBy(desc(closeness))
+    .all()
+    .map((row) => normalizeExerciseName(row.name));
 }
 
 /** Each started exercise picked out by `where`, which may filter on the session and recorded exercise tables. */

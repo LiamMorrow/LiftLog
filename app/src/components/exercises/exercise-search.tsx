@@ -1,9 +1,10 @@
 import { NativeButton } from '@/components/foundation/native-button';
 import AddIcon from '@expo/material-symbols/add.xml';
 import ExerciseSearchAndFilters from '@/components/exercises/exercise-search-and-filters';
+import { commonExerciseIds } from '@/components/exercises/common-exercises';
 import { rankExercises } from '@/components/exercises/rank-exercises';
 import { PageList } from '@/components/layout/page-list';
-import { ExerciseUsage, readExerciseUsage } from '@liftlog/database/sessions';
+import { ExerciseUsage, readExerciseUsage, readLikelyNextExercises } from '@liftlog/database/sessions';
 import { useAddExercise } from '@/hooks/useAddExercise';
 import { spacing } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
@@ -58,6 +59,9 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: Exercis
   const savedExercises = useAppSelector(selectExercises);
   const session = useAppSelectorWithArg(selectSession, sessionId);
   const usage = useSessionsQuery(readExerciseUsage, 'exercise-usage') ?? {};
+  const lastKey = session?.recordedExercises.at(-1)?.blueprint.movementKey();
+  const likelyNext =
+    useSessionsQuery((db) => (lastKey ? readLikelyNextExercises(db, lastKey) : []), `likely-next-${lastKey}`) ?? [];
   const [typedText, setTypedText] = useState<string>();
   const [muscles, setMuscles] = useState<string[]>([]);
   const searchText = useDeferredValue(typedText ?? '').trim();
@@ -97,7 +101,14 @@ function ExerciseSearch({ exerciseName = '', sessionId = '', onSelect }: Exercis
     select(exercise);
   };
 
-  const exerciseIds = rankExercises(exercises, { searchText, muscles, usage, inSession });
+  const exerciseIds = rankExercises(exercises, {
+    searchText,
+    muscles,
+    usage,
+    inSession,
+    likelyNext,
+    commonIds: commonExerciseIds,
+  });
   const createButton = canCreate ? (
     <View style={{ paddingTop: spacing[2] }}>
       <NativeButton
