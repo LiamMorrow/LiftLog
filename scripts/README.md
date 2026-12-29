@@ -74,7 +74,7 @@ Then run:
 
 Pass `--device <name>` to make the images for one device. The names are in `store-screenshots/devices.ts`.
 
-The script also writes plain iPhone screens, without a caption or background, to `assets/readme` for the main README.
+The script also joins plain iPhone screens, without captions or a background, into `assets/readme/screenshots.png` for the main README.
 
 - `store-screenshots/captions.json` has the captions and the order of the images. Text between `**` is bold.
 - `store-screenshots/devices.ts` has the image size and layout of each device. To support another device, add an entry there and

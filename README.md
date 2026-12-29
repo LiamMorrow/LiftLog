@@ -1,9 +1,7 @@
 # LiftLog
 
 <p align="center">
-  <img width="250" src="./assets/readme/home.png" alt="App home page screenshot">
-  <img width="250" src="./assets/readme/workoutpage.png" alt="Workout page screenshot">
-  <img width="250" src="./assets/readme/exercise-stats.png" alt="Stats page screenshot">
+  <img width="1000" src="./assets/readme/screenshots.png" alt="Screenshots of the home, workout, workout summary and exercise statistics pages">
 </p>
 
 <p align="center">
