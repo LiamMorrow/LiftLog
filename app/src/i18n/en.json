@@ -198,6 +198,7 @@
   "exercise.new_default_name.label": "New exercise",
   "exercise.search.in_workout.label": "Already in this workout",
   "exercise.search.never_done.label": "Never done",
+  "exercise.search.placeholder": "Try \"{example}\"",
   "exercise.search.usage.label": "{count}× · last {date}",
   "exercise.add_hint.body": "Tap + to add an exercise.",
   "exercise.all_sets.label": "All sets",
