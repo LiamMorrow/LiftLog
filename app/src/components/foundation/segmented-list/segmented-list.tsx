@@ -68,6 +68,7 @@ export function SegmentListFormElement(props: {
   style?: StyleProp<ViewStyle>;
   destructive?: boolean;
   isSelected?: boolean;
+  isExpanded?: boolean;
   testID?: string;
 }) {
   const { colors } = useAppTheme();
@@ -80,7 +81,7 @@ export function SegmentListFormElement(props: {
         testID={props.testID}
         onPress={props.onPress}
         onLongPress={props.onLongPress}
-        accessibilityState={{ selected: props.isSelected }}
+        accessibilityState={{ selected: props.isSelected, expanded: props.isExpanded }}
         style={styles.main}
       >
         <View style={[styles.mainContent, props.action ? styles.mainContentBesideAction : undefined]}>

@@ -401,8 +401,6 @@
   "workout.shared_item.title": "Поделитесь своей тренировкой!",
   "workout.show_post_workout_summary.label": "Показывать итоги тренировки",
   "workout.show_post_workout_summary.subtitle": "Показывать экран с результатами сразу после завершения тренировки",
-  "workout.total_time.label": "Общее время тренировки",
-  "workout.total_weight_lifted.label": "Всего поднято за тренировку",
   "workout_persistent_notification.rest_break.message": "Время отдохнуть",
   "workout_persistent_notification.start_soon.message": "Скоро начало следующего подхода",
   "workout_persistent_notification.start_now.message": "Пора начинать!",

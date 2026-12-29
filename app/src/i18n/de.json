@@ -307,8 +307,6 @@
   "workout.start.button": "Trainingsbeginn",
   "workout.start_this.button": "Beginne dieses Training",
   "workout.superset_next_exercise.button": "Nächste Übung als Supersatz",
-  "workout.total_time.label": "Workout-Zeit gesamt",
-  "workout.total_weight_lifted.label": "In diesem Workout gestemmtes Gesamtgewicht",
   "workout.upcoming.title": "Kommende Workouts",
   "workout.update_existing.confirm.body": "Möchtest du den bestehenden Workout mit dem Namen <em>{name}</em> aktualisieren oder ein neues Workout hinzufügen?",
   "workout.workout.label": "Workout",

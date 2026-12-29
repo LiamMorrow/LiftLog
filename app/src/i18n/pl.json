@@ -282,8 +282,6 @@
   "workout.start.button": "Zacznij trening",
   "workout.start_this.button": "Zacznij ten trening",
   "workout.superset_next_exercise.button": "Następne ćwiczenie w superserii",
-  "workout.total_time.label": "Całkowity czas treningu",
-  "workout.total_weight_lifted.label": "Łączny ciężar podniesiony podczas tego treningu",
   "workout.upcoming.title": "Nadchodzące treningi",
   "workout.update_existing.confirm.body": "Czy chcesz zaktualizować istniejący trening o nazwie <em>{name}</em> czy dodać nowy trening?",
   "workout.workout.label": "Trening",

@@ -395,8 +395,6 @@
   "workout.show_post_workout_summary.label": "展示练后总结",
   "workout.show_post_workout_summary.subtitle": "在完成一次训练时展示训练总结",
   "workout.superset_next_exercise.button": "下一个动作设为超级组",
-  "workout.total_time.label": "训练总时长",
-  "workout.total_weight_lifted.label": "此次训练总举升重量",
   "workout.upcoming.title": "即将进行的训练",
   "workout.update_existing.confirm.body": "更新到已有的 <em>{name}</em> 训练，还是添加一次新的训练？",
   "workout.workout.label": "训练",

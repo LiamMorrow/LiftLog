@@ -9,9 +9,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { SearchField } from '@/components/foundation/search-field';
-import { NativeIconButton } from '@/components/foundation/native-icon-button';
-import KeyboardArrowUpIcon from '@expo/material-symbols/keyboard_arrow_up.xml';
-import KeyboardArrowDownIcon from '@expo/material-symbols/keyboard_arrow_down.xml';
+import { ExpandChevron } from '@/components/foundation/expand-chevron';
+import { SegmentListFormElement } from '@/components/foundation/segmented-list';
 
 export default function ExerciseSearchAndFilters({
   searchText,
@@ -45,32 +44,23 @@ export default function ExerciseSearchAndFilters({
       />
 
       <Card>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            minHeight: 72,
-            paddingInlineStart: spacing[4],
-            paddingInlineEnd: spacing[2],
-          }}
-        >
-          <View style={{ flex: 1, paddingInlineEnd: spacing[4] }}>
-            <AppText variant="bodyLarge" numberOfLines={1}>
-              {t('generic.filters.title')}
-            </AppText>
-            <AppText variant="bodyMedium" numberOfLines={1}>
+        <SegmentListFormElement
+          testID="expand-filters-btn"
+          label={t('generic.filters.title')}
+          line2={
+            <AppText
+              variant="bodySmall"
+              color="onSurfaceVariant"
+              numberOfLines={1}
+              style={{ marginBlockStart: spacing[2] }}
+            >
               {selectedFiltersSubtitle}
             </AppText>
-          </View>
-          <NativeIconButton
-            icon={filtersExpanded ? KeyboardArrowUpIcon : KeyboardArrowDownIcon}
-            systemImage={filtersExpanded ? 'chevron.up' : 'chevron.down'}
-            testID="expand-filters-btn"
-            variant="tonal"
-            label={t(filtersExpanded ? 'generic.collapse.button' : 'generic.expand.button')}
-            onPress={() => setFiltersExpanded(!filtersExpanded)}
-          />
-        </View>
+          }
+          right={<ExpandChevron isExpanded={filtersExpanded} />}
+          isExpanded={filtersExpanded}
+          onPress={() => setFiltersExpanded(!filtersExpanded)}
+        />
         <AccordionItem isExpanded={filtersExpanded}>
           <CardContent>
             <ExerciseMuscleSelector muscles={muscleFilters} onChange={setMuscleFilters} />

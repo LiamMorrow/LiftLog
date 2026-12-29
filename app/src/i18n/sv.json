@@ -351,8 +351,6 @@
   "workout.start.button": "Start pass",
   "workout.start_this.button": "Starta detta pass",
   "workout.superset_next_exercise.button": "Superset med nästa övning",
-  "workout.total_time.label": "Total passtid",
-  "workout.total_weight_lifted.label": "Total vikt lyft detta pass",
   "workout.upcoming.title": "Kommande pass",
   "workout.update_existing.confirm.body": "Vill du uppdatera det existerande träningspasset, <em>{name}</em>, eller lägga till ett nytt?",
   "workout.workout.label": "Träningspass",

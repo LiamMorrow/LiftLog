@@ -1,3 +1,4 @@
+import { ExpandChevron } from '@/components/foundation/expand-chevron';
 import { SegmentedList, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { translateExerciseMeta } from '@/utils/exercise-meta';
@@ -47,11 +48,15 @@ function MuscleVolumeRow(props: {
     <SegmentListFormElement
       label={<AppText style={{ color: textColor }}>{translateExerciseMeta(t, 'muscle', volume.muscle)}</AppText>}
       right={
-        <AppText variant="labelLarge" style={{ color: textColor }}>
-          {volume.sets.toLocaleString()}
-        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+          <AppText variant="labelLarge" style={{ color: textColor }}>
+            {volume.sets.toLocaleString()}
+          </AppText>
+          <View style={{ width: 20 }}>{props.onPress ? <ExpandChevron isExpanded={props.expanded} /> : undefined}</View>
+        </View>
       }
       onPress={props.onPress}
+      isExpanded={props.onPress ? props.expanded : undefined}
       line2={
         <View style={{ gap: spacing[3], marginBlockStart: spacing[2] }}>
           <View

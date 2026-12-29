@@ -440,8 +440,6 @@
   "workout.shared_item.title": "Condividi il tuo allenamento!",
   "workout.show_post_workout_summary.label": "Mostra riassunto post-allenamento",
   "workout.show_post_workout_summary.subtitle": "Mostra un riassunto del tuo allenamento quando ne completi uno",
-  "workout.total_time.label": "Tempo di allenamento totale",
-  "workout.total_weight_lifted.label": "Peso totale sollevato in questo allenamento",
   "workout_persistent_notification.rest_break.message": "Fai una pausa di recupero",
   "workout_persistent_notification.start_soon.message": "Inizia il tuo prossimo set a breve",
   "workout_persistent_notification.start_now.message": "Inizia ora!",

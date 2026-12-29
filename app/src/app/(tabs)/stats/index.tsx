@@ -141,6 +141,7 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
             icon={MonitorWeightIcon}
             systemImage="figure"
             value={<BodyweightStatValue stats={stats} />}
+            isExpanded={showBodyweightGraph}
             onPress={canShowBodyweightGraph ? () => setShowBodyweightGraph((x) => !x) : undefined}
           />
           <SingleValueStatisticCard

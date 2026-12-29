@@ -396,8 +396,6 @@
   "workout.show_post_workout_summary.label": "운동 완료 후 요약 표시",
   "workout.show_post_workout_summary.subtitle": "운동 완료 후 요약 통계 표시",
   "workout.superset_next_exercise.button": "다음 종목과 슈퍼세트",
-  "workout.total_time.label": "총 운동 시간",
-  "workout.total_weight_lifted.label": "이번 운동 총 볼륨",
   "workout.upcoming.title": "예정된 운동",
   "workout.update_existing.confirm.body": "기존 <em>{name}</em> 운동을 업데이트할까요, 아니면 새 운동으로 추가할까요?",
   "workout.workout.label": "운동",

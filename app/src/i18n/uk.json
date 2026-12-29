@@ -275,8 +275,6 @@
   "workout.start.button": "Розпочати тренування",
   "workout.start_this.button": "Розпочати це тренування",
   "workout.superset_next_exercise.button": "Суперсет наступна вправа",
-  "workout.total_time.label": "Загальний час тренування",
-  "workout.total_weight_lifted.label": "Загальна піднята вага за це тренування",
   "workout.upcoming.title": "Майбутні Тренування",
   "workout.update_existing.confirm.body": "Бажаєте оновити наявне тренування під назвою <em>{name}</em>, чи додати нове тренування?",
   "workout.workout.label": "Тренування",

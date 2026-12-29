@@ -389,8 +389,6 @@
   "workout.start.button": "Iniciar treino",
   "workout.start_this.button": "Iniciar esse treino",
   "workout.superset_next_exercise.button": "Superset com o próximo exercício",
-  "workout.total_time.label": "Duração total do treino",
-  "workout.total_weight_lifted.label": "Carga total levantada neste treino",
   "workout.upcoming.title": "Próximos treinos",
   "workout.update_existing.confirm.body": "Deseja atualizar o treino existente chamado <em>{name}</em>, ou adicionar um novo treino?",
   "workout.workout.label": "Treino",

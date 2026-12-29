@@ -274,8 +274,6 @@
   "workout.start.button": "Start training",
   "workout.start_this.button": "Start deze training",
   "workout.superset_next_exercise.button": "Superset volgende oefening",
-  "workout.total_time.label": "Totale trainingstijd",
-  "workout.total_weight_lifted.label": "Totaalgewicht tijdens training opgetild",
   "workout.upcoming.title": "Volgende trainingen",
   "workout.update_existing.confirm.body": "Update de bestaande training <em>{name}</em>, of maak een nieuwe?",
   "workout.workout.label": "Training",

@@ -566,8 +566,6 @@
   "workout.show_post_workout_summary.label": "Prikaži sažetak nakon treninga",
   "workout.show_post_workout_summary.subtitle": "Prikazuje sažetak vašeg treninga kada ga završite",
   "workout.superset_next_exercise.button": "Superset za sledeće vežbanje",
-  "workout.total_time.label": "Ukupno vreme treninga",
-  "workout.total_weight_lifted.label": "Ukupna težina podignuta tokom ovog treninga",
   "workout.upcoming.title": "Predstojeći treninzi",
   "workout.update_existing.confirm.body": "Da li želite da ažurirate postojeći trening pod imenom <em>{name}</em>, ili da dodate novi trening?",
   "workout.workout.label": "Trening",

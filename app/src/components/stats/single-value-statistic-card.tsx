@@ -1,3 +1,4 @@
+import { ExpandChevron } from '@/components/foundation/expand-chevron';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import { Card, CardContent } from '@/components/foundation/card';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
@@ -12,10 +13,11 @@ export default function SingleValueStatisticCard(props: {
   icon: ImageSourcePropType;
   systemImage: SFSymbol;
   onPress?: () => void;
+  isExpanded?: boolean;
 }) {
   const { colors } = useAppTheme();
   return (
-    <Card style={{ flex: 1 }} onPress={props.onPress}>
+    <Card style={{ flex: 1 }} onPress={props.onPress} isExpanded={props.isExpanded}>
       <CardContent style={{ gap: spacing[1] }}>
         <View
           style={{
@@ -25,9 +27,10 @@ export default function SingleValueStatisticCard(props: {
           }}
         >
           <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.primary} />
-          <AppText variant="labelLarge" numberOfLines={1}>
+          <AppText variant="labelLarge" numberOfLines={1} style={props.onPress ? { flex: 1 } : undefined}>
             {props.title}
           </AppText>
+          {props.onPress ? <ExpandChevron isExpanded={!!props.isExpanded} /> : undefined}
         </View>
         <AppText>{props.value}</AppText>
       </CardContent>

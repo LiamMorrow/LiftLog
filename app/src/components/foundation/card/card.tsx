@@ -8,14 +8,21 @@ interface CardProps {
   actions?: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  isExpanded?: boolean;
   testID?: string;
 }
 
-export function Card({ children, actions, style, onPress, testID }: CardProps) {
+export function Card({ children, actions, style, onPress, isExpanded, testID }: CardProps) {
   const { colors } = useAppTheme();
   return (
     <View testID={testID} style={[{ backgroundColor: colors.cardBackground }, styles.card, style]}>
-      {onPress ? <TouchableRipple onPress={onPress}>{children}</TouchableRipple> : children}
+      {onPress ? (
+        <TouchableRipple onPress={onPress} accessibilityState={{ expanded: isExpanded }}>
+          {children}
+        </TouchableRipple>
+      ) : (
+        children
+      )}
       {actions ? <View style={styles.actions}>{actions}</View> : undefined}
     </View>
   );
