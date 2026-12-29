@@ -31,7 +31,7 @@ export function SupersetLink(props: { linked: boolean; onToggle: () => void }) {
             height: JOIN_SIZE,
             borderRadius: JOIN_SIZE / 2,
             borderWidth: JOIN_BORDER,
-            borderColor: colors.surface,
+            borderColor: colors.pageBackground,
             backgroundColor: colors.tertiaryContainer,
             alignItems: 'center',
             justifyContent: 'center',

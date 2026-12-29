@@ -23,10 +23,7 @@ export function DeloadNotice({ onSwitchToNormal }: { onSwitchToNormal: (() => vo
     });
 
   return (
-    <View
-      testID="deload-notice"
-      style={{ gap: spacing[0.5], marginVertical: spacing[2], marginHorizontal: spacing.pageHorizontalMargin }}
-    >
+    <View testID="deload-notice" style={{ gap: spacing[0.5] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <AppText variant="titleMedium" style={{ flex: 1 }}>
           {t('workout.deload.title')}

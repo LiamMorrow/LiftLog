@@ -22,7 +22,7 @@ export const ActivityWeekCell = memo(function ActivityWeekCell({ cell }: Activit
         flex: 1,
         height: 32,
         borderRadius: 10,
-        backgroundColor: cell.level === 0 ? colors.surfaceContainer : background,
+        backgroundColor: cell.level === 0 ? colors.cardBackground : background,
       }}
     />
   );

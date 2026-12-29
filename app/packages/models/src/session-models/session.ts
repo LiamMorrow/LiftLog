@@ -357,6 +357,15 @@ export class Session {
     });
   }
 
+  withInsertedExercise(exerciseIndex: number, exercise: RecordedExercise): Session {
+    return this.with({
+      recordedExercises: this.recordedExercises.toSpliced(exerciseIndex, 0, exercise),
+      blueprint: this.blueprint.with({
+        exercises: this.blueprint.exercises.toSpliced(exerciseIndex, 0, exercise.blueprint),
+      }),
+    });
+  }
+
   withExerciseMovedUp(exerciseIndex: number): Session {
     return this.withExerciseMoved(exerciseIndex, exerciseIndex - 1);
   }

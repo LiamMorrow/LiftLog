@@ -8,20 +8,21 @@ import FunctionIcon from '@expo/material-symbols/function.xml';
 import MonitorWeightIcon from '@expo/material-symbols/monitor_weight.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
 import { Remote } from '@/components/foundation/remote';
+import { TwoPane } from '@/components/layout/two-pane';
+import { ExerciseStatistics } from '@/components/stats/exercise-statistics';
 import { ExerciseListSummary } from '@/components/stats/exercise-list-summary';
 import SingleValueStatisticCard from '@/components/stats/single-value-statistic-card';
-import { SingleValueStatisticsGrid } from '@/components/stats/single-value-statistics-grid';
 import { TimePeriodSelector } from '@/components/stats/time-period-selector';
+import { TileGrid } from '@/components/foundation/tile-grid';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
 import { useLoadAxis } from '@/components/stats/quantity-axis';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 import { fetchOverallStats, GranularStatisticView, selectOverallView, setOverallViewTime } from '@/store/stats';
 import { formatDuration } from '@/utils/format-date';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useFocusEffect } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
@@ -31,47 +32,86 @@ import { match } from 'ts-pattern';
 
 export default function StatsPage() {
   const { t } = useTranslate();
-  const timePeriod = useAppSelector((x) => x.stats.overallViewTime);
   const dispatch = useDispatch();
+  const { exerciseName } = useLocalSearchParams<{ exerciseName?: string }>();
   useFocusEffect(() => {
     dispatch(fetchOverallStats());
   });
   const stats = useAppSelector(selectOverallView);
+  const selectedExerciseName = exerciseName ?? stats.unwrapOr(undefined)?.weightedExerciseStats[0]?.exerciseName;
   return (
-    <FullHeightScrollView contentContainerStyle={{ gap: spacing[2] }}>
+    <>
       <Stack.Screen
         options={{
           title: t('stats.statistics.title'),
         }}
       />
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingRight: spacing[2] }}>
-        <TimePeriodSelector timePeriod={timePeriod} setTimePeriod={(value) => dispatch(setOverallViewTime(value))} />
-      </View>
-      <Remote value={stats} success={(stats) => <LoadedStats stats={stats} />} />
+      <TwoPane
+        side={<StatsOverview selectedExerciseName={selectedExerciseName} />}
+        main={(isSplit) => {
+          if (!isSplit) {
+            return <StatsOverview />;
+          }
+          return selectedExerciseName ? (
+            <SelectedExercise key={selectedExerciseName} exerciseName={selectedExerciseName} />
+          ) : undefined;
+        }}
+      />
+    </>
+  );
+}
+
+function SelectedExercise({ exerciseName }: { exerciseName: string }) {
+  return (
+    <FullHeightScrollView>
+      <AppText variant="titleLarge">{exerciseName}</AppText>
+      <ExerciseStatistics exerciseName={exerciseName} />
     </FullHeightScrollView>
   );
 }
 
-function LoadedStats({ stats }: { stats: GranularStatisticView }) {
+function StatsOverview({ selectedExerciseName }: { selectedExerciseName?: string }) {
+  const timePeriod = useAppSelector((x) => x.stats.overallViewTime);
+  const dispatch = useDispatch();
+  const stats = useAppSelector(selectOverallView);
   return (
-    <View>
+    <FullHeightScrollView>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+        <TimePeriodSelector timePeriod={timePeriod} setTimePeriod={(value) => dispatch(setOverallViewTime(value))} />
+      </View>
+      <Remote
+        value={stats}
+        success={(stats) => <LoadedStats stats={stats} selectedExerciseName={selectedExerciseName} />}
+      />
+    </FullHeightScrollView>
+  );
+}
+
+function LoadedStats({
+  stats,
+  selectedExerciseName,
+}: {
+  stats: GranularStatisticView;
+  selectedExerciseName: string | undefined;
+}) {
+  return (
+    <>
       <OverallStatsGrid stats={stats} />
-      <ExerciseListSummary stats={stats} />
-    </View>
+      <ExerciseListSummary stats={stats} selectedExerciseName={selectedExerciseName} />
+    </>
   );
 }
 
 function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
   const { t } = useTranslate();
-  const { colors } = useAppTheme();
   const loadAxis = useLoadAxis();
   const showBodyweight = useAppSelector((x) => x.settings.showBodyweight);
   const [showBodyweightGraph, setShowBodyweightGraph] = useState(false);
   const canShowBodyweightGraph = showBodyweight && stats.bodyweightStats.statistics.length > 0;
   return (
     <>
-      <TitledSection title={t('stats.overview.title')} style={{ marginHorizontal: spacing.pageHorizontalMargin }}>
-        <SingleValueStatisticsGrid>
+      <TitledSection title={t('stats.overview.title')}>
+        <TileGrid columns={2}>
           <SingleValueStatisticCard
             title={t('stats.workouts_per_week.label')}
             value={formatWeeklyRate(stats.workoutsPerWeek)}
@@ -113,20 +153,12 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
                 : '-'
             }
           />
-        </SingleValueStatisticsGrid>
+        </TileGrid>
       </TitledSection>
 
       {showBodyweightGraph && canShowBodyweightGraph && (
-        <TitledSection
-          title={t('exercise.bodyweight.label')}
-          style={{ marginHorizontal: spacing.pageHorizontalMargin }}
-        >
-          <Card
-            style={{
-              backgroundColor: colors.surfaceContainer,
-              marginBottom: spacing[2],
-            }}
-          >
+        <TitledSection title={t('exercise.bodyweight.label')}>
+          <Card>
             <CardContent>
               <StatisticLineChart statistics={stats.bodyweightStats} axis={loadAxis} />
             </CardContent>

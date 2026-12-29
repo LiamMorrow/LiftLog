@@ -1,5 +1,5 @@
 import DescriptionIcon from '@expo/material-symbols/description.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { EXTERNAL_IMPORT_FORMATS } from '@/services/csv-import';
 import { ExternalImportFormat, importFromExternal } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
@@ -15,7 +15,7 @@ export default function ImportFromOtherAppsPage() {
   const dispatch = useDispatch();
   const [format, setFormat] = useState<ExternalImportFormat>('FitNotes');
   return (
-    <SettingsPage
+    <FormPage
       title={t('backup.import_from_other_apps.title')}
       caption={t('backup.import_from_other_apps.explanation')}
       docs="CsvImport.md"
@@ -41,6 +41,6 @@ export default function ImportFromOtherAppsPage() {
           onChange={setFormat}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

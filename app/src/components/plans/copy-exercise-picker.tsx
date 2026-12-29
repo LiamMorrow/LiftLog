@@ -1,13 +1,11 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import EmptyInfo from '@/components/foundation/empty-info';
-import Form from '@/components/foundation/form';
-import { PageCaption } from '@/components/foundation/page-caption';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { showSnackbar } from '@/store/app';
 import { selectProgram, selectProgramSessionExercise, setProgramSession } from '@/store/program';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 
 interface CopyExercisePickerProps {
@@ -59,27 +57,26 @@ export function CopyExercisePicker({ programId, sessionIndex, exerciseIndex }: C
   };
 
   return (
-    <FullHeightScrollView modal>
-      <Stack.Screen options={{ title: t('exercise.copy_to_session.button') }} />
-      <PageCaption value={t('exercise.copy_to_session.select_session.label', { exerciseName: exercise.name })} />
-      <Form>
-        {otherSessions.length === 0 ? (
-          <EmptyInfo>{t('plan.no_other_sessions_available.message')}</EmptyInfo>
-        ) : (
-          <SegmentedGroup>
-            {otherSessions.map(({ session, index }) => (
-              <SegmentListFormElement
-                key={index}
-                label={session.name}
-                supportingText={t(session.exercises.length === 1 ? 'plan.summary.exercise' : 'plan.summary.exercises', {
-                  count: session.exercises.length,
-                })}
-                onPress={() => copyTo(index)}
-              />
-            ))}
-          </SegmentedGroup>
-        )}
-      </Form>
-    </FullHeightScrollView>
+    <FormPage
+      title={t('exercise.copy_to_session.button')}
+      caption={t('exercise.copy_to_session.select_session.label', { exerciseName: exercise.name })}
+    >
+      {otherSessions.length === 0 ? (
+        <EmptyInfo>{t('plan.no_other_sessions_available.message')}</EmptyInfo>
+      ) : (
+        <SegmentedGroup>
+          {otherSessions.map(({ session, index }) => (
+            <SegmentListFormElement
+              key={index}
+              label={session.name}
+              supportingText={t(session.exercises.length === 1 ? 'plan.summary.exercise' : 'plan.summary.exercises', {
+                count: session.exercises.length,
+              })}
+              onPress={() => copyTo(index)}
+            />
+          ))}
+        </SegmentedGroup>
+      )}
+    </FormPage>
   );
 }

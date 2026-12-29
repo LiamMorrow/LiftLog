@@ -14,7 +14,7 @@ interface CardProps {
 export function Card({ children, actions, style, onPress, testID }: CardProps) {
   const { colors } = useAppTheme();
   return (
-    <View testID={testID} style={[{ backgroundColor: colors.surfaceVariant }, styles.card, style]}>
+    <View testID={testID} style={[{ backgroundColor: colors.cardBackground }, styles.card, style]}>
       {onPress ? <TouchableRipple onPress={onPress}>{children}</TouchableRipple> : children}
       {actions ? <View style={styles.actions}>{actions}</View> : undefined}
     </View>
@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-end',
     paddingHorizontal: spacing[4],

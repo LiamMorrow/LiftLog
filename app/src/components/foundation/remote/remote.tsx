@@ -2,6 +2,7 @@ import { Loader } from '@/components/foundation/loader';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing } from '@/hooks/useAppTheme';
 import { RemoteData } from '@liftlog/models/remote';
+import { useTranslate } from '@tolgee/react';
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -17,6 +18,7 @@ interface RemoteProps<T> {
   error?: (err: unknown) => ReactNode;
 }
 export function Remote<T>(props: RemoteProps<T>) {
+  const { t } = useTranslate();
   const { success, retry } = props;
   let { error, loading, notAsked } = props;
   loading ??= () => <Loader />;
@@ -26,9 +28,9 @@ export function Remote<T>(props: RemoteProps<T>) {
       <NativeIcon icon={ErrorIcon} systemImage="exclamationmark.circle" size={30} />
       <View style={{ justifyContent: 'center' }}>
         <AppText variant="bodyLarge" style={{ textAlign: 'center' }}>
-          {typeof value === 'string' ? value : 'Unknown error'}
+          {typeof value === 'string' ? value : t('generic.unknown_error.message')}
         </AppText>
-        {retry ? <NativeButton variant="text" label="Retry" onPress={retry} /> : undefined}
+        {retry ? <NativeButton variant="text" label={t('generic.retry.button')} onPress={retry} /> : undefined}
       </View>
     </View>
   );

@@ -1,4 +1,4 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { PageActions } from '@/components/foundation/page-actions';
 import AssignmentAddIcon from '@expo/material-symbols/assignment_add.xml';
 import { AppText } from '@/components/foundation/app-text';
@@ -11,7 +11,7 @@ import { useAppSelector } from '@/store';
 import { clearPendingImport, savePlan, selectPendingImport } from '@/store/program';
 import { uuid } from '@liftlog/models/utils/uuid';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Fragment } from 'react';
 import { View } from 'react-native';
 import { useDispatch } from 'react-redux';
@@ -36,8 +36,9 @@ export default function ImportPlan() {
   };
 
   return (
-    <FullHeightScrollView
-      floatingChildren={
+    <FormPage
+      title={t('plan.import.title')}
+      actions={
         pending ? (
           <PageActions
             primaryKind="commit"
@@ -51,9 +52,8 @@ export default function ImportPlan() {
         ) : undefined
       }
     >
-      <Stack.Screen options={{ title: t('plan.import.title') }} />
       {pending && (
-        <View style={{ gap: spacing[2], padding: spacing.pageHorizontalMargin }}>
+        <View style={{ gap: spacing[2] }}>
           <AppText variant="headlineSmall">{pending.name}</AppText>
           {pending.sessions.map((session, i) => (
             <Fragment key={i}>
@@ -63,6 +63,6 @@ export default function ImportPlan() {
           ))}
         </View>
       )}
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

@@ -29,10 +29,11 @@ export default function ExerciseSearchAndFilters({
   const { t } = useTranslate();
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const selectedFiltersSubtitle =
-    muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') || 'No filters applied';
+    muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') ||
+    t('exercise.filters.none_applied.label');
 
   return (
-    <View style={{ gap: spacing[2] }}>
+    <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
       <SearchField
         value={searchText}
         selectTextOnFocus
@@ -40,11 +41,10 @@ export default function ExerciseSearchAndFilters({
         onChangeText={setSearchText}
         autoCapitalize={'words'}
         autoCorrect={false}
-        style={{ marginHorizontal: spacing.pageHorizontalMargin }}
         testID="exercise-search-input"
       />
 
-      <Card style={{ marginHorizontal: spacing.pageHorizontalMargin }}>
+      <Card>
         <View
           style={{
             flexDirection: 'row',
@@ -71,11 +71,11 @@ export default function ExerciseSearchAndFilters({
             onPress={() => setFiltersExpanded(!filtersExpanded)}
           />
         </View>
-        <CardContent>
-          <AccordionItem isExpanded={filtersExpanded}>
+        <AccordionItem isExpanded={filtersExpanded}>
+          <CardContent>
             <ExerciseMuscleSelector muscles={muscleFilters} onChange={setMuscleFilters} />
-          </AccordionItem>
-        </CardContent>
+          </CardContent>
+        </AccordionItem>
       </Card>
     </View>
   );

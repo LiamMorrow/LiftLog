@@ -1,47 +1,50 @@
-import { SegmentedList } from '@/components/foundation/segmented-list';
+import { AppText } from '@/components/foundation/app-text';
+import { Remote } from '@/components/foundation/remote';
+import { SearchField } from '@/components/foundation/search-field';
+import { PageList } from '@/components/layout/page-list';
 import { WeightedExerciseStatSummary } from '@/components/stats/weighted-exercise-stat-summary';
 import { spacing } from '@/hooks/useAppTheme';
 import { GranularStatisticView, WeightedExerciseStatistics } from '@/store/stats';
+import { RemoteData } from '@liftlog/models/remote';
 import { T } from '@tolgee/react';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { AppText } from '@/components/foundation/app-text';
-import { SearchField } from '@/components/foundation/search-field';
 
 export function WeightedExerciseListSearcher({
-  stats: { weightedExerciseStats },
+  stats,
   onItemPress,
 }: {
-  stats: GranularStatisticView;
+  stats: RemoteData<GranularStatisticView>;
   onItemPress: (item: WeightedExerciseStatistics) => void;
 }) {
   const [searchText, setSearchText] = useState('');
-  const [filteredExercises, setFilteredExercises] = useState(weightedExerciseStats);
-  const handleChangeText = (value: string) => {
-    setSearchText(value);
-    setFilteredExercises(
-      weightedExerciseStats.filter((x) => x.exerciseName.toLocaleLowerCase().includes(value.toLocaleLowerCase())),
-    );
-  };
+  const filteredExercises = stats
+    .map((x) => x.weightedExerciseStats)
+    .unwrapOr([])
+    .filter((x) => x.exerciseName.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()));
+
   return (
-    <View
-      style={{
-        paddingHorizontal: spacing.pageHorizontalMargin,
-        gap: spacing[2],
-        flex: 1,
-      }}
-    >
-      <SearchField value={searchText} onChangeText={handleChangeText} />
-      {!filteredExercises.length && (
-        <AppText>
-          <T keyName="stats.no_data.message" />
-        </AppText>
-      )}
-      <SegmentedList
-        scrollable
-        items={filteredExercises}
-        renderItem={(item) => <WeightedExerciseStatSummary onPress={onItemPress} exerciseStats={item} />}
-      />
-    </View>
+    <PageList
+      narrow
+      data={filteredExercises}
+      keyExtractor={(item, index) => `${item.exerciseName}-${index}`}
+      rows="segmented"
+      header={
+        <View style={{ paddingBottom: spacing[2] }}>
+          <SearchField value={searchText} onChangeText={setSearchText} />
+        </View>
+      }
+      empty={
+        <Remote
+          value={stats}
+          success={() => (
+            <AppText>
+              <T keyName="stats.no_data.message" />
+            </AppText>
+          )}
+        />
+      }
+      renderItem={({ item }) => <WeightedExerciseStatSummary onPress={onItemPress} exerciseStats={item} />}
+    />
   );
 }

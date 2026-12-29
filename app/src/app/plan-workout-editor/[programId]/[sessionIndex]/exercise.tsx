@@ -1,10 +1,10 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { ExerciseEditor } from '@/components/exercise-editor/exercise-editor';
 import { ExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { useAppSelector } from '@/store';
 import { selectProgramSessionExercise, updateProgram } from '@/store/program';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -45,14 +45,13 @@ export default function ExercisePage() {
   }
 
   return (
-    <FullHeightScrollView avoidKeyboard modal>
+    <FormPage title={t('exercise.edit.title')} avoidKeyboard>
       <ExerciseEditor
         exercise={exercise}
         updateExercise={(ex) => {
           saveExercise(ex);
         }}
       />
-      <Stack.Screen options={{ title: t('exercise.edit.title') }} />
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

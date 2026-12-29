@@ -158,7 +158,7 @@ export function addInboxEffects(addEffect: AddEffectFn) {
         } else {
           dispatch(
             feedApiError({
-              message: 'Failed to fetch inbox items',
+              messageKey: 'feed.error.load_requests.message',
               error: response.error!,
               action,
             }),

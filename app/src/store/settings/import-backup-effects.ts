@@ -45,7 +45,7 @@ export function addImportBackupEffects(addEffect: AddEffectFn) {
     }
     dispatch(
       showSnackbar({
-        text: tolgee.t('Beginning restore'),
+        text: tolgee.t('backup.restore_started.message'),
       }),
     );
     await sleep(200);
@@ -64,7 +64,7 @@ export function addImportBackupEffects(addEffect: AddEffectFn) {
       logger.warn('Failed to deserialize sql', { err });
       dispatch(
         showSnackbar({
-          text: 'Could not import data: Unexpected format.',
+          text: tolgee.t('backup.restore_unexpected_format.message'),
         }),
       );
     }
@@ -133,7 +133,7 @@ export function addImportBackupEffects(addEffect: AddEffectFn) {
           exercises,
           workouts,
           feed,
-          successMessage: tolgee.t('Restore complete!'),
+          successMessage: tolgee.t('backup.restore_complete.message'),
         }),
       );
     } finally {
@@ -181,7 +181,7 @@ export function addImportBackupEffects(addEffect: AddEffectFn) {
         workouts,
         programs,
         feed,
-        successMessage: tolgee.t('Restore complete!'),
+        successMessage: tolgee.t('backup.restore_complete.message'),
       }),
     );
   });

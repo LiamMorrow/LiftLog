@@ -1,5 +1,6 @@
-import { DurationInput } from '@/components/foundation/editors/number-inputs';
 import { spacing } from '@/hooks/useAppTheme';
+import { Card, CardContent } from '@/components/foundation/card';
+import { DurationInput } from '@/components/foundation/editors/number-inputs';
 import { Rest } from '@liftlog/models/blueprint-models';
 import { Duration } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
@@ -50,19 +51,23 @@ export function RestEditor(props: RestEditorProps) {
     { key: 'failureRest', label: t('rest.failure.label') },
   ] as const;
   return (
-    <View style={{ gap: spacing[4] }}>
-      <SegmentedPicker
-        value={buttonValue}
-        onChange={handleValueChange}
-        equalWidth={false}
-        options={[
-          { value: 'short', label: t('rest.short.label') },
-          { value: 'medium', label: t('rest.medium.label') },
-          { value: 'long', label: t('rest.long.label') },
-          { value: 'custom', label: t('generic.custom.label') },
-        ]}
-      />
-      <RestRangeSlider rest={rest} onChange={updateCustomRest} />
+    <>
+      <Card>
+        <CardContent style={{ gap: spacing[4] }}>
+          <SegmentedPicker
+            value={buttonValue}
+            onChange={handleValueChange}
+            equalWidth={false}
+            options={[
+              { value: 'short', label: t('rest.short.label') },
+              { value: 'medium', label: t('rest.medium.label') },
+              { value: 'long', label: t('rest.long.label') },
+              { value: 'custom', label: t('generic.custom.label') },
+            ]}
+          />
+          <RestRangeSlider rest={rest} onChange={updateCustomRest} />
+        </CardContent>
+      </Card>
       <SegmentedGroup>
         {durationRows.map(({ key, label }) => (
           <SegmentListFormElement
@@ -84,6 +89,6 @@ export function RestEditor(props: RestEditorProps) {
           />
         ))}
       </SegmentedGroup>
-    </View>
+    </>
   );
 }

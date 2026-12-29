@@ -1,7 +1,7 @@
 import { PageActions } from '@/components/foundation/page-actions';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { deloadSession, DeloadStyle } from '@liftlog/models/deload';
 import { useAppSelector } from '@/store';
 import { setDeloadSetsPercent, setDeloadStyle, setDeloadWeightPercent } from '@/store/settings';
@@ -40,8 +40,7 @@ export function DeloadOptions({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <SettingsPage
-      modal
+    <FormPage
       title={t('workout.deload.title')}
       caption={t('workout.deload.explanation.body')}
       actions={
@@ -87,6 +86,6 @@ export function DeloadOptions({ sessionId }: { sessionId: string }) {
           />
         ) : undefined}
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

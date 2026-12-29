@@ -25,7 +25,7 @@ export async function createAndStoreFeedIdentity(
     profile.shareLiveWorkouts,
   );
   if (!result.isSuccess()) {
-    dispatch(feedApiError({ message: 'Failed to create user', error: result.error!, action }));
+    dispatch(feedApiError({ messageKey: 'feed.error.create_account.message', error: result.error!, action }));
     dispatch(setIdentity(RemoteData.error(result.error)));
     return undefined;
   }

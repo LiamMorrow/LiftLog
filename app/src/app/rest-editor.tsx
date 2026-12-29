@@ -1,10 +1,9 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import Form from '@/components/foundation/form';
+import { FormPage } from '@/components/layout/form-page';
 import { RestEditor } from '@/components/exercise-editor/rest-editor';
 import { useRouteEditorSession } from '@/hooks/useRouteEditor';
 import { Rest } from '@liftlog/models/blueprint-models';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 export default function RestEditorPage() {
@@ -23,11 +22,8 @@ export default function RestEditorPage() {
   };
 
   return (
-    <FullHeightScrollView modal avoidKeyboard>
-      <Stack.Screen options={{ title: t('rest.rest.label') }} />
-      <Form>
-        <RestEditor rest={rest} onRestUpdated={updateRest} />
-      </Form>
-    </FullHeightScrollView>
+    <FormPage title={t('rest.rest.label')} avoidKeyboard>
+      <RestEditor rest={rest} onRestUpdated={updateRest} />
+    </FormPage>
   );
 }

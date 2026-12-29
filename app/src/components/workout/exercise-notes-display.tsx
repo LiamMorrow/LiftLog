@@ -1,112 +1,67 @@
-import { AccordionItem } from '@/components/foundation/accordion-item';
-import { Card, CardContent } from '@/components/foundation/card';
-import { spacing } from '@/hooks/useAppTheme';
-import { RecordedExercise } from '@liftlog/models/session-models';
-import { useAppSelector } from '@/store';
-import { useCallback, useState } from 'react';
-import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
-import { Divider } from '@/components/foundation/divider';
+import { NativeIcon } from '@/components/foundation/native-icon';
+import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { useAppSelector } from '@/store';
+import NotesIcon from '@expo/material-symbols/sticky_note_2.xml';
+import { RecordedExercise } from '@liftlog/models/session-models';
 import { useTranslate } from '@tolgee/react';
-import { NativeIconButton } from '@/components/foundation/native-icon-button';
-import UnfoldLessIcon from '@expo/material-symbols/unfold_less.xml';
-import UnfoldMoreIcon from '@expo/material-symbols/unfold_more.xml';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 interface ExerciseNotesDisplayProps {
   exercise: RecordedExercise;
   previousExercise: RecordedExercise | undefined;
 }
-export default function ExerciseNotesDisplay(props: ExerciseNotesDisplayProps) {
-  const { t } = useTranslate();
-  const expandByDefault = useAppSelector((x) => x.settings.notesExpandedByDefault);
-  const notes = props.exercise.notes ?? '';
-  const showPlanNotes = useAppSelector((x) => x.settings.showPlanNotesInWorkout);
-  const blueprintNotes = showPlanNotes ? (props.exercise.blueprint.notes ?? '') : '';
-  const previousNotes = props.previousExercise?.notes ? 'Last time: ' + props.previousExercise.notes : '';
-  const [expanded, setExpanded] = useState(expandByDefault);
-  const [maxNumberOfLines, setMaxNumberOfLines] = useState(expandByDefault ? undefined : 1);
-  const iconButtonHeight = 40;
-  const hasNotes = !(!notes && !blueprintNotes && !previousNotes);
-  const handleAccordionToggle = (accordionExpanded: boolean) => {
-    if (!accordionExpanded) {
-      setMaxNumberOfLines(1);
-    }
-  };
-  const handleToggleExpanded = useCallback(() => {
-    const nowExpanded = !expanded;
-    if (nowExpanded) {
-      setMaxNumberOfLines(undefined);
-    }
-    setExpanded(nowExpanded);
-  }, [expanded]);
 
-  const renderText = (maxNumberOfLines: number | undefined) => {
-    const renderNotes = notes;
-    const renderBlueprintNotes = (maxNumberOfLines === undefined && blueprintNotes) || (!renderNotes && blueprintNotes);
-    const renderPreviousNotes =
-      (maxNumberOfLines === undefined && previousNotes) || (!renderBlueprintNotes && !renderNotes && previousNotes);
-    return (
-      <>
-        {renderNotes && (
-          <AppText testID="exercise-notes" numberOfLines={maxNumberOfLines}>
-            {notes}
-          </AppText>
-        )}
-        {renderNotes && (renderPreviousNotes || renderBlueprintNotes) && <Divider />}
-        {renderBlueprintNotes && (
-          <AppText testID="exercise-blueprint-notes" numberOfLines={maxNumberOfLines}>
-            {blueprintNotes}
-          </AppText>
-        )}
-        {renderPreviousNotes && renderBlueprintNotes && <Divider />}
-        {renderPreviousNotes && (
-          <AppText testID="exercise-previous-notes" numberOfLines={maxNumberOfLines}>
-            {previousNotes}
-          </AppText>
-        )}
-      </>
-    );
-  };
-  if (!hasNotes) {
+export default function ExerciseNotesDisplay({ exercise, previousExercise }: ExerciseNotesDisplayProps) {
+  const { t } = useTranslate();
+  const { colors } = useAppTheme();
+  const expandByDefault = useAppSelector((x) => x.settings.notesExpandedByDefault);
+  const showPlanNotes = useAppSelector((x) => x.settings.showPlanNotesInWorkout);
+  const [expanded, setExpanded] = useState(expandByDefault);
+
+  const notes = [
+    { testID: 'exercise-notes', text: exercise.notes, color: 'onSurface' as const },
+    {
+      testID: 'exercise-blueprint-notes',
+      text: showPlanNotes ? exercise.blueprint.notes : undefined,
+      color: 'onSurfaceVariant' as const,
+    },
+    {
+      testID: 'exercise-previous-notes',
+      text: previousExercise?.notes ? t('workout.previous_notes.label', { notes: previousExercise.notes }) : undefined,
+      color: 'onSurfaceVariant' as const,
+    },
+  ].filter((note) => note.text);
+
+  if (!notes.length) {
     return undefined;
   }
-  return (
-    <Card style={[{ marginTop: spacing[4] }]}>
-      <CardContent style={{ flexDirection: 'row' }}>
-        <View style={{ marginInlineStart: -spacing[3], alignSelf: 'flex-start' }}>
-          <NativeIconButton
-            icon={expanded ? UnfoldLessIcon : UnfoldMoreIcon}
-            systemImage={
-              expanded ? 'arrow.down.and.line.horizontal.and.arrow.up' : 'arrow.up.and.line.horizontal.and.arrow.down'
-            }
-            label={t(expanded ? 'generic.collapse.button' : 'generic.expand.button')}
-            onPress={handleToggleExpanded}
-          />
-        </View>
 
-        <View style={{ flex: 1 }}>
-          <AccordionItem
-            isExpanded={expanded}
-            startsExpanded={expandByDefault}
-            onToggled={handleAccordionToggle}
-            unexpandedHeight={iconButtonHeight}
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      hitSlop={{ bottom: spacing[4] }}
+      onPress={() => setExpanded(!expanded)}
+      style={{ flexDirection: 'row', gap: spacing[2], paddingTop: spacing[3] }}
+    >
+      <View style={{ paddingTop: spacing[0.5] }}>
+        <NativeIcon icon={NotesIcon} systemImage="text.alignleft" size={16} color={colors.onSurfaceVariant} />
+      </View>
+      <View style={{ flex: 1, gap: spacing[1] }}>
+        {(expanded ? notes : notes.slice(0, 1)).map((note) => (
+          <AppText
+            key={note.testID}
+            testID={note.testID}
+            variant="bodyMedium"
+            color={note.color}
+            numberOfLines={expanded ? undefined : 1}
           >
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: spacing[2],
-                marginTop: spacing[3],
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <View style={{ position: 'absolute', gap: spacing[2] }}>{renderText(maxNumberOfLines)}</View>
-                {/* Render this so it doesn't jump around when expanding - need to always reserve the full text space */}
-                <View style={{ visibility: 'hidden', opacity: 0, gap: spacing[2] }}>{renderText(undefined)}</View>
-              </View>
-            </View>
-          </AccordionItem>
-        </View>
-      </CardContent>
-    </Card>
+            {note.text}
+          </AppText>
+        ))}
+      </View>
+    </Pressable>
   );
 }

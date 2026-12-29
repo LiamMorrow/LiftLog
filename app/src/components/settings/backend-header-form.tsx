@@ -1,5 +1,4 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import Form from '@/components/foundation/form';
+import { FormPage } from '@/components/layout/form-page';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import VisibilityIcon from '@expo/material-symbols/visibility.xml';
 import VisibilityOffIcon from '@expo/material-symbols/visibility_off.xml';
@@ -22,7 +21,7 @@ import { useAppSelector } from '@/store';
 import { putBackend } from '@/store/backends';
 import SaveIcon from '@expo/material-symbols/save.xml';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Chip } from '@/components/foundation/chip';
@@ -83,10 +82,10 @@ function HeaderForm({ backend, headerIndex }: { backend: Backend; headerIndex: n
   );
 
   return (
-    <FullHeightScrollView
-      modal
+    <FormPage
+      title={isNew ? t('backends.headers.add.title') : t('backends.headers.edit.title')}
       avoidKeyboard
-      floatingChildren={
+      actions={
         <PageActions
           primaryKind="commit"
           primary={{
@@ -99,79 +98,76 @@ function HeaderForm({ backend, headerIndex }: { backend: Backend; headerIndex: n
         />
       }
     >
-      <Stack.Screen options={{ title: isNew ? t('backends.headers.add.title') : t('backends.headers.edit.title') }} />
-      <Form>
-        <View style={{ gap: spacing[2] }}>
-          <SegmentedGroup>
+      <View style={{ gap: spacing[2] }}>
+        <SegmentedGroup>
+          <SegmentedListTextInput
+            label={t('backends.header_name.label')}
+            value={name}
+            onChangeText={setName}
+            autoFocus={isNew}
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+        </SegmentedGroup>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          {commonHeaderNames.map((suggestion) => (
+            <Chip
+              key={suggestion}
+              showSelectedCheck={false}
+              selected={name.trim().toLowerCase() === suggestion.toLowerCase()}
+              onPress={() => setName(suggestion)}
+            >
+              {suggestion}
+            </Chip>
+          ))}
+        </View>
+      </View>
+      {takesBasicAuth(name) && (
+        <SegmentedPicker
+          value={scheme}
+          onChange={setScheme}
+          options={[
+            { value: 'basic', label: t('backends.header_scheme.basic') },
+            { value: 'raw', label: t('backends.header_scheme.raw') },
+          ]}
+        />
+      )}
+      <SegmentedGroup>
+        {isBasic ? (
+          [
             <SegmentedListTextInput
-              label={t('backends.header_name.label')}
-              value={name}
-              onChangeText={setName}
-              autoFocus={isNew}
+              key="username"
+              label={t('backends.basic_auth.username.label')}
+              value={username}
+              onChangeText={setUsername}
               autoCorrect={false}
               autoCapitalize="none"
-            />
-          </SegmentedGroup>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-            {commonHeaderNames.map((suggestion) => (
-              <Chip
-                key={suggestion}
-                showSelectedCheck={false}
-                selected={name.trim().toLowerCase() === suggestion.toLowerCase()}
-                onPress={() => setName(suggestion)}
-              >
-                {suggestion}
-              </Chip>
-            ))}
-          </View>
-        </View>
-        {takesBasicAuth(name) && (
-          <SegmentedPicker
-            value={scheme}
-            onChange={setScheme}
-            options={[
-              { value: 'basic', label: t('backends.header_scheme.basic') },
-              { value: 'raw', label: t('backends.header_scheme.raw') },
-            ]}
+              textContentType="username"
+            />,
+            <SegmentedListTextInput
+              key="password"
+              label={t('backends.basic_auth.password.label')}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!revealed}
+              autoCorrect={false}
+              autoCapitalize="none"
+              textContentType="password"
+              trailing={revealButton}
+            />,
+          ]
+        ) : (
+          <SegmentedListTextInput
+            label={t('backends.header_value.label')}
+            value={value}
+            onChangeText={setValue}
+            secureTextEntry={isSecretHeader(name) && !revealed}
+            autoCorrect={false}
+            autoCapitalize="none"
+            trailing={isSecretHeader(name) ? revealButton : undefined}
           />
         )}
-        <SegmentedGroup>
-          {isBasic ? (
-            [
-              <SegmentedListTextInput
-                key="username"
-                label={t('backends.basic_auth.username.label')}
-                value={username}
-                onChangeText={setUsername}
-                autoCorrect={false}
-                autoCapitalize="none"
-                textContentType="username"
-              />,
-              <SegmentedListTextInput
-                key="password"
-                label={t('backends.basic_auth.password.label')}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!revealed}
-                autoCorrect={false}
-                autoCapitalize="none"
-                textContentType="password"
-                trailing={revealButton}
-              />,
-            ]
-          ) : (
-            <SegmentedListTextInput
-              label={t('backends.header_value.label')}
-              value={value}
-              onChangeText={setValue}
-              secureTextEntry={isSecretHeader(name) && !revealed}
-              autoCorrect={false}
-              autoCapitalize="none"
-              trailing={isSecretHeader(name) ? revealButton : undefined}
-            />
-          )}
-        </SegmentedGroup>
-      </Form>
-    </FullHeightScrollView>
+      </SegmentedGroup>
+    </FormPage>
   );
 }

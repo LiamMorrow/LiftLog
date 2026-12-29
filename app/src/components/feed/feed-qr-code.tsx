@@ -10,7 +10,7 @@ import { getFeedShareUrl, selectFeedIdentityRemote } from '@/store/feed';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { useTranslate } from '@tolgee/react';
 import { Href, Stack } from 'expo-router';
-import { Image, useWindowDimensions, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 const MAX_DISPLAY_WIDTH = 420;
@@ -23,7 +23,6 @@ export function FeedQrCode() {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const { colors } = useAppTheme();
-  const { width } = useWindowDimensions();
   const identityRemote = useAppSelector(selectFeedIdentityRemote);
   const identity = identityRemote.unwrapOr(undefined);
   const link = identity && getFeedShareUrl(identity);
@@ -36,7 +35,6 @@ export function FeedQrCode() {
       caption: t('feed.qr.caption'),
       themeColor: colors.primary,
     });
-  const displayWidth = Math.min(width - spacing.pageHorizontalMargin * 2, MAX_DISPLAY_WIDTH);
   const createAccount = () => <CreateFeedAccountCard />;
 
   return (
@@ -58,7 +56,7 @@ export function FeedQrCode() {
       }
     >
       <Stack.Screen options={{ title: t('feed.qr.title') }} />
-      <View style={{ alignItems: 'center', padding: spacing.pageHorizontalMargin }}>
+      <View style={{ alignItems: 'center', paddingTop: spacing[4] }}>
         <Remote
           value={identityRemote}
           notAsked={createAccount}
@@ -70,8 +68,9 @@ export function FeedQrCode() {
                 testID="feed-qr-code"
                 source={{ uri: `data:image/png;base64,${image.encodeToBase64()}` }}
                 style={{
-                  width: displayWidth,
-                  height: (displayWidth * image.height()) / image.width(),
+                  width: '100%',
+                  maxWidth: MAX_DISPLAY_WIDTH,
+                  aspectRatio: image.width() / image.height(),
                   borderRadius: spacing[6],
                 }}
               />

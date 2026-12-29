@@ -3,6 +3,7 @@ import { AiChatServiceV2 } from '@/services/ai-chat-service-v2';
 import { HubConnectionFactory } from '@liftlog/sync/api/hub-connection-factory';
 import { RootState } from '@/store';
 import { HubConnection, HubConnectionState } from '@microsoft/signalr';
+import { TolgeeInstance } from '@tolgee/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native-purchases', () => ({ default: { syncPurchases: () => Promise.resolve() } }));
@@ -47,7 +48,9 @@ beforeEach(() => {
     connections.push(connection);
     return connection as unknown as HubConnection;
   });
-  service = new AiChatServiceV2({ create } as unknown as HubConnectionFactory, () => state);
+  service = new AiChatServiceV2({ create } as unknown as HubConnectionFactory, () => state, {
+    t: (key: string) => key,
+  } as unknown as TolgeeInstance);
 });
 
 const connection = (index: number) => connections[index]!;
@@ -86,6 +89,19 @@ describe('AiChatServiceV2', () => {
 
     expect(create).toHaveBeenCalledTimes(2);
     expect(create.mock.calls[1]![0]).toMatchObject({ url: 'https://moved.example.com' });
+  });
+
+  it('answers with an error message when the server fails', async () => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    await sendMessage('hello');
+    connection(0).invoke.mockRejectedValueOnce(new Error('The server failed'));
+
+    const responses = [];
+    for await (const response of service.sendMessage('again')) {
+      responses.push(response);
+    }
+
+    expect(responses).toEqual([{ type: 'messageResponse', message: 'ai.failed_to_respond.message' }]);
   });
 
   it('restarts on the server it is already connected to', async () => {

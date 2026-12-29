@@ -25,7 +25,7 @@ export const ActivityDayCell = memo(function ActivityDayCell({ cell, isSelected,
   const { background, foreground } = levelColor(cell.level, colors);
   const isEmpty = cell.level === 0;
   const outlineToday = cell.isToday && isEmpty;
-  const emptyBackground = cell.isFuture ? 'transparent' : colors.surfaceContainer;
+  const emptyBackground = cell.isFuture ? 'transparent' : colors.cardBackground;
   const emptyForeground = cell.isFuture ? colors.outline : colors.onSurfaceVariant;
 
   return (

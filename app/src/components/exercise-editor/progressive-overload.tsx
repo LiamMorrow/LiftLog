@@ -35,7 +35,7 @@ import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
 import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import Form from '@/components/foundation/form';
+import { FormPage } from '@/components/layout/form-page';
 import { useRouteEditor } from '@/hooks/useRouteEditor';
 import { Stack } from 'expo-router';
 
@@ -207,64 +207,61 @@ export function ProgressionRuleEditor(props: {
   const canMoveDown = index < rules.length - 1;
 
   return (
-    <FullHeightScrollView modal avoidKeyboard>
-      <Stack.Screen
-        options={{
-          title:
-            t('exercise.progression.rule.title', { position: index + 1 }) +
-            (neverRuns ? ` · ${t('exercise.progression.rule.never_runs.label')}` : ''),
-        }}
+    <FormPage
+      avoidKeyboard
+      title={
+        t('exercise.progression.rule.title', { position: index + 1 }) +
+        (neverRuns ? ` · ${t('exercise.progression.rule.never_runs.label')}` : '')
+      }
+    >
+      <RuleEditor
+        rule={rule}
+        canMoveLoad={canMoveLoad}
+        hasLaterRule={canMoveDown}
+        defaultCeiling={defaultCeilingFor(exercise)}
+        onChange={(next) => update(rules.map((existing, i) => (i === index ? next : existing)))}
       />
-      <Form>
-        <RuleEditor
-          rule={rule}
-          canMoveLoad={canMoveLoad}
-          hasLaterRule={canMoveDown}
-          defaultCeiling={defaultCeilingFor(exercise)}
-          onChange={(next) => update(rules.map((existing, i) => (i === index ? next : existing)))}
-        />
-        {deadFrom === index + 1 && (
-          <AppText variant="bodySmall" style={{ color: colors.error }}>
-            {rule.axis === 'load'
-              ? t('exercise.progression.blocks_later.load.body')
-              : t('exercise.progression.blocks_later.reps.body')}
-          </AppText>
-        )}
-        <SegmentedGroup>
-          {[
-            ...(rules.length > 1
-              ? [
-                  <SegmentListFormElement
-                    key="up"
-                    label={t('exercise.progression.rule.move_up.label')}
-                    icon={ArrowUpwardIcon}
-                    systemImage="arrow.up"
-                    style={canMoveUp ? undefined : { opacity: 0.5 }}
-                    onPress={canMoveUp ? () => swapWith(index - 1) : undefined}
-                  />,
-                  <SegmentListFormElement
-                    key="down"
-                    label={t('exercise.progression.rule.move_down.label')}
-                    icon={ArrowDownwardIcon}
-                    systemImage="arrow.down"
-                    style={canMoveDown ? undefined : { opacity: 0.5 }}
-                    onPress={canMoveDown ? () => swapWith(index + 1) : undefined}
-                  />,
-                ]
-              : []),
-            <SegmentListFormElement
-              key="remove"
-              testID={`progression-remove-${index}`}
-              label={t('generic.remove.button')}
-              icon={DeleteIcon}
-              systemImage="trash"
-              destructive
-              onPress={remove}
-            />,
-          ]}
-        </SegmentedGroup>
-      </Form>
-    </FullHeightScrollView>
+      {deadFrom === index + 1 && (
+        <AppText variant="bodySmall" style={{ color: colors.error }}>
+          {rule.axis === 'load'
+            ? t('exercise.progression.blocks_later.load.body')
+            : t('exercise.progression.blocks_later.reps.body')}
+        </AppText>
+      )}
+      <SegmentedGroup>
+        {[
+          ...(rules.length > 1
+            ? [
+                <SegmentListFormElement
+                  key="up"
+                  label={t('exercise.progression.rule.move_up.label')}
+                  icon={ArrowUpwardIcon}
+                  systemImage="arrow.up"
+                  style={canMoveUp ? undefined : { opacity: 0.5 }}
+                  onPress={canMoveUp ? () => swapWith(index - 1) : undefined}
+                />,
+                <SegmentListFormElement
+                  key="down"
+                  label={t('exercise.progression.rule.move_down.label')}
+                  icon={ArrowDownwardIcon}
+                  systemImage="arrow.down"
+                  style={canMoveDown ? undefined : { opacity: 0.5 }}
+                  onPress={canMoveDown ? () => swapWith(index + 1) : undefined}
+                />,
+              ]
+            : []),
+          <SegmentListFormElement
+            key="remove"
+            testID={`progression-remove-${index}`}
+            label={t('generic.remove.button')}
+            icon={DeleteIcon}
+            systemImage="trash"
+            destructive
+            onPress={remove}
+          />,
+        ]}
+      </SegmentedGroup>
+    </FormPage>
   );
 }
 
@@ -418,9 +415,9 @@ export function ProgressionExample(props: { exercise: WeightedExerciseBlueprint 
   );
 
   return (
-    <FullHeightScrollView modal>
+    <FullHeightScrollView>
       <Stack.Screen options={{ title: t('exercise.progressive_overload.example.label') }} />
-      <View style={{ gap: spacing[4], alignItems: 'center', paddingHorizontal: spacing.pageHorizontalMargin }}>
+      <View style={{ gap: spacing[4], alignItems: 'center' }}>
         {rungs.map((rung, index) => (
           <View key={index} style={{ gap: spacing[4], alignItems: 'center' }}>
             {index > 0 && <NativeIcon icon={ArrowDownwardIcon} systemImage="arrow.down" size={24} />}

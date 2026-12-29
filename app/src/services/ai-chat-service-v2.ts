@@ -8,6 +8,7 @@ import { selectBackendForFeature } from '@/store/backends';
 import { ResolvedBackendForFeature } from '@liftlog/models/backend';
 import { RootState } from '@/store';
 import Purchases from 'react-native-purchases';
+import { TolgeeInstance } from '@tolgee/react';
 import { selectPreferredWeightUnit } from '@/store/settings';
 
 /** A connection belongs to the address and headers it was opened with; either changing needs a new one. */
@@ -23,6 +24,7 @@ export class AiChatServiceV2 {
   constructor(
     private hubConnectionFactory: HubConnectionFactory,
     private getState: () => RootState,
+    private tolgee: TolgeeInstance,
   ) {}
 
   async *introduce(): AsyncIterableIterator<AiChatResponseV2> {
@@ -33,17 +35,12 @@ export class AiChatServiceV2 {
       };
       return;
     }
-    const subject = await this.setupResponseListening();
-    void this.connection
-      ?.invoke(
-        'Introduce',
-        Intl.DateTimeFormat().resolvedOptions().locale,
-        aiPlanMigrations.latestVersion,
-        preferredWeightUnit,
-      )
-      .finally(() => subject.end());
-    yield* subject;
-    this.connection?.off('ReceiveMessage');
+    yield* this.streamResponse(
+      'Introduce',
+      Intl.DateTimeFormat().resolvedOptions().locale,
+      aiPlanMigrations.latestVersion,
+      preferredWeightUnit,
+    );
   }
 
   async *sendMessage(message: string): AsyncIterableIterator<AiChatResponseV2> {
@@ -53,10 +50,7 @@ export class AiChatServiceV2 {
       };
       return;
     }
-    const subject = await this.setupResponseListening();
-    void this.connection?.invoke('SendMessage', message, aiPlanMigrations.latestVersion).finally(() => subject.end());
-    yield* subject;
-    this.connection?.off('ReceiveMessage');
+    yield* this.streamResponse('SendMessage', message, aiPlanMigrations.latestVersion);
   }
 
   async stopInProgress() {
@@ -86,13 +80,29 @@ export class AiChatServiceV2 {
     return selectBackendForFeature(this.getState(), 'aiPlanner')?.requiresPro ?? true;
   }
 
+  private async *streamResponse(method: string, ...args: unknown[]): AsyncIterableIterator<AiChatResponseV2> {
+    const subject = await this.setupResponseListening();
+    void this.connection
+      ?.invoke(method, ...args)
+      .catch((e) => {
+        console.error(e);
+        subject.pushValue({
+          type: 'messageResponse',
+          message: this.tolgee.t('ai.failed_to_respond.message'),
+        });
+      })
+      .finally(() => subject.end());
+    yield* subject;
+    this.connection?.off('ReceiveMessage');
+  }
+
   private async setupResponseListening() {
     const subject = new AsyncIterableSubject<AiChatResponseV2>();
     const backend = selectBackendForFeature(this.getState(), 'aiPlanner');
     if (!backend) {
       subject.pushValue({
         type: 'messageResponse',
-        message: 'No backend is configured for the AI planner.',
+        message: this.tolgee.t('ai.no_backend.message'),
       });
       subject.end();
       return subject;
@@ -129,7 +139,7 @@ export class AiChatServiceV2 {
     if (!this.connection) {
       subject.pushValue({
         type: 'messageResponse',
-        message: 'Failed to connect to server. Please refresh and try again with a strong internet connection',
+        message: this.tolgee.t('ai.failed_to_connect.message'),
       });
       subject.end();
       return subject;

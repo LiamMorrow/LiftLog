@@ -30,7 +30,7 @@ export function PillTextField({ leading, trailing, maxLines = 6, style, ...props
           paddingLeft: leading ? spacing[4] : spacing[5],
           paddingRight: trailing ? spacing[1] : spacing[5],
           borderRadius: pillTextFieldHeight / 2,
-          backgroundColor: colors.surfaceContainerHigh,
+          backgroundColor: colors.cardBackground,
         },
         style,
       ]}

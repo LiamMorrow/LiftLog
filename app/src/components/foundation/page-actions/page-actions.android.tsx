@@ -1,4 +1,4 @@
-import { spacing } from '@/hooks/useAppTheme';
+import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { PageAction, PageActionsProps } from './page-actions-props';
 import {
   Box,
@@ -25,6 +25,7 @@ export function PageActions({
   primaryExpanded = true,
   accessory,
 }: PageActionsProps) {
+  const { colors } = useAppTheme();
   const label = (action: PageAction, iconSize: number) => (
     <Row horizontalArrangement={{ spacedBy: spacing[2] }} verticalAlignment="center">
       <Box modifiers={[size(iconSize, iconSize)]}>
@@ -46,7 +47,7 @@ export function PageActions({
   );
 
   const surfaceActions = secondary.length ? (
-    <HorizontalFloatingToolbar variant="standard">
+    <HorizontalFloatingToolbar variant="standard" colors={{ toolbarContainerColor: colors.surfaceContainerHighest }}>
       <HorizontalFloatingToolbar.FloatingActionButton onPress={() => (primary.disabled ? 0 : primary.onPress())}>
         {primaryIcon}
       </HorizontalFloatingToolbar.FloatingActionButton>
@@ -71,7 +72,7 @@ export function PageActions({
         alignItems: 'flex-end',
         gap: spacing[2],
         paddingHorizontal: spacing.pageHorizontalMargin,
-        paddingBottom: spacing[3],
+        paddingBottom: spacing[4],
       }}
     >
       <FloatingHost matchContents>

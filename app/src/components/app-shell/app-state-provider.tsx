@@ -52,7 +52,7 @@ function StuckScreen({ loadingText }: { loadingText: string }) {
     <View
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+        { backgroundColor: colors.pageBackground, alignItems: 'center', justifyContent: 'center' },
       ]}
     >
       <View>

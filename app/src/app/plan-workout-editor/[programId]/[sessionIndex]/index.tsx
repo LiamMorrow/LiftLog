@@ -1,7 +1,6 @@
 import { useConfirm } from '@/hooks/useConfirm';
 import EmptyInfo from '@/components/foundation/empty-info';
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import Form from '@/components/foundation/form';
+import { FormPage } from '@/components/layout/form-page';
 import { PageActions } from '@/components/foundation/page-actions';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { SegmentedGroup, SegmentedListItem } from '@/components/foundation/segmented-list';
@@ -71,7 +70,7 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
     updateSession((s) =>
       s.withAddedExercise(
         WeightedExerciseBlueprint.empty().with({
-          name: `Exercise ${session.exercises.length + 1}`,
+          name: t('plan.exercise_default_name.label', { number: session.exercises.length + 1 }),
           repsConfig: { type: 'fixed', reps: 10 },
           sets: 3,
           link: '',
@@ -104,7 +103,7 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
     );
   };
 
-  const floatingBottomContainer = reordering ? undefined : (
+  const addExerciseAction = reordering ? undefined : (
     <PageActions
       primary={{
         label: t('exercise.add.title'),
@@ -115,105 +114,102 @@ function SessionEditor({ session, location }: { session: SessionBlueprint; locat
     />
   );
   return (
-    <FullHeightScrollView floatingChildren={floatingBottomContainer} modal>
-      <Stack.Screen options={{ title: session.name }} />
+    <FormPage title={session.name} actions={addExerciseAction}>
       <Stack.Toolbar placement="right">{reorderToolbarItem}</Stack.Toolbar>
-      <Form>
-        <SegmentedGroup>
-          <SegmentedListTextInput
-            label={t('generic.name.label')}
-            value={session.name}
-            onChangeText={(name) => updateSession((s) => s.withName(name))}
-            selectTextOnFocus
-          />
-          <SegmentedListTextInput
-            label={t('generic.notes.label')}
-            value={session.notes}
-            onChangeText={(notes) => updateSession((s) => s.withNotes(notes))}
-            multiline
-          />
-        </SegmentedGroup>
+      <SegmentedGroup>
+        <SegmentedListTextInput
+          label={t('generic.name.label')}
+          value={session.name}
+          onChangeText={(name) => updateSession((s) => s.withName(name))}
+          selectTextOnFocus
+        />
+        <SegmentedListTextInput
+          label={t('generic.notes.label')}
+          value={session.notes}
+          onChangeText={(notes) => updateSession((s) => s.withNotes(notes))}
+          multiline
+        />
+      </SegmentedGroup>
 
-        <TitledSection
-          title={t('exercise.exercises.title')}
-          trailing={
-            session.exercises.length
-              ? t(session.exercises.length === 1 ? 'plan.summary.exercise' : 'plan.summary.exercises', {
-                  count: session.exercises.length,
-                })
-              : undefined
-          }
-        >
-          {session.exercises.length ? (
-            <View style={{ gap: reordering ? 0 : spacing[0.5] }}>
-              {groups.map((group) => (
-                <Fragment key={group.members[0]!.index}>
-                  {seamAbove(group.members[0]!.index)}
-                  <View style={{ gap: reordering ? 0 : spacing[0.5] }}>
-                    {group.isSuperset ? (
-                      <View
-                        style={{
-                          position: 'absolute',
-                          left: -(spacing.pageHorizontalMargin + spacing[1]) / 2,
-                          top: spacing[3],
-                          bottom: spacing[3],
-                          width: spacing[1],
-                          borderRadius: spacing[0.5],
-                          backgroundColor: colors.tertiary,
-                        }}
-                      />
-                    ) : undefined}
-                    {group.members.map(({ index, label }, memberIndex) => {
-                      const blueprint = session.exercises[index]!;
-                      return (
-                        <Fragment key={index}>
-                          {memberIndex > 0 ? seamAbove(index) : undefined}
-                          <SegmentedListItem
-                            isFirst={reordering ? memberIndex === 0 : index === 0}
-                            isLast={reordering ? memberIndex === group.members.length - 1 : index === lastIndex}
-                          >
-                            <ExerciseBlueprintRow
-                              blueprint={blueprint}
-                              supersetLabel={label}
-                              reordering={reordering}
-                              canMoveUp={index > 0}
-                              canMoveDown={index < lastIndex}
-                              onEdit={() => openExerciseEditor(index)}
-                              onMoveUp={() => updateSession((s) => s.withExerciseMovedUp(blueprint))}
-                              onMoveDown={() => updateSession((s) => s.withExerciseMovedDown(blueprint))}
-                              onRemove={() =>
-                                confirm({
-                                  title: t('exercise.remove.confirm.title'),
-                                  message: t('exercise.remove_from_workout.confirm.body', {
-                                    exercise: blueprint.name,
-                                    session: session.name,
-                                  }),
-                                  okText: t('generic.remove.button'),
-                                  destructive: true,
-                                  onOk: () => updateSession((s) => s.withoutExercise(blueprint)),
-                                })
-                              }
-                              onCopyTo={() => push(getCopyExerciseHref({ ...location, exerciseIndex: index }))}
-                            />
-                          </SegmentedListItem>
-                        </Fragment>
-                      );
-                    })}
-                  </View>
-                </Fragment>
-              ))}
+      <TitledSection
+        title={t('exercise.exercises.title')}
+        trailing={
+          session.exercises.length
+            ? t(session.exercises.length === 1 ? 'plan.summary.exercise' : 'plan.summary.exercises', {
+                count: session.exercises.length,
+              })
+            : undefined
+        }
+      >
+        {session.exercises.length ? (
+          <View style={{ gap: reordering ? 0 : spacing[0.5] }}>
+            {groups.map((group) => (
+              <Fragment key={group.members[0]!.index}>
+                {seamAbove(group.members[0]!.index)}
+                <View style={{ gap: reordering ? 0 : spacing[0.5] }}>
+                  {group.isSuperset ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: -(spacing.pageHorizontalMargin + spacing[1]) / 2,
+                        top: spacing[3],
+                        bottom: spacing[3],
+                        width: spacing[1],
+                        borderRadius: spacing[0.5],
+                        backgroundColor: colors.tertiary,
+                      }}
+                    />
+                  ) : undefined}
+                  {group.members.map(({ index, label }, memberIndex) => {
+                    const blueprint = session.exercises[index]!;
+                    return (
+                      <Fragment key={index}>
+                        {memberIndex > 0 ? seamAbove(index) : undefined}
+                        <SegmentedListItem
+                          isFirst={reordering ? memberIndex === 0 : index === 0}
+                          isLast={reordering ? memberIndex === group.members.length - 1 : index === lastIndex}
+                        >
+                          <ExerciseBlueprintRow
+                            blueprint={blueprint}
+                            supersetLabel={label}
+                            reordering={reordering}
+                            canMoveUp={index > 0}
+                            canMoveDown={index < lastIndex}
+                            onEdit={() => openExerciseEditor(index)}
+                            onMoveUp={() => updateSession((s) => s.withExerciseMovedUp(blueprint))}
+                            onMoveDown={() => updateSession((s) => s.withExerciseMovedDown(blueprint))}
+                            onRemove={() =>
+                              confirm({
+                                title: t('exercise.remove.confirm.title'),
+                                message: t('exercise.remove_from_workout.confirm.body', {
+                                  exercise: blueprint.name,
+                                  session: session.name,
+                                }),
+                                okText: t('generic.remove.button'),
+                                destructive: true,
+                                onOk: () => updateSession((s) => s.withoutExercise(blueprint)),
+                              })
+                            }
+                            onCopyTo={() => push(getCopyExerciseHref({ ...location, exerciseIndex: index }))}
+                          />
+                        </SegmentedListItem>
+                      </Fragment>
+                    );
+                  })}
+                </View>
+              </Fragment>
+            ))}
+          </View>
+        ) : (
+          <SegmentedListItem isFirst isLast>
+            <View style={{ padding: spacing[4] }}>
+              <EmptyInfo>
+                <T keyName="exercise.no_exercises_added.message" />
+              </EmptyInfo>
             </View>
-          ) : (
-            <SegmentedListItem isFirst isLast>
-              <View style={{ padding: spacing[4] }}>
-                <EmptyInfo>
-                  <T keyName="exercise.no_exercises_added.message" />
-                </EmptyInfo>
-              </View>
-            </SegmentedListItem>
-          )}
-        </TitledSection>
-      </Form>
-    </FullHeightScrollView>
+          </SegmentedListItem>
+        )}
+      </TitledSection>
+    </FormPage>
   );
 }

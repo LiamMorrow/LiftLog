@@ -69,7 +69,7 @@ export function RepsSegment(props: {
           height: props.compact ? spacing[6] : spacing[8],
           paddingHorizontal: props.onPress ? 0 : spacing[1],
           overflow: 'hidden',
-          backgroundColor: set.isDone ? colors.primary : colors.surface,
+          backgroundColor: set.isDone ? colors.primary : colors.tileBackground,
         },
         props.style,
       ]}

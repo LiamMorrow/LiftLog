@@ -1,7 +1,7 @@
 import AssignmentTurnedInIcon from '@expo/material-symbols/assignment_turned_in.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
 import HistoryIcon from '@expo/material-symbols/history.xml';
-import NotesIcon from '@expo/material-symbols/notes.xml';
+import NotesIcon from '@expo/material-symbols/sticky_note_2.xml';
 import VisibilityIcon from '@expo/material-symbols/visibility.xml';
 import { RootState, useAppSelector } from '@/store';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
 import { useDispatch } from 'react-redux';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 
@@ -23,10 +23,7 @@ export default function WorkoutConfigurationPage() {
   const dispatch = useDispatch();
 
   return (
-    <SettingsPage
-      title={t('settings.workout_configuration.title')}
-      caption={t('settings.workout_configuration.subtitle')}
-    >
+    <FormPage title={t('settings.workout_configuration.title')} caption={t('settings.workout_configuration.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           label={t('workout.notes_expanded_by_default.label')}
@@ -74,6 +71,6 @@ export default function WorkoutConfigurationPage() {
           onValueChange={(value) => dispatch(setShowPostWorkoutSummary(value))}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

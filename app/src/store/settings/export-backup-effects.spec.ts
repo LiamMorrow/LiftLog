@@ -12,7 +12,7 @@ import { gunzipSync } from 'zlib';
 function makeFileExportService(): MockedObject<FileExportService> {
   return {
     exportBytes: vi.fn().mockResolvedValue(undefined),
-  };
+  } as unknown as MockedObject<FileExportService>;
 }
 
 describe('addExportBackupEffects', () => {

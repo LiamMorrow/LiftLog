@@ -23,7 +23,7 @@ appId: com.limajuice.liftlog
     direction: DOWN
 - tapOn:
     id: 'exercise-type'
-- tapOn: 'Cardio/Time'
+- tapOn: 'Cardio/time'
 - back
 
 # The plan says which metrics the set tracks, so its tiles are there before anything is entered.

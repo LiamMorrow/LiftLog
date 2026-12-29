@@ -17,6 +17,7 @@ import { ApiError } from '@liftlog/sync/api/api-error';
 import type { FeedHubLease } from '@/services/feed-hub-service';
 import { LiveFrameResponse } from '@liftlog/models/feed-api-models';
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { TranslationKey } from '@tolgee/react';
 
 type FeedState = {
   isHydrated: boolean;
@@ -275,7 +276,7 @@ export const encryptAndShare = createAction<{
 export const fetchSharedItem = createAction<{ id: string; key: AesKey }>('fetchSharedItem');
 
 export const feedApiError = createAction<{
-  message: string;
+  messageKey: TranslationKey;
   error: ApiError;
   action: PayloadAction<FeedAction>;
 }>('feedApiError');

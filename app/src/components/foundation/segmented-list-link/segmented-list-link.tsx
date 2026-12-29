@@ -13,6 +13,7 @@ export function SegmentedListLink(props: {
   icon?: NativeIconProps['icon'];
   systemImage?: NativeIconProps['systemImage'];
   onPress: () => void;
+  isSelected?: boolean;
   testID?: string;
 }) {
   const { colors } = useAppTheme();
@@ -24,6 +25,7 @@ export function SegmentedListLink(props: {
       icon={props.icon}
       systemImage={props.systemImage}
       onPress={props.onPress}
+      isSelected={props.isSelected}
       right={
         <View style={styles.right}>
           {props.value ? (

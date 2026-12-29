@@ -1,4 +1,4 @@
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { importPlanFromPicker } from '@/store/program';
 import { useTranslate } from '@tolgee/react';
 import { useDispatch } from 'react-redux';
@@ -10,7 +10,7 @@ export default function ImportPlanInfoPage() {
   const dispatch = useDispatch();
 
   return (
-    <SettingsPage
+    <FormPage
       title={t('plan.import.title')}
       caption={t('plan.import.explanation')}
       docs="PlanFileFormat.md"

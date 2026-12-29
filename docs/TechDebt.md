@@ -28,18 +28,6 @@ the workaround is safe.
 - **Remove when:** The app uses a Drizzle version that has a `node:sqlite` driver.
 - **Verify:** Run `npm run cli -- sync` and `npm run cli -- get workouts` on a paired computer.
 
-## Opaque headers are tinted with `headerStyle` instead of `headerBackground`
-
-- **Where:** `app/src/components/layout/stack-with-header.tsx`.
-- **Why:** A `headerBackground` makes expo-router mark the header translucent. After a covered screen is rebuilt
-  during a rotation on Android, react-native-screens and expo-router disagree about the header offset and the
-  content ends up a header shorter than the screen. Tinting natively loses the colour fade on scroll.
-- **Remove when:** Unknown. The cause is likely the same covered-screen state bug fixed in react-native-screens 4.29.0
-  ([software-mansion/react-native-screens#4760](https://github.com/software-mansion/react-native-screens/pull/4760)),
-  but the link has not been confirmed.
-- **Verify:** On Android, push a screen over Home, rotate to landscape and back, go back. The Home scroll view
-  should reach the bottom of the screen.
-
 ## expo-splash-screen keeps the Android splash up on every launch
 
 - **Where:** `app/patches/expo-splash-screen+58.0.12.patch` resets `keepSplashScreenOnScreen` in

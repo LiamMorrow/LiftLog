@@ -9,12 +9,14 @@ function renderCaption(caption: string): string {
 
 interface PageOptions {
   device: Device;
+  screenshot: string;
   caption: string;
   captureUrl: string;
   fontStylesheetUrls: string[];
 }
 
-export function renderPage({ device, caption, captureUrl, fontStylesheetUrls }: PageOptions): string {
+export function renderPage({ device, screenshot, caption, captureUrl, fontStylesheetUrls }: PageOptions): string {
+  const appWidth = device.app.widthByScreenshot?.[screenshot] ?? device.app.width;
   return `<!doctype html>
 <html>
   <head>
@@ -28,7 +30,7 @@ export function renderPage({ device, caption, captureUrl, fontStylesheetUrls }: 
         margin: 0;
         height: ${device.canvas.height}px;
         overflow: hidden;
-        background: linear-gradient(#d3e2c8, #aac79c);
+        background: #f3e8d3;
       }
       h1 {
         position: absolute;
@@ -45,12 +47,12 @@ export function renderPage({ device, caption, captureUrl, fontStylesheetUrls }: 
       img {
         position: absolute;
         top: ${device.app.top}px;
-        width: ${device.app.width}px;
+        width: ${appWidth}px;
         border-radius: ${device.app.cornerRadius}px;
         box-shadow:
-          0 0.2vw 0.5vw rgb(20 55 20 / 0.1),
-          0 1.4vw 2.8vw rgb(20 55 20 / 0.16),
-          0 4.2vw 7.4vw rgb(20 55 20 / 0.22);
+          0 0.2vw 0.5vw rgb(0 0 0 / 0.08),
+          0 1.4vw 2.8vw rgb(0 0 0 / 0.12),
+          0 4.2vw 7.4vw rgb(0 0 0 / 0.16);
       }
     </style>
   </head>

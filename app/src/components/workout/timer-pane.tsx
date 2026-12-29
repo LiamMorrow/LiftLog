@@ -1,7 +1,8 @@
 import React, { ReactNode, useEffect } from 'react';
 import { ColorChoice, spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Animated, StyleSheet, useAnimatedValue, View, ViewStyle } from 'react-native';
+import { Animated, StyleSheet, useAnimatedValue, View } from 'react-native';
 import { FloatingPane } from '@/components/foundation/floating-pane';
+import { useIsPinned } from '@/components/layout/pinned-pane';
 import { Reveal } from '@/components/foundation/reveal';
 import { AppText } from '@/components/foundation/app-text';
 import { Jiggler } from '@/components/foundation/jiggler';
@@ -26,25 +27,25 @@ interface TimerPaneProps {
   banner?: ReactNode;
   jiggling?: boolean;
   testID?: string;
-  style?: ViewStyle;
 }
 
 /** The chrome shared by every timer that runs against a target. */
-export function TimerPane({
-  time,
-  status,
-  accent,
-  segments,
-  controls,
-  banner,
-  jiggling,
-  testID,
-  style,
-}: TimerPaneProps) {
+export function TimerPane({ time, status, accent, segments, controls, banner, jiggling, testID }: TimerPaneProps) {
   const { colors } = useAppTheme();
+  const isPinned = useIsPinned();
+  const statusLabel = (
+    <AppText
+      variant="labelMedium"
+      style={{ textTransform: 'uppercase', letterSpacing: 0.8 }}
+      numberOfLines={1}
+      color={accent}
+    >
+      {status}
+    </AppText>
+  );
 
   return (
-    <FloatingPane testID={testID} style={style}>
+    <FloatingPane testID={testID}>
       <Reveal>
         {banner ? (
           <View
@@ -59,29 +60,27 @@ export function TimerPane({
           </View>
         ) : undefined}
       </Reveal>
+      {isPinned ? statusLabel : undefined}
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Jiggler jiggling={!!jiggling}>
-          <AppText variant="headlineLarge" style={{ fontVariant: ['tabular-nums'] }} color={accent}>
+          <AppText
+            variant={isPinned ? 'displaySmall' : 'headlineLarge'}
+            style={{ fontVariant: ['tabular-nums'] }}
+            color={accent}
+          >
             {time}
           </AppText>
         </Jiggler>
-        <AppText
-          variant="labelMedium"
-          style={{
-            marginLeft: spacing[2],
-            textTransform: 'uppercase',
-            letterSpacing: 0.8,
-            marginRight: 'auto',
-          }}
-          numberOfLines={1}
-          color={accent}
-        >
-          {status}
-        </AppText>
+        <View style={{ flexGrow: 1, flexShrink: 1, marginLeft: spacing[2] }}>{isPinned ? undefined : statusLabel}</View>
         {controls}
       </View>
       <View style={{ paddingBottom: spacing[2] }}>
-        <ProgressBar segments={segments} colors={colors} trackColor={colors.outlineVariant} />
+        <ProgressBar
+          segments={segments}
+          colors={colors}
+          trackColor={colors.outlineVariant}
+          gapColor={isPinned ? colors.cardBackground : colors.surfaceContainerHigh}
+        />
       </View>
     </FloatingPane>
   );
@@ -98,13 +97,14 @@ interface ProgressBarProps {
   segments: TimerSegment[];
   colors: ReturnType<typeof useAppTheme>['colors'];
   trackColor: string;
+  gapColor: string;
 }
 
 /**
  * One continuous track. The segments are its colours laid end to end, each sized by its `flex`, and a
  * single curtain hides whatever the combined progress has not yet reached.
  */
-function ProgressBar({ segments, colors, trackColor }: ProgressBarProps) {
+function ProgressBar({ segments, colors, trackColor, gapColor }: ProgressBarProps) {
   const totalFlex = segments.reduce((sum, segment) => sum + segment.flex, 0);
   // Segments fill in order, so the filled length is the flex-weighted sum of their individual progress.
   const progress =
@@ -162,7 +162,7 @@ function ProgressBar({ segments, colors, trackColor }: ProgressBarProps) {
                   bottom: 0,
                   right: 0,
                   width: pipWidth,
-                  backgroundColor: colors.surfaceContainerHigh,
+                  backgroundColor: gapColor,
                 }}
               />
             )}

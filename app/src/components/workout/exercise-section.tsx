@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import { openUrl } from '@/utils/open-url';
 import Menu, { MenuItem } from '@/components/foundation/menu';
 import { useTranslate } from '@tolgee/react';
-import { useConfirm } from '@/hooks/useConfirm';
 import ExerciseNotesDisplay from '@/components/workout/exercise-notes-display';
 import RecordedExerciseNotesEditor from '@/components/workout/recorded-exercise-notes-editor';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
@@ -16,7 +15,7 @@ import { getExerciseHistoryHref } from '@/components/exercises/exercise-history'
 import { Updater } from '@/utils/types';
 import Analytics from '@expo/material-symbols/analytics.xml';
 import Edit from '@expo/material-symbols/edit.xml';
-import Notes from '@expo/material-symbols/notes.xml';
+import StickyNote from '@expo/material-symbols/sticky_note_2.xml';
 import History from '@expo/material-symbols/history.xml';
 import Delete from '@expo/material-symbols/delete.xml';
 import ArrowUpward from '@expo/material-symbols/arrow_upward.xml';
@@ -46,7 +45,6 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
   const { push } = useRouter();
   const { recordedExercise } = props;
   const [notesDialogOpen, setNotesDialogOpen] = useState(false);
-  const confirm = useConfirm();
   const showStats = recordedExercise instanceof RecordedWeightedExercise;
   const showPrevious = () => {
     push(getExerciseHistoryHref(recordedExercise.blueprint), { withAnchor: true });
@@ -73,8 +71,8 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
       {!props.isReadonly ? (
         <NativeIconButton
           testID="exercise-notes-btn"
-          icon={Notes}
-          systemImage="text.alignleft"
+          icon={StickyNote}
+          systemImage="square.and.pencil"
           label={t('generic.notes.label')}
           onPress={() => setNotesDialogOpen(true)}
         />
@@ -121,8 +119,8 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
             : []),
           {
             label: t('generic.notes.label'),
-            icon: Notes,
-            systemImage: 'note.text',
+            icon: StickyNote,
+            systemImage: 'square.and.pencil',
             onPress: () => setNotesDialogOpen(true),
           },
           ...(showStats
@@ -143,14 +141,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
             label: t('generic.remove.button'),
             icon: Delete,
             systemImage: 'trash',
-            onPress: () =>
-              confirm({
-                title: t('exercise.remove.confirm.title'),
-                message: t('exercise.remove.confirm.body'),
-                okText: t('generic.remove.button'),
-                destructive: true,
-                onOk: onRemoveExercise,
-              }),
+            onPress: onRemoveExercise,
           },
           ...(props.recordedExercise.blueprint.link
             ? [
@@ -171,13 +162,14 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
       style={{
         flexDirection: 'column',
         gap: spacing[4],
-        paddingBlock: spacing[4],
-        paddingHorizontal: spacing.pageHorizontalMargin,
+        paddingTop: spacing[2],
+        paddingBottom: spacing[4],
+        paddingHorizontal: spacing[3],
         width: '100%',
       }}
       testID="weighted-exercise"
     >
-      <View>
+      <View style={{ gap: spacing[1] }}>
         <View
           style={{
             flexDirection: 'row',

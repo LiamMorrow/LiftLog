@@ -1,6 +1,6 @@
 import { NativeButton } from '@/components/foundation/native-button';
 import EditIcon from '@expo/material-symbols/edit.xml';
-import { Card } from '@/components/foundation/card';
+import { Card, CardContent } from '@/components/foundation/card';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import ShareIcon from '@expo/material-symbols/share.xml';
 import { AppText } from '@/components/foundation/app-text';
@@ -58,11 +58,11 @@ export function ActivePlanCard({ id }: { id: string }) {
         </>
       }
     >
-      <View style={{ padding: spacing[4], gap: spacing[3] }}>
+      <CardContent style={{ gap: spacing[3] }}>
         <View
           style={{
             alignSelf: 'flex-start',
-            backgroundColor: colors.surface,
+            backgroundColor: colors.tileBackground,
             borderRadius: rounding.roundedRectangleRadius,
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[1],
@@ -81,7 +81,7 @@ export function ActivePlanCard({ id }: { id: string }) {
             {summary}
           </AppText>
         </View>
-      </View>
+      </CardContent>
     </Card>
   );
 }

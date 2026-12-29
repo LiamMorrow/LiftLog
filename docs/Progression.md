@@ -33,7 +33,7 @@ would quietly apply an edit you had just declined.
 
 ## Progressive overload
 
-Found under **Progressive Overload** in the exercise editor. A new exercise has no rules, so it stays
+Found under **Progressive overload** in the exercise editor. A new exercise has no rules, so it stays
 where you leave it until you add one.
 
 **Rules only fire after a successful session** - every set logged, each at or above its target. Miss one

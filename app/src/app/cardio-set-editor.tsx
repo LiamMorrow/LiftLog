@@ -1,13 +1,12 @@
 import DeleteIcon from '@expo/material-symbols/delete.xml';
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import Form from '@/components/foundation/form';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { CardioSetEditor } from '@/components/exercise-editor/cardio-exercise-editor';
 import { CardioExerciseSetBlueprint } from '@liftlog/models/blueprint-models';
 import { CardioExerciseSetBlueprintJSON } from '@liftlog/models/storage/versions/latest';
 import { setCardioSetEdit } from '@/store/app';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -31,23 +30,20 @@ export default function CardioSetEditorPage() {
   };
 
   return (
-    <FullHeightScrollView modal avoidKeyboard>
-      <Stack.Screen options={{ title: t('exercise.set_number.label', { number: setIndex + 1 }) }} />
-      <Form>
-        <CardioSetEditor set={set} updateSet={updateSet} />
-        {params.canRemove === 'true' ? (
-          <SegmentedGroup>
-            <SegmentListFormElement
-              testID="cardio-remove-set"
-              label={t('exercise.cardio_set.remove.button')}
-              icon={DeleteIcon}
-              systemImage="trash"
-              destructive
-              onPress={removeSet}
-            />
-          </SegmentedGroup>
-        ) : undefined}
-      </Form>
-    </FullHeightScrollView>
+    <FormPage title={t('exercise.set_number.label', { number: setIndex + 1 })} avoidKeyboard>
+      <CardioSetEditor set={set} updateSet={updateSet} />
+      {params.canRemove === 'true' ? (
+        <SegmentedGroup>
+          <SegmentListFormElement
+            testID="cardio-remove-set"
+            label={t('exercise.cardio_set.remove.button')}
+            icon={DeleteIcon}
+            systemImage="trash"
+            destructive
+            onPress={removeSet}
+          />
+        </SegmentedGroup>
+      ) : undefined}
+    </FormPage>
   );
 }

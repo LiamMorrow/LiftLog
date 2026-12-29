@@ -7,7 +7,7 @@ import { chromium, type Page } from "playwright";
 import { argv } from "zx";
 import { renderPageWithoutCutout } from "./store-screenshots/cutout-template.ts";
 import { type Device, devices } from "./store-screenshots/devices.ts";
-import { readmeImageSize, renderReadmePage } from "./store-screenshots/readme-template.ts";
+import { getReadmeImageSize, renderReadmePage } from "./store-screenshots/readme-template.ts";
 import { renderPage } from "./store-screenshots/template.ts";
 
 interface CaptionedScreenshot {
@@ -19,7 +19,8 @@ interface CaptionedScreenshot {
 const screenshotWithCutout = "workoutpage";
 
 const readmeDeviceName = "iphone";
-const readmeScreenshots = ["home", "workoutpage", "exercise-stats"];
+const readmeScreenshots = ["home", "workoutpage", "post-workout", "exercise-stats"];
+const readmeImagePath = join(import.meta.dirname, "../assets/readme/screenshots.png");
 
 const deviceName = argv.device as string | undefined;
 const selectedDevices = devices.filter((device) => !deviceName || device.name === deviceName);
@@ -53,7 +54,6 @@ const readmeJobs = selectedDevices
       device,
       screenshot,
       capturePath: join(import.meta.dirname, "screenshots", device.captureFolder, `${screenshot}.png`),
-      outputPath: join(import.meta.dirname, "../assets/readme", `${screenshot}.png`),
     })),
   );
 
@@ -92,9 +92,9 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const job of jobs) {
-    const { device, caption, outputPath } = job;
+    const { device, screenshot, caption, outputPath } = job;
     const captureUrl = await getCaptureUrl(page, job);
-    writeFileSync(pagePath, renderPage({ device, caption, captureUrl, fontStylesheetUrls }));
+    writeFileSync(pagePath, renderPage({ device, screenshot, caption, captureUrl, fontStylesheetUrls }));
     await page.setViewportSize(device.canvas);
     await page.goto(pathToFileURL(pagePath).href);
     await page.evaluate("document.fonts.ready");
@@ -102,14 +102,15 @@ try {
     await page.screenshot({ path: outputPath });
     console.log(`Rendered ${outputPath}`);
   }
-  for (const job of readmeJobs) {
-    const { outputPath } = job;
-    writeFileSync(pagePath, renderReadmePage(await getCaptureUrl(page, job)));
-    await page.setViewportSize(readmeImageSize);
+  if (readmeJobs.length > 0) {
+    const captureUrls: string[] = [];
+    for (const job of readmeJobs) captureUrls.push(await getCaptureUrl(page, job));
+    writeFileSync(pagePath, renderReadmePage(captureUrls));
+    await page.setViewportSize(getReadmeImageSize(captureUrls.length));
     await page.goto(pathToFileURL(pagePath).href);
-    mkdirSync(join(outputPath, ".."), { recursive: true });
-    await page.screenshot({ path: outputPath, omitBackground: true });
-    console.log(`Rendered ${outputPath}`);
+    mkdirSync(join(readmeImagePath, ".."), { recursive: true });
+    await page.screenshot({ path: readmeImagePath, omitBackground: true });
+    console.log(`Rendered ${readmeImagePath}`);
   }
 } finally {
   await browser.close();

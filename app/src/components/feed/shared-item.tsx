@@ -1,12 +1,11 @@
-import CardList from '@/components/foundation/card-list';
-import { CardContent } from '@/components/foundation/card';
+import { CardGrid } from '@/components/foundation/card-grid';
 import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
 import SplitCardControl from '@/components/foundation/split-card-control';
+import { TitledSection } from '@/components/foundation/titled-section';
 import { PageActions } from '@/components/foundation/page-actions';
 import AssignmentAddIcon from '@expo/material-symbols/assignment_add.xml';
 import PlayCircleIcon from '@expo/material-symbols/play_circle.xml';
-import { spacing } from '@/hooks/useAppTheme';
 import { SharedItem, SharedProgramBlueprint, SharedSession } from '@liftlog/models/feed-models';
 import { addProgramSession, savePlan } from '@/store/program';
 import { showSnackbar } from '@/store/app';
@@ -28,6 +27,7 @@ interface SharedItemProps {
 }
 
 function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgramBlueprint }) {
+  const { t } = useTranslate();
   const program = sharedItem.programBlueprint;
   const preferredWeightUnit = usePreferredWeightUnit();
 
@@ -37,28 +37,24 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
   );
 
   return (
-    <View style={{ padding: spacing.pageHorizontalMargin, gap: spacing[2] }}>
-      {/* Header section */}
+    <>
       <View>
         <AppText variant="titleLarge">{program.name}</AppText>
         <AppText variant="bodyMedium" style={{ opacity: 0.7 }}>
-          {program.sessions.length} {program.sessions.length === 1 ? 'workout' : 'workouts'}
+          {t(program.sessions.length === 1 ? 'plan.summary.workout' : 'plan.summary.workouts', {
+            count: program.sessions.length,
+          })}
         </AppText>
       </View>
 
-      <View style={{ flex: 1, gap: spacing[2] }}>
-        <AppText variant="titleMedium">
-          <T keyName="workout.all.title" />
-        </AppText>
-        <CardList
+      <TitledSection title={t('workout.all.title')}>
+        <CardGrid
           items={sessions}
           renderItemContent={(session) => (
-            <CardContent>
-              <SplitCardControl
-                titleContent={<SessionSummaryTitle session={session} />}
-                mainContent={<SessionSummary session={session} />}
-              />
-            </CardContent>
+            <SplitCardControl
+              titleContent={<SessionSummaryTitle session={session} />}
+              mainContent={<SessionSummary session={session} />}
+            />
           )}
           keySelector={(session) => session.id}
           emptyTemplate={
@@ -67,8 +63,8 @@ function SharedProgramBlueprintContent({ sharedItem }: { sharedItem: SharedProgr
             </AppText>
           }
         />
-      </View>
-    </View>
+      </TitledSection>
+    </>
   );
 }
 
@@ -91,7 +87,7 @@ function SharedProgramBlueprintActions({ sharedItem }: { sharedItem: SharedProgr
     });
     dispatch(
       showSnackbar({
-        text: `"${program.name}" saved to your plans`,
+        text: t('plan.saved_to_plans.message', { name: program.name }),
       }),
     );
   };
@@ -173,7 +169,9 @@ export default function SharedItemComponent({ sharedItem }: SharedItemProps) {
   // Fallback for future shared item types
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <AppText variant="bodyLarge">Unsupported shared item type</AppText>
+      <AppText variant="bodyLarge">
+        <T keyName="feed.shared_item.unsupported.message" />
+      </AppText>
     </View>
   );
 }

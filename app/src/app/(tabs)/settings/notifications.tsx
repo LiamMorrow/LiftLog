@@ -9,7 +9,7 @@ import { useTranslate } from '@tolgee/react';
 import { Platform } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 
@@ -20,7 +20,7 @@ export default function NotificationsPage() {
   const dispatch = useDispatch();
   const notificationsText = useNotificationsSettingText();
   return (
-    <SettingsPage title={t('settings.notifications.title')} caption={t('settings.notifications.subtitle')}>
+    <FormPage title={t('settings.notifications.title')} caption={t('settings.notifications.subtitle')}>
       <SegmentedGroup>
         <SegmentedListSwitch
           testID="setRestTimersEnabled"
@@ -50,6 +50,6 @@ export default function NotificationsPage() {
           }}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

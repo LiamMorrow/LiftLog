@@ -104,7 +104,7 @@ export function PlanWorkoutRow({
                 width: spacing[10],
                 height: spacing[10],
                 borderRadius: rounding.roundedRectangleRadius,
-                backgroundColor: colors.surface,
+                backgroundColor: colors.tileBackground,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}

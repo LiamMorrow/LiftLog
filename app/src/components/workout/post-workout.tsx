@@ -1,5 +1,5 @@
 import { TitledSection } from '@/components/foundation/titled-section';
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { PageActions } from '@/components/foundation/page-actions';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
@@ -52,10 +52,8 @@ export function PostWorkout({ sessionId }: { sessionId: string | undefined }) {
   );
 
   return (
-    <FullHeightScrollView
-      modal
-      scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}
-      floatingChildren={
+    <FormPage
+      actions={
         <PageActions
           primaryKind="commit"
           primary={{
@@ -68,7 +66,7 @@ export function PostWorkout({ sessionId }: { sessionId: string | undefined }) {
       }
     >
       {session && <PostWorkoutContent session={session} previousSession={previousSession} />}
-    </FullHeightScrollView>
+    </FormPage>
   );
 }
 
@@ -86,39 +84,35 @@ function PostWorkoutContent({ session, previousSession }: { session: Session; pr
     <>
       <Stack.Screen options={{ title: session.blueprint.name }} />
       <Stack.Toolbar placement="right">{streakToolbarItem}</Stack.Toolbar>
-      <View testID="post-workout" style={{ gap: spacing[6], paddingTop: spacing[2], paddingBottom: spacing[12] }}>
-        <View style={{ gap: spacing[4] }}>
-          <AppText variant="bodyMedium" color="onSurfaceVariant">
-            {formatDate(session.date, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </AppText>
-          <SessionStatTiles
-            session={session}
-            recordCount={shownRecords.length}
-            recordExercises={[...new Set(shownRecords.map((x) => x.exerciseName))].join(', ')}
-          />
-          <ReactionSummary eventId={session.id} animateOnMount />
-        </View>
-        {shownRecords.length > 0 && (
-          <TitledSection title={t('workout.post_workout.records.title')}>
-            <PrRecordSegmentedList records={shownRecords} scope={scope} />
-          </TitledSection>
-        )}
-        {comparisons.length > 0 && (
-          <TitledSection
-            title={
-              previousSession
-                ? t('workout.post_workout.compared_with.title', {
-                    date: formatDate(previousSession.date, { weekday: 'short', day: 'numeric', month: 'short' }),
-                  })
-                : t('workout.post_workout.exercises.title')
-            }
-          >
-            <ExerciseComparisonList comparisons={comparisons} />
-          </TitledSection>
-        )}
-        <MusclesWorked session={session} />
-        {!inProgress && <DontShowAgain />}
-      </View>
+      <AppText testID="post-workout" variant="bodyMedium" color="onSurfaceVariant">
+        {formatDate(session.date, { weekday: 'long', day: 'numeric', month: 'long' })}
+      </AppText>
+      <SessionStatTiles
+        session={session}
+        recordCount={shownRecords.length}
+        recordExercises={[...new Set(shownRecords.map((x) => x.exerciseName))].join(', ')}
+      />
+      <ReactionSummary eventId={session.id} animateOnMount />
+      {shownRecords.length > 0 && (
+        <TitledSection title={t('workout.post_workout.records.title')}>
+          <PrRecordSegmentedList records={shownRecords} scope={scope} />
+        </TitledSection>
+      )}
+      {comparisons.length > 0 && (
+        <TitledSection
+          title={
+            previousSession
+              ? t('workout.post_workout.compared_with.title', {
+                  date: formatDate(previousSession.date, { weekday: 'short', day: 'numeric', month: 'short' }),
+                })
+              : t('workout.post_workout.exercises.title')
+          }
+        >
+          <ExerciseComparisonList comparisons={comparisons} />
+        </TitledSection>
+      )}
+      <MusclesWorked session={session} />
+      {!inProgress && <DontShowAgain />}
     </>
   );
 }

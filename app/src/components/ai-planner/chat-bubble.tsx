@@ -33,7 +33,7 @@ export function ChatBubble(props: {
     >
       <View
         style={{
-          backgroundColor: isUser ? colors.primary : colors.surfaceContainerHighest,
+          backgroundColor: isUser ? colors.primary : colors.cardBackground,
           borderTopLeftRadius: isUser ? normalRadius : topDynamicRadius,
           borderTopRightRadius: isUser ? topDynamicRadius : normalRadius,
           borderBottomLeftRadius: isUser ? normalRadius : bottomDynamicRadius,

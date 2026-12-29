@@ -300,7 +300,7 @@ export function addFriendEffects(addEffect: AddEffectFn) {
       } else {
         dispatch(
           feedApiError({
-            message: 'Failed to fetch user',
+            messageKey: 'feed.error.load_user.message',
             error: result.error!,
             action,
           }),
@@ -347,7 +347,7 @@ export function addFriendEffects(addEffect: AddEffectFn) {
 
     const shared = await shareKeysWith(friend, identity, getState, feedFollowService);
     if (!shared.isSuccess()) {
-      dispatch(feedApiError({ message: 'Failed to accept friend request', error: shared.error!, action }));
+      dispatch(feedApiError({ messageKey: 'feed.error.accept_request.message', error: shared.error!, action }));
       return;
     }
     const current = getState().feed.friends[friend.id];
@@ -369,7 +369,7 @@ export function addFriendEffects(addEffect: AddEffectFn) {
 
     const shared = await shareKeysWith(friend, identity, getState, feedFollowService);
     if (!shared.isSuccess()) {
-      dispatch(feedApiError({ message: 'Failed to share back', error: shared.error!, action }));
+      dispatch(feedApiError({ messageKey: 'feed.error.share_back.message', error: shared.error!, action }));
       return;
     }
     const current = getState().feed.friends[friend.id];
@@ -414,7 +414,7 @@ export function addFriendEffects(addEffect: AddEffectFn) {
         result.error?.type !== ApiErrorType.Unauthorized &&
         result.error?.type !== ApiErrorType.NotFound
       ) {
-        dispatch(feedApiError({ message: 'Failed to revoke follow secret', error: result.error!, action }));
+        dispatch(feedApiError({ messageKey: 'feed.error.stop_sharing.message', error: result.error!, action }));
         return;
       }
       dispatch(removeRevokableFollowSecret(secret));
