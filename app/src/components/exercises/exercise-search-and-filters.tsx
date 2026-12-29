@@ -49,7 +49,7 @@ export default function ExerciseSearchAndFilters({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            minHeight: 72,
+            minHeight: 56,
             paddingInlineStart: spacing[4],
             paddingInlineEnd: spacing[2],
           }}

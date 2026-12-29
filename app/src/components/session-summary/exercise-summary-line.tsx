@@ -39,7 +39,7 @@ export function ExerciseSummaryLine({
         columnGap: spacing[3],
       }}
     >
-      <AppText variant="bodyLarge" color={color} style={{ flexShrink: 1 }}>
+      <AppText variant="bodyLarge" color={color} style={{ flexGrow: 1, flexShrink: 1 }}>
         {exercise.blueprint.name}
       </AppText>
       {showsStrip ? (

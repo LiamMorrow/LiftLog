@@ -16,16 +16,18 @@ export default function SingleValueStatisticCard(props: {
   const { colors } = useAppTheme();
   return (
     <Card style={{ flex: 1 }} onPress={props.onPress}>
-      <CardContent style={{ gap: spacing[1] }}>
+      <CardContent style={{ flexGrow: 1, justifyContent: 'space-between', gap: spacing[1], padding: spacing[3] }}>
         <View
           style={{
             flexDirection: 'row',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             gap: spacing[2],
           }}
         >
-          <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.primary} />
-          <AppText variant="labelLarge" numberOfLines={1}>
+          <View style={{ paddingTop: spacing[0.5] }}>
+            <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.primary} />
+          </View>
+          <AppText variant="labelLarge" numberOfLines={3} style={{ flex: 1 }}>
             {props.title}
           </AppText>
         </View>

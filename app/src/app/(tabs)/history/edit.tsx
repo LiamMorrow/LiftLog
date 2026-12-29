@@ -1,10 +1,13 @@
 import SessionComponent from '@/components/workout/session-component';
 import SessionMoreMenuComponent from '@/components/workout/session-more-menu-component';
+import { flushTextButton } from '@/components/foundation/native-button/flush-text-button';
+import { spacing } from '@/hooks/useAppTheme';
 import { useAppSelector } from '@/store';
 import { sessionFinished, updateStoredSession } from '@/store/stored-sessions';
 import { useSession } from '@/hooks/useSession';
 import { useFinishWorkout } from '@/hooks/useFinishWorkout';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { Platform, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
 import { useStartWorkoutWithConfirmation } from '@/hooks/useStartWorkoutWithConfirmation';
@@ -90,13 +93,15 @@ export default function HistoryEditPage() {
               systemImage="calendar"
               label={t('generic.date.label')}
               right={
-                <DatePicker
-                  testID="session-date-input"
-                  value={session.date}
-                  onChange={(date) =>
-                    dispatch(updateStoredSession({ sessionId, update: (s) => s.withUpdatedDate(date) }))
-                  }
-                />
+                <View style={[flushTextButton(), Platform.OS === 'android' && { marginVertical: -spacing[3] }]}>
+                  <DatePicker
+                    testID="session-date-input"
+                    value={session.date}
+                    onChange={(date) =>
+                      dispatch(updateStoredSession({ sessionId, update: (s) => s.withUpdatedDate(date) }))
+                    }
+                  />
+                </View>
               }
             />
           </SegmentedGroup>

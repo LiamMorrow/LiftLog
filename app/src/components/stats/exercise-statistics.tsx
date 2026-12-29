@@ -9,6 +9,8 @@ import FunctionIcon from '@expo/material-symbols/function.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
 import SingleValueStatisticCard from '@/components/stats/single-value-statistic-card';
 import { TileGrid } from '@/components/foundation/tile-grid';
+import { SectionHeader } from '@/components/foundation/section-header';
+import { StatsOverviewHeader } from '@/components/stats/stats-overview-header';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticBarChart } from '@/components/stats/statistic-bar-chart';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
@@ -18,11 +20,25 @@ import { useAppSelectorWithArg } from '@/store';
 import { selectExerciseView, WeightedExerciseStatistics } from '@/store/stats';
 import { T, useTranslate } from '@tolgee/react';
 import { ReactNode } from 'react';
+import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
 
-export function ExerciseStatistics({ exerciseName }: { exerciseName: string }) {
+export function ExerciseStatistics({
+  exerciseName,
+  showPeriodSelector,
+}: {
+  exerciseName: string;
+  showPeriodSelector?: boolean;
+}) {
+  const { t } = useTranslate();
   const stats = useAppSelectorWithArg(selectExerciseView, exerciseName);
-  return <Remote value={stats} success={(stats) => <LoadedStats stats={stats} />} />;
+  const title = t('stats.exercise.overview.title');
+  return (
+    <View style={{ gap: spacing[2] }}>
+      {showPeriodSelector ? <StatsOverviewHeader title={title} /> : <SectionHeader title={title} />}
+      <Remote value={stats} success={(stats) => <LoadedStats stats={stats} />} />
+    </View>
+  );
 }
 
 function LoadedStats({ stats }: { stats: WeightedExerciseStatistics | undefined }) {
@@ -40,7 +56,7 @@ function LoadedStatsFilled({ stats }: { stats: WeightedExerciseStatistics }) {
   const loadAxis = useLoadAxis();
   const repsAxis = useRepsAxis();
   return (
-    <>
+    <View style={{ gap: spacing.sectionGap }}>
       <OverallStatsGrid stats={stats} />
       {stats.primary === 'reps' ? (
         <StatCardWithTitle title={t('stats.exercise.max_reps.title')}>
@@ -66,7 +82,7 @@ function LoadedStatsFilled({ stats }: { stats: WeightedExerciseStatistics }) {
         <RepsBarChart statistics={stats.repsStatistics} />
         <AppText style={{ textAlign: 'center' }}>{t('stats.exercise.reps_breakdown_sets_x_axis.label')}</AppText>
       </StatCardWithTitle>
-    </>
+    </View>
   );
 }
 
@@ -74,7 +90,7 @@ function StatCardWithTitle(props: { title: string; children: ReactNode }) {
   return (
     <TitledSection title={props.title}>
       <Card>
-        <CardContent style={{ paddingVertical: spacing[8] }}>{props.children}</CardContent>
+        <CardContent>{props.children}</CardContent>
       </Card>
     </TitledSection>
   );
@@ -86,60 +102,56 @@ function OverallStatsGrid({ stats }: { stats: WeightedExerciseStatistics }) {
   const repsAxis = useRepsAxis();
   const onReps = stats.primary === 'reps';
   return (
-    <TitledSection title={t('stats.exercise.overview.title')}>
-      <TileGrid columns={2}>
+    <TileGrid columns={2}>
+      <SingleValueStatisticCard
+        title={t('stats.exercise.sets_per_week.label')}
+        icon={FunctionIcon}
+        systemImage="function"
+        value={formatWeeklyRate(stats.setsPerWeek)}
+      />
+      <SingleValueStatisticCard
+        title={onReps ? t('stats.exercise.current_reps.label') : t('stats.exercise.current_weight.label')}
+        icon={onReps ? BarChartIcon : WeightIcon}
+        systemImage={onReps ? 'chart.bar' : 'scalemass'}
+        value={onReps ? repsAxis.format(stats.series.reps.currentValue) : formatWeight(stats.series.load.currentValue)}
+      />
+      <SingleValueStatisticCard
+        title={onReps ? t('stats.exercise.max_reps.label') : t('stats.exercise.max_weight.label')}
+        icon={FitnessCenterIcon}
+        systemImage="dumbbell"
+        value={onReps ? repsAxis.format(stats.series.reps.maxValue) : formatWeight(stats.series.load.maxValue)}
+      />
+      {onReps ? (
         <SingleValueStatisticCard
-          title={t('stats.exercise.sets_per_week.label')}
+          title={t('stats.exercise.total_reps.label')}
+          icon={AnchorIcon}
+          systemImage="sum"
+          value={repsAxis.format(stats.series.reps.totalValue)}
+        />
+      ) : (
+        <SingleValueStatisticCard
+          title={t('stats.exercise.total_lifted.label')}
+          icon={AnchorIcon}
+          systemImage="sum"
+          value={formatWeight(stats.totalVolumeStatistics.totalValue, 0)}
+        />
+      )}
+      {/* A 1RM needs a load and a rep count, which a reps-only exercise doesn't have. */}
+      {onReps ? undefined : (
+        <SingleValueStatisticCard
+          title={t('stats.exercise.estimated_1rm.label')}
           icon={FunctionIcon}
           systemImage="function"
-          value={formatWeeklyRate(stats.setsPerWeek)}
+          value={formatWeight(stats.max1RMPerSessionStatistics.currentValue, 0)}
         />
-        <SingleValueStatisticCard
-          title={onReps ? t('stats.exercise.current_reps.label') : t('stats.exercise.current_weight.label')}
-          icon={onReps ? BarChartIcon : WeightIcon}
-          systemImage={onReps ? 'chart.bar' : 'scalemass'}
-          value={
-            onReps ? repsAxis.format(stats.series.reps.currentValue) : formatWeight(stats.series.load.currentValue)
-          }
-        />
-        <SingleValueStatisticCard
-          title={onReps ? t('stats.exercise.max_reps.label') : t('stats.exercise.max_weight.label')}
-          icon={FitnessCenterIcon}
-          systemImage="dumbbell"
-          value={onReps ? repsAxis.format(stats.series.reps.maxValue) : formatWeight(stats.series.load.maxValue)}
-        />
-        {onReps ? (
-          <SingleValueStatisticCard
-            title={t('stats.exercise.total_reps.label')}
-            icon={AnchorIcon}
-            systemImage="sum"
-            value={repsAxis.format(stats.series.reps.totalValue)}
-          />
-        ) : (
-          <SingleValueStatisticCard
-            title={t('stats.exercise.total_lifted.label')}
-            icon={AnchorIcon}
-            systemImage="sum"
-            value={formatWeight(stats.totalVolumeStatistics.totalValue, 0)}
-          />
-        )}
-        {/* A 1RM needs a load and a rep count, which a reps-only exercise doesn't have. */}
-        {onReps ? undefined : (
-          <SingleValueStatisticCard
-            title={t('stats.exercise.estimated_1rm.label')}
-            icon={FunctionIcon}
-            systemImage="function"
-            value={formatWeight(stats.max1RMPerSessionStatistics.currentValue, 0)}
-          />
-        )}
-        <SingleValueStatisticCard
-          title={t('stats.exercise.usual_rep_range.label')}
-          icon={BarChartIcon}
-          systemImage="chart.bar"
-          value={usualRepRange}
-        />
-      </TileGrid>
-    </TitledSection>
+      )}
+      <SingleValueStatisticCard
+        title={t('stats.exercise.usual_rep_range.label')}
+        icon={BarChartIcon}
+        systemImage="chart.bar"
+        value={usualRepRange}
+      />
+    </TileGrid>
   );
 }
 
