@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Session, RecordedWeightedExercise } from '@liftlog/models/session-models';
+import { Session, RecordedCardioExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { Weight } from '@liftlog/models/weight';
 import { SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { LocalDate, LocalTime, OffsetDateTime, ZoneOffset, Duration } from '@js-joda/core';
@@ -8,6 +8,7 @@ import { calculateStats } from '@/store/stats/calculate-stats';
 import {
   emptyPotentialSet,
   filledPotentialSet,
+  makeCardioBlueprint,
   makeRecordedExercise,
   makeWeightedBlueprint,
 } from '@liftlog/models/session-models/__test__/helpers';
@@ -79,6 +80,15 @@ function makeSession(
     bodyweightKg !== undefined ? new Weight(bodyweightKg, 'kilograms') : undefined,
     undefined,
   );
+}
+
+function makeCardioSession(date: LocalDate, duration: Duration): Session {
+  const blueprint = makeCardioBlueprint();
+  const empty = RecordedCardioExercise.empty(blueprint);
+  const exercise = empty.with({
+    sets: empty.sets.map((set) => set.with({ completionDateTime: makeOffset(date), duration })),
+  });
+  return new Session('cardio', new SessionBlueprint('Cardio', [blueprint], ''), [exercise], date, undefined, undefined);
 }
 
 function makeRange(from: LocalDate, to: LocalDate): LocalDateRange {
@@ -294,6 +304,17 @@ describe('calculateStats', () => {
       );
 
       expect(result.weightedExerciseStats.map((x) => x.exerciseName)).toEqual(['Deadlift', 'Squat', 'Bench Press']);
+    });
+
+    it('does not list cardio among the weighted exercises', () => {
+      const date = LocalDate.of(2024, 5, 1);
+      const result = calculateStats(
+        [makeSession(date, 'Squat', 100), makeCardioSession(date, Duration.ofMinutes(30))],
+        'kilograms',
+        makeRange(date, date),
+      );
+
+      expect(result.weightedExerciseStats.map((x) => x.exerciseName)).toEqual(['Squat']);
     });
 
     it('groups same exercise names under one stat entry', () => {

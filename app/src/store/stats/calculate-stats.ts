@@ -137,9 +137,11 @@ export function calculateStats(
 
   for (const session of sessionsWithExercises) {
     for (const ex of session.recordedExercises) {
+      if (!(ex instanceof RecordedWeightedExercise) || !ex.isStarted) {
+        continue;
+      }
       const blueprint = ex.blueprint;
       const key = blueprint.movementKey();
-      if (!ex.isStarted) continue;
       if (!exerciseStatsMap.has(key)) {
         exerciseStatsMap.set(key, {
           exerciseName: blueprint.name,
@@ -151,9 +153,6 @@ export function calculateStats(
           totalVolumeStatistics: [],
           latestTime: OffsetDateTime.MIN,
         });
-      }
-      if (!(ex instanceof RecordedWeightedExercise)) {
-        continue;
       }
       const exerciseStats = exerciseStatsMap.get(key)!;
       // Max weight lifted for this exercise in this session
