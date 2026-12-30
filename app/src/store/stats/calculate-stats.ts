@@ -157,7 +157,7 @@ export function calculateStats(
       const exerciseStats = exerciseStatsMap.get(key)!;
       // Max weight lifted for this exercise in this session
       const maxWeight = ex.potentialSets
-        .filter((ps) => ps.set)
+        .filter((ps) => ps.set?.repsCompleted)
         .map((ps) => ex.effectiveWeight(ps, session.bodyweight))
         .reduce((a, b) => (a === null ? b : a.isGreaterThan(b) ? a : b), null as null | Weight);
       if (!maxWeight) {
@@ -268,10 +268,10 @@ export function calculateStats(
         continue;
       }
       const maxWeight = ex.potentialSets
-        .filter((ps) => ps.set)
+        .filter((ps) => ps.set?.repsCompleted)
         .map((ps) => ex.effectiveWeight(ps, session.bodyweight))
         .reduce((a, b) => (a.isGreaterThan(b) ? a : b), Weight.NIL);
-      if (!heaviestLift || maxWeight.isGreaterThan(heaviestLift.weight)) {
+      if (maxWeight.isGreaterThan(heaviestLift?.weight ?? Weight.NIL)) {
         heaviestLift = {
           exerciseName: ex.blueprint.name,
           weight: maxWeight,

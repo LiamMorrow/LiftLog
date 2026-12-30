@@ -158,6 +158,29 @@ describe('calculateStats', () => {
       expect(result.heaviestLift?.weight.value.toNumber()).toBe(180);
     });
 
+    it('does not count a set that failed without a rep', () => {
+      const date = LocalDate.of(2024, 3, 1);
+      const lifted = makeSession(date, 'Deadlift', 120, 5);
+      const failed = makeCompletedExercise(makeBlueprint('Deadlift', 1), 140, 0, makeOffset(date, 11));
+      const exercise = lifted.recordedExercises[0] as RecordedWeightedExercise;
+      const session = lifted.with({
+        recordedExercises: [exercise.with({ potentialSets: [...exercise.potentialSets, ...failed.potentialSets] })],
+      });
+
+      const result = calculateStats([session], 'kilograms', makeRange(date, date));
+
+      expect(result.heaviestLift?.weight.value.toNumber()).toBe(120);
+      expect(result.weightedExerciseStats[0]!.series.load.maxValue.value.toNumber()).toBe(120);
+    });
+
+    it('returns undefined when the only set failed without a rep', () => {
+      const date = LocalDate.of(2024, 3, 1);
+
+      const result = calculateStats([makeSession(date, 'Deadlift', 140, 0, 1)], 'kilograms', makeRange(date, date));
+
+      expect(result.heaviestLift).toBeUndefined();
+    });
+
     it('returns undefined when no sessions are present', () => {
       const today = LocalDate.now();
       const result = calculateStats([], 'kilograms', makeRange(today, today));
