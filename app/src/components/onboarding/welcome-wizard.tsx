@@ -17,6 +17,7 @@ import { SegmentedListSelect } from '@/components/foundation/segmented-list-sele
 import { NativeIcon } from '@/components/foundation/native-icon';
 import ThemeChooser from '@/components/settings/theme-chooser';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
 import { LanguageLink } from '@/components/settings/language-link';
 import { useAppSelector } from '@/store';
 import {
@@ -46,6 +47,7 @@ import { useRouter } from 'expo-router';
 import { HealthExportSwitch, useCanExportHealth } from '@/components/settings/health-export-switch';
 
 export function WelcomeWizard() {
+  const notificationsText = useNotificationsSettingText();
   const notificationsEnabled = useAppSelector((x) => x.settings.restNotifications);
   const formatDate = useFormatDate();
   const daysOfWeekOptions: SelectPickerOption<DayOfWeek>[] = [
@@ -190,10 +192,9 @@ export function WelcomeWizard() {
       <AppText variant="titleMedium">{t('settings.notifications.title')}</AppText>
       <SegmentedGroup>
         <SegmentedListSwitch
-          label={t('rest.notifications.title')}
+          {...notificationsText}
           icon={NotificationsIcon}
           systemImage="bell"
-          supportingText={t('rest.notifications.subtitle')}
           value={settings.restNotifications}
           onValueChange={(value) => dispatch(setRestNotifications(value))}
         />
