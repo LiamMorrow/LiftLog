@@ -1,7 +1,7 @@
 import { createAction, createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Duration, LocalDate, OffsetDateTime } from '@js-joda/core';
 import { Weight } from '@liftlog/models/weight';
-import { LocalDateRange } from '@liftlog/models/time-models';
+import { lastDays, LocalDateRange } from '@liftlog/models/time-models';
 import { RemoteData } from '@liftlog/models/remote';
 import { normalizeExerciseName } from '@liftlog/models/blueprint-models';
 import { StatAxis } from '@/store/stats/quantity';
@@ -91,7 +91,7 @@ const today = LocalDate.now();
 const initialState: StatsState = {
   isDirty: true,
   overallViewSessionName: undefined,
-  overallViewTime: { from: today.minusDays(90), to: today },
+  overallViewTime: lastDays(90, today),
   overallView: RemoteData.notAsked(),
 };
 
