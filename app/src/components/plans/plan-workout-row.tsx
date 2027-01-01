@@ -64,7 +64,7 @@ export function PlanWorkoutRow({
 
   const removeSession = () => {
     dispatch(restoreSessions(t('workout.removed.message')));
-    dispatch(removeSessionFromProgram({ programId, sessionBlueprint }));
+    dispatch(removeSessionFromProgram({ programId, sessionIndex }));
   };
 
   const duplicateSession = () => {
@@ -126,14 +126,14 @@ export function PlanWorkoutRow({
               systemImage="arrow.up"
               disabled={sessionIndex === 0}
               label={t('generic.move_up.button')}
-              onPress={() => dispatch(moveSessionBlueprintUpInProgram({ programId, sessionBlueprint }))}
+              onPress={() => dispatch(moveSessionBlueprintUpInProgram({ programId, sessionIndex }))}
             />
             <NativeIconButton
               icon={ArrowDownwardIcon}
               systemImage="arrow.down"
               disabled={sessionIndex === plan.sessions.length - 1}
               label={t('generic.move_down.button')}
-              onPress={() => dispatch(moveSessionBlueprintDownInProgram({ programId, sessionBlueprint }))}
+              onPress={() => dispatch(moveSessionBlueprintDownInProgram({ programId, sessionIndex }))}
             />
           </View>
         ) : (

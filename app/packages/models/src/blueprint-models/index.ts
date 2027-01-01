@@ -89,21 +89,25 @@ export class ProgramBlueprint {
     return this.with({ sessions: [...this.sessions, session] });
   }
 
-  withoutSession(session: SessionBlueprint): ProgramBlueprint {
-    return this.with({ sessions: this.sessions.filter((x) => !session.equals(x)) });
+  withoutSession(sessionIndex: number): ProgramBlueprint {
+    if (!this.sessions[sessionIndex]) {
+      return this;
+    }
+    return this.with({ sessions: this.sessions.toSpliced(sessionIndex, 1) });
   }
 
-  withSessionMovedUp(session: SessionBlueprint): ProgramBlueprint {
-    const index = this.sessions.findIndex((x) => session.equals(x));
-    return index > 0 ? this.withSessionsSwapped(index - 1, index) : this;
+  withSessionMovedUp(sessionIndex: number): ProgramBlueprint {
+    return this.withSessionsSwapped(sessionIndex, sessionIndex - 1);
   }
 
-  withSessionMovedDown(session: SessionBlueprint): ProgramBlueprint {
-    const index = this.sessions.findIndex((x) => session.equals(x));
-    return index >= 0 && index < this.sessions.length - 1 ? this.withSessionsSwapped(index, index + 1) : this;
+  withSessionMovedDown(sessionIndex: number): ProgramBlueprint {
+    return this.withSessionsSwapped(sessionIndex, sessionIndex + 1);
   }
 
   private withSessionsSwapped(first: number, second: number): ProgramBlueprint {
+    if (!this.sessions[first] || !this.sessions[second]) {
+      return this;
+    }
     const sessions = [...this.sessions];
     [sessions[first], sessions[second]] = [sessions[second]!, sessions[first]!];
     return this.with({ sessions });
@@ -162,8 +166,11 @@ export class SessionBlueprint {
     return this.with({ exercises: [...this.exercises, exercise] });
   }
 
-  withoutExercise(exercise: ExerciseBlueprint): SessionBlueprint {
-    return this.with({ exercises: this.exercises.filter((x) => !exercise.equals(x)) });
+  withoutExercise(exerciseIndex: number): SessionBlueprint {
+    if (!this.exercises[exerciseIndex]) {
+      return this;
+    }
+    return this.with({ exercises: this.exercises.toSpliced(exerciseIndex, 1) });
   }
 
   withExercise(exerciseIndex: number, exercise: ExerciseBlueprint): SessionBlueprint {
@@ -173,17 +180,18 @@ export class SessionBlueprint {
     return this.with({ exercises: this.exercises.with(exerciseIndex, exercise) });
   }
 
-  withExerciseMovedUp(exercise: ExerciseBlueprint): SessionBlueprint {
-    const index = this.exercises.findIndex((x) => exercise.equals(x));
-    return index > 0 ? this.withExercisesSwapped(index - 1, index) : this;
+  withExerciseMovedUp(exerciseIndex: number): SessionBlueprint {
+    return this.withExercisesSwapped(exerciseIndex, exerciseIndex - 1);
   }
 
-  withExerciseMovedDown(exercise: ExerciseBlueprint): SessionBlueprint {
-    const index = this.exercises.findIndex((x) => exercise.equals(x));
-    return index >= 0 && index < this.exercises.length - 1 ? this.withExercisesSwapped(index, index + 1) : this;
+  withExerciseMovedDown(exerciseIndex: number): SessionBlueprint {
+    return this.withExercisesSwapped(exerciseIndex, exerciseIndex + 1);
   }
 
   private withExercisesSwapped(first: number, second: number): SessionBlueprint {
+    if (!this.exercises[first] || !this.exercises[second]) {
+      return this;
+    }
     const exercises = [...this.exercises];
     [exercises[first], exercises[second]] = [exercises[second]!, exercises[first]!];
     return this.with({ exercises });

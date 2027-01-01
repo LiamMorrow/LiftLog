@@ -140,11 +140,11 @@ const programSlice = createSlice({
       state,
       action: PayloadAction<{
         programId: string;
-        sessionBlueprint: SessionBlueprint;
+        sessionIndex: number;
       }>,
     ) {
       updateProgramIn(state, action.payload.programId, (program) =>
-        program.withSessionMovedUp(action.payload.sessionBlueprint),
+        program.withSessionMovedUp(action.payload.sessionIndex),
       );
     },
 
@@ -152,11 +152,11 @@ const programSlice = createSlice({
       state,
       action: PayloadAction<{
         programId: string;
-        sessionBlueprint: SessionBlueprint;
+        sessionIndex: number;
       }>,
     ) {
       updateProgramIn(state, action.payload.programId, (program) =>
-        program.withSessionMovedDown(action.payload.sessionBlueprint),
+        program.withSessionMovedDown(action.payload.sessionIndex),
       );
     },
 
@@ -168,11 +168,11 @@ const programSlice = createSlice({
       state,
       action: PayloadAction<{
         programId: string;
-        sessionBlueprint: SessionBlueprint;
+        sessionIndex: number;
       }>,
     ) {
       updateProgramIn(state, action.payload.programId, (program) =>
-        program.withoutSession(action.payload.sessionBlueprint),
+        program.withoutSession(action.payload.sessionIndex),
       );
     },
 

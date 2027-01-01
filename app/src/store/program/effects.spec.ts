@@ -577,12 +577,12 @@ describe('program reducer', () => {
   });
 
   describe('removeSessionFromProgram', () => {
-    it('removes the matching session blueprint', () => {
+    it('removes the session at the index', () => {
       const s1 = new SessionBlueprint('Keep', [], '');
       const s2 = new SessionBlueprint('Remove', [], '');
       const store = createProgramStore();
       store.dispatch(savePlan({ programId: 'pid', programBlueprint: makeProgram('Plan', [s1, s2]) }));
-      store.dispatch(removeSessionFromProgram({ programId: 'pid', sessionBlueprint: s2 }));
+      store.dispatch(removeSessionFromProgram({ programId: 'pid', sessionIndex: 1 }));
       expect(getProgram(store, 'pid')!.sessions).toHaveLength(1);
       expect(getProgram(store, 'pid')!.sessions[0]!.name).toBe('Keep');
     });
@@ -594,7 +594,7 @@ describe('program reducer', () => {
       const s2 = new SessionBlueprint('Second', [], '');
       const store = createProgramStore();
       store.dispatch(savePlan({ programId: 'pid', programBlueprint: makeProgram('Plan', [s1, s2]) }));
-      store.dispatch(moveSessionBlueprintUpInProgram({ programId: 'pid', sessionBlueprint: s2 }));
+      store.dispatch(moveSessionBlueprintUpInProgram({ programId: 'pid', sessionIndex: 1 }));
       expect(getProgram(store, 'pid')!.sessions[0]!.name).toBe('Second');
       expect(getProgram(store, 'pid')!.sessions[1]!.name).toBe('First');
     });
@@ -604,7 +604,7 @@ describe('program reducer', () => {
       const s2 = new SessionBlueprint('Second', [], '');
       const store = createProgramStore();
       store.dispatch(savePlan({ programId: 'pid', programBlueprint: makeProgram('Plan', [s1, s2]) }));
-      store.dispatch(moveSessionBlueprintUpInProgram({ programId: 'pid', sessionBlueprint: s1 }));
+      store.dispatch(moveSessionBlueprintUpInProgram({ programId: 'pid', sessionIndex: 0 }));
       expect(getProgram(store, 'pid')!.sessions[0]!.name).toBe('First');
     });
   });
@@ -615,7 +615,7 @@ describe('program reducer', () => {
       const s2 = new SessionBlueprint('Second', [], '');
       const store = createProgramStore();
       store.dispatch(savePlan({ programId: 'pid', programBlueprint: makeProgram('Plan', [s1, s2]) }));
-      store.dispatch(moveSessionBlueprintDownInProgram({ programId: 'pid', sessionBlueprint: s1 }));
+      store.dispatch(moveSessionBlueprintDownInProgram({ programId: 'pid', sessionIndex: 0 }));
       expect(getProgram(store, 'pid')!.sessions[0]!.name).toBe('Second');
       expect(getProgram(store, 'pid')!.sessions[1]!.name).toBe('First');
     });
@@ -625,7 +625,7 @@ describe('program reducer', () => {
       const s2 = new SessionBlueprint('Second', [], '');
       const store = createProgramStore();
       store.dispatch(savePlan({ programId: 'pid', programBlueprint: makeProgram('Plan', [s1, s2]) }));
-      store.dispatch(moveSessionBlueprintDownInProgram({ programId: 'pid', sessionBlueprint: s2 }));
+      store.dispatch(moveSessionBlueprintDownInProgram({ programId: 'pid', sessionIndex: 1 }));
       expect(getProgram(store, 'pid')!.sessions[1]!.name).toBe('Second');
     });
   });
@@ -715,7 +715,7 @@ describe('program reducer', () => {
       store.dispatch(
         moveSessionBlueprintUpInProgram({
           programId: 'plan-a',
-          sessionBlueprint: new SessionBlueprint('A2', [], ''),
+          sessionIndex: 1,
         }),
       );
 
@@ -739,7 +739,7 @@ describe('program reducer', () => {
       store.dispatch(
         removeSessionFromProgram({
           programId: 'plan-a',
-          sessionBlueprint: new SessionBlueprint('A2', [], ''),
+          sessionIndex: 1,
         }),
       );
 
