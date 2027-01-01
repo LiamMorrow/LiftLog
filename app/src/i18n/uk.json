@@ -50,7 +50,6 @@
   "exercise.no_exercises_found.message": "Вправ не знайдено.",
   "exercise.previous_sessions_for.title": "Попередні тренування для {exercise}",
   "exercise.progressive_overload.label": "Прогресивне навантаження",
-  "exercise.remove.confirm.body": "Вправа буде видалена з поточного тренування, майбутні тренування у плані не постраждають.",
   "exercise.remove.confirm.title": "Видалити вправу?",
   "exercise.remove_from_workout.confirm.body": "Це видалить вправу <em>{exercise}</em> з <em>{session}</em>.",
   "exercise.reps.label": "Повторення",

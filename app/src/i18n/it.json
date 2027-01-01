@@ -45,7 +45,6 @@
   "exercise.no_exercises_found.message": "Nessun esercizio trovato.",
   "exercise.previous_sessions_for.title": "Esercizi precedenti per {exercise}",
   "exercise.progressive_overload.label": "Sovraccarico Progressivo",
-  "exercise.remove.confirm.body": "L'esercizio sarà rimosso dalla sessione corrente, questo non avrà effetto sulle sessioni future.",
   "exercise.remove.confirm.title": "Vuoi rimuovere l'esercizio?",
   "exercise.remove_from_workout.confirm.body": "Questo rimuoverà l'esercizio <em>{exercise}</em> da <em>{session}</em>.",
   "exercise.reps.label": "Ripetizioni",

@@ -161,7 +161,6 @@
   "exercise.progression.ceiling.label": "Granica",
   "exercise.progression.reset.title": "Počni ispočetka nakon",
   "exercise.progression.reset.body": "Kada sledeće pravilo preuzme, ponavljanja se vraćaju na ono što plan zahteva.",
-  "exercise.remove.confirm.body": "Vežbanje će biti uklonjeno iz trenutnog treninga, budući treninzi u planu neće biti pogođeni.",
   "exercise.remove.confirm.title": "Ukloni vežbanje?",
   "exercise.remove_from_workout.confirm.body": "Ovo će ukloniti vežbanje <em>{exercise}</em> iz <em>{session}</em>.",
   "exercise.max_reps.label": "Maks",

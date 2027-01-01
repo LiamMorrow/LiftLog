@@ -58,7 +58,6 @@
   "exercise.no_exercises_added.message": "추가된 종목 없음",
   "exercise.no_exercises_found.message": "종목을 찾을 수 없음.",
   "exercise.previous_sessions_for.title": "{exercise} 이전 기록",
-  "exercise.remove.confirm.body": "현재 운동에서 삭제되며, 플랜의 예정된 운동에는 영향을 주지 않습니다.",
   "exercise.remove.confirm.title": "종목을 삭제할까요?",
   "exercise.remove_from_workout.confirm.body": "<em>{session}</em>에서 <em>{exercise}</em>을(를) 삭제합니다.",
   "exercise.reps.label": "횟수",

@@ -58,7 +58,6 @@
   "exercise.no_exercises_added.message": "尚未添加训练",
   "exercise.no_exercises_found.message": "无训练",
   "exercise.previous_sessions_for.title": "以往的 {exercise} 锻炼记录",
-  "exercise.remove.confirm.body": "训练将从当前锻炼中移除，训练计划中后续的锻炼不会受影响。",
   "exercise.remove.confirm.title": "移除训练？",
   "exercise.remove_from_workout.confirm.body": "将从 <em>{session}</em> 中删除 <em>{exercise}</em>。",
   "exercise.reps.label": "次数",

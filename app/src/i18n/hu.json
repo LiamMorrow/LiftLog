@@ -57,7 +57,6 @@
   "exercise.no_exercises_found.message": "Nem található gyakorlat.",
   "exercise.previous_sessions_for.title": "{exercise} korábbi edzései",
   "exercise.progressive_overload.label": "Progresszív túlterhelés",
-  "exercise.remove.confirm.body": "A gyakorlat eltávolításra kerül a jelenlegi edzésből, az edzéstervben szereplő jövőbeli edzésekre ez nincs hatással.",
   "exercise.remove.confirm.title": "Törlöd a gyakorlatot?",
   "exercise.remove_from_workout.confirm.body": "Ez törölni fogja <em>{exercise}</em>gyakorlatot<em>{session}</em>edzésből.",
   "exercise.reps.label": "Ismétlések",

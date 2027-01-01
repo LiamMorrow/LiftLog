@@ -54,7 +54,6 @@
   "exercise.no_exercises_found.message": "Inga övningar hittade.",
   "exercise.previous_sessions_for.title": "Tidigare träningspass för {exercise}",
   "exercise.progressive_overload.label": "Progressiv överbelastning",
-  "exercise.remove.confirm.body": "Övningen kommer att tas bort från valt träningspass, framtida träningspass i planen kommer inte att påverkas.",
   "exercise.remove.confirm.title": "Ta bort övning?",
   "exercise.remove_from_workout.confirm.body": "Det här kommer att ta bort övningen <em>{exercise}</em> från <em>{session}</em>.",
   "exercise.reps.label": "Reps",
