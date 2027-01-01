@@ -38,6 +38,7 @@ export class SessionService {
       sessionBlueprints.flatMap((session) => session.exercises.map((exercise) => exercise.progressionKey())),
     );
     const previousSession = readSessionToContinueFrom(this.db);
+    const bodyweight = this.getState().settings.showBodyweight ? previousSession?.bodyweight : undefined;
 
     // Track the plan position by index so progression walks the plan in order.
     // Matching only by name would stall on duplicate-named workouts, always
@@ -46,9 +47,7 @@ export class SessionService {
 
     while (true) {
       index = (index + 1) % sessionBlueprints.length;
-      yield this.createNewSession(sessionBlueprints[index]!, latestExercises).with({
-        bodyweight: previousSession?.bodyweight,
-      });
+      yield this.createNewSession(sessionBlueprints[index]!, latestExercises).with({ bodyweight });
     }
   }
 

@@ -28,8 +28,8 @@ beforeEach(async () => {
   }).migrate();
 });
 
-function makeService({ useImperialUnits = false } = {}) {
-  return new SessionService(db, () => ({ settings: { useImperialUnits } }) as unknown as RootState);
+function makeService({ useImperialUnits = false, showBodyweight = true } = {}) {
+  return new SessionService(db, () => ({ settings: { useImperialUnits, showBodyweight } }) as unknown as RootState);
 }
 
 function store(...sessions: Session[]) {
@@ -139,6 +139,17 @@ describe('SessionService.getUpcomingSessions', () => {
     const upcoming = await collect(makeService().getUpcomingSessions(plan), 2);
 
     expect(upcoming.map((s) => s.bodyweight?.value.toNumber())).toEqual([80, 80]);
+  });
+
+  it('does not carry the last bodyweight when bodyweight tracking is off', async () => {
+    store(performed('Push').with({ bodyweight: new Weight(80, 'kilograms') }));
+
+    const upcoming = await collect(
+      makeService({ showBodyweight: false }).getUpcomingSessions([bp('Push'), bp('Pull')]),
+      2,
+    );
+
+    expect(upcoming.map((s) => s.bodyweight)).toEqual([undefined, undefined]);
   });
 
   it('repeats a single-workout plan', async () => {

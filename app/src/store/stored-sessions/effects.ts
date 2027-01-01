@@ -138,7 +138,9 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
       return;
     }
     try {
-      await healthExportService.exportWorkout(workout);
+      await healthExportService.exportWorkout(
+        state.settings.showBodyweight ? workout : workout.with({ bodyweight: undefined }),
+      );
     } catch (e) {
       logger.error('Failed to sync to health aggregator', e);
     }
