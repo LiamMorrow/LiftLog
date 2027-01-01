@@ -1,6 +1,6 @@
 import SelectPicker, { SelectPickerOption } from '@/components/foundation/select-picker';
-import { isLocalDateRangeEqual, LocalDateRange } from '@liftlog/models/time-models';
-import { LocalDate, Period } from '@js-joda/core';
+import { isLocalDateRangeEqual, lastDays, LocalDateRange } from '@liftlog/models/time-models';
+import { LocalDate } from '@js-joda/core';
 import { useTranslate } from '@tolgee/react';
 import { useState } from 'react';
 import { DateRangePicker } from '@/components/foundation/date-range-picker';
@@ -17,27 +17,27 @@ export function TimePeriodSelector({ timePeriod, setTimePeriod }: TimePeriodSele
   const timeOptions: SelectPickerOption<LocalDateRange | 'all-time' | 'custom'>[] = [
     {
       label: t('time_period_select.num_days.label', { count: '7' }),
-      value: getPeriod(Period.ofDays(7), today),
+      value: lastDays(7, today),
     },
     {
       label: t('time_period_select.num_days.label', { count: '14' }),
-      value: getPeriod(Period.ofDays(14), today),
+      value: lastDays(14, today),
     },
     {
       label: t('time_period_select.num_days.label', { count: '30' }),
-      value: getPeriod(Period.ofDays(30), today),
+      value: lastDays(30, today),
     },
     {
       label: t('time_period_select.num_days.label', { count: '90' }),
-      value: getPeriod(Period.ofDays(90), today),
+      value: lastDays(90, today),
     },
     {
       label: t('time_period_select.num_days.label', { count: '180' }),
-      value: getPeriod(Period.ofDays(180), today),
+      value: lastDays(180, today),
     },
     {
       label: t('time_period_select.num_days.label', { count: '365' }),
-      value: getPeriod(Period.ofDays(365), today),
+      value: lastDays(365, today),
     },
     {
       label: t('time_period_select.all_time.label'),
@@ -93,11 +93,4 @@ export function TimePeriodSelector({ timePeriod, setTimePeriod }: TimePeriodSele
       )}
     </>
   );
-}
-
-function getPeriod(period: Period, today: LocalDate) {
-  return {
-    from: today.minus(period),
-    to: today,
-  };
 }

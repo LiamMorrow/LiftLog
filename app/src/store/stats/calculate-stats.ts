@@ -137,9 +137,11 @@ export function calculateStats(
 
   for (const session of sessionsWithExercises) {
     for (const ex of session.recordedExercises) {
+      if (!(ex instanceof RecordedWeightedExercise) || !ex.isStarted) {
+        continue;
+      }
       const blueprint = ex.blueprint;
       const key = blueprint.movementKey();
-      if (!ex.isStarted) continue;
       if (!exerciseStatsMap.has(key)) {
         exerciseStatsMap.set(key, {
           exerciseName: blueprint.name,
@@ -152,13 +154,10 @@ export function calculateStats(
           latestTime: OffsetDateTime.MIN,
         });
       }
-      if (!(ex instanceof RecordedWeightedExercise)) {
-        continue;
-      }
       const exerciseStats = exerciseStatsMap.get(key)!;
       // Max weight lifted for this exercise in this session
       const maxWeight = ex.potentialSets
-        .filter((ps) => ps.set)
+        .filter((ps) => ps.set?.repsCompleted)
         .map((ps) => ex.effectiveWeight(ps, session.bodyweight))
         .reduce((a, b) => (a === null ? b : a.isGreaterThan(b) ? a : b), null as null | Weight);
       if (!maxWeight) {
@@ -269,10 +268,10 @@ export function calculateStats(
         continue;
       }
       const maxWeight = ex.potentialSets
-        .filter((ps) => ps.set)
+        .filter((ps) => ps.set?.repsCompleted)
         .map((ps) => ex.effectiveWeight(ps, session.bodyweight))
         .reduce((a, b) => (a.isGreaterThan(b) ? a : b), Weight.NIL);
-      if (!heaviestLift || maxWeight.isGreaterThan(heaviestLift.weight)) {
+      if (maxWeight.isGreaterThan(heaviestLift?.weight ?? Weight.NIL)) {
         heaviestLift = {
           exerciseName: ex.blueprint.name,
           weight: maxWeight,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Session, RecordedWeightedExercise } from '@liftlog/models/session-models';
+import { Session, RecordedCardioExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { Weight } from '@liftlog/models/weight';
 import { SessionBlueprint, WeightedExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { LocalDate, LocalTime, OffsetDateTime, ZoneOffset, Duration } from '@js-joda/core';
@@ -8,6 +8,7 @@ import { calculateStats } from '@/store/stats/calculate-stats';
 import {
   emptyPotentialSet,
   filledPotentialSet,
+  makeCardioBlueprint,
   makeRecordedExercise,
   makeWeightedBlueprint,
 } from '@liftlog/models/session-models/__test__/helpers';
@@ -81,6 +82,15 @@ function makeSession(
   );
 }
 
+function makeCardioSession(date: LocalDate, duration: Duration): Session {
+  const blueprint = makeCardioBlueprint();
+  const empty = RecordedCardioExercise.empty(blueprint);
+  const exercise = empty.with({
+    sets: empty.sets.map((set) => set.with({ completionDateTime: makeOffset(date), duration })),
+  });
+  return new Session('cardio', new SessionBlueprint('Cardio', [blueprint], ''), [exercise], date, undefined, undefined);
+}
+
 function makeRange(from: LocalDate, to: LocalDate): LocalDateRange {
   return { from, to };
 }
@@ -146,6 +156,29 @@ describe('calculateStats', () => {
 
       expect(result.heaviestLift?.exerciseName).toBe('Deadlift');
       expect(result.heaviestLift?.weight.value.toNumber()).toBe(180);
+    });
+
+    it('does not count a set that failed without a rep', () => {
+      const date = LocalDate.of(2024, 3, 1);
+      const lifted = makeSession(date, 'Deadlift', 120, 5);
+      const failed = makeCompletedExercise(makeBlueprint('Deadlift', 1), 140, 0, makeOffset(date, 11));
+      const exercise = lifted.recordedExercises[0] as RecordedWeightedExercise;
+      const session = lifted.with({
+        recordedExercises: [exercise.with({ potentialSets: [...exercise.potentialSets, ...failed.potentialSets] })],
+      });
+
+      const result = calculateStats([session], 'kilograms', makeRange(date, date));
+
+      expect(result.heaviestLift?.weight.value.toNumber()).toBe(120);
+      expect(result.weightedExerciseStats[0]!.series.load.maxValue.value.toNumber()).toBe(120);
+    });
+
+    it('returns undefined when the only set failed without a rep', () => {
+      const date = LocalDate.of(2024, 3, 1);
+
+      const result = calculateStats([makeSession(date, 'Deadlift', 140, 0, 1)], 'kilograms', makeRange(date, date));
+
+      expect(result.heaviestLift).toBeUndefined();
     });
 
     it('returns undefined when no sessions are present', () => {
@@ -294,6 +327,17 @@ describe('calculateStats', () => {
       );
 
       expect(result.weightedExerciseStats.map((x) => x.exerciseName)).toEqual(['Deadlift', 'Squat', 'Bench Press']);
+    });
+
+    it('does not list cardio among the weighted exercises', () => {
+      const date = LocalDate.of(2024, 5, 1);
+      const result = calculateStats(
+        [makeSession(date, 'Squat', 100), makeCardioSession(date, Duration.ofMinutes(30))],
+        'kilograms',
+        makeRange(date, date),
+      );
+
+      expect(result.weightedExerciseStats.map((x) => x.exerciseName)).toEqual(['Squat']);
     });
 
     it('groups same exercise names under one stat entry', () => {
