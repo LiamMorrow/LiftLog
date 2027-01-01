@@ -214,8 +214,6 @@ export const selectMuscles = createSelector([selectExercises], (exercises) =>
     .toArray(),
 );
 
-export const selectExerciseIds = createSelector([selectExercises], (exercises) => Object.keys(exercises));
-
 export const storedSessionsReducer = storedSessionsSlice.reducer;
 
 export function getSessionReferenceTime(session: Session): OffsetDateTime {

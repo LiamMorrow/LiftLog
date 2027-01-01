@@ -13,6 +13,8 @@ import {
   readPerformances,
   readPreviousComparableSession,
   readExerciseHistory,
+  readExerciseUsage,
+  readLikelyNextExercises,
   readPreviousExercises,
   readSession,
   readSessions,
@@ -472,6 +474,71 @@ describe('readExerciseHistory', () => {
     db.transaction((tx) => setActiveSession(tx, sessionOf('Now', [squatAt(tickAt(10, 0))])));
 
     expect(readExerciseHistory(db, squatKey)).toHaveLength(1);
+  });
+});
+
+describe('readExerciseUsage', () => {
+  it('counts finished performances of a movement and points at the latest lineage', async () => {
+    const db = await createDb();
+    const later = makeRecordedExercise(
+      makeWeightedBlueprint({ name: 'Squats' }),
+      [10],
+      new Weight(110, 'kilograms'),
+      () => tickAt(10, 0),
+    );
+    db.transaction((tx) => {
+      writeSession(tx, sessionOf('Later', [later]));
+      writeSession(tx, sessionOf('Earlier', [squatAt(tickAt(9, 0))]));
+      writeSession(tx, sessionOf('Abandoned', [makeRecordedExercise(makeWeightedBlueprint(), [undefined])]));
+      setActiveSession(tx, sessionOf('In progress', [squatAt(tickAt(11, 0))]));
+    });
+
+    expect(readExerciseUsage(db)).toEqual({
+      squat: {
+        name: 'Squats',
+        count: 2,
+        lastCompletedAtMs: tickAt(10, 0).toInstant().toEpochMilli(),
+        progressionKey: later.progressionKey(),
+      },
+    });
+  });
+
+  it('counts cardio once started, and leaves deloads out', async () => {
+    const db = await createDb();
+    const cardio = RecordedCardioExercise.empty(makeCardioBlueprint(2));
+    const started = cardio.with({ sets: cardio.sets.map((set) => set.with({ completionDateTime: tickAt(9, 0) })) });
+    db.transaction((tx) => {
+      writeSession(tx, sessionOf('Cardio', [started]));
+      writeSession(tx, sessionOf('Skipped cardio', [cardio]));
+      writeSession(tx, sessionOf('Deload', [squatAt(tickAt(10, 0))]).with({ deload: true }));
+    });
+
+    expect(Object.values(readExerciseUsage(db))).toEqual([
+      expect.objectContaining({ count: 1, progressionKey: cardio.progressionKey() }),
+    ]);
+  });
+});
+
+describe('readLikelyNextExercises', () => {
+  const done = (name: string, sets: (number | undefined)[] = [10]) =>
+    makeRecordedExercise(makeWeightedBlueprint({ name }), sets, new Weight(50, 'kilograms'), () => tickAt(9, 0));
+  const nextAfter = async (name: string, ...workouts: Session[]) => {
+    const db = await createDb();
+    db.transaction((tx) => workouts.forEach((x) => writeSession(tx, x)));
+    return readLikelyNextExercises(db, makeWeightedBlueprint({ name }).movementKey());
+  };
+
+  it('lists what was performed after a movement, the closest first', async () => {
+    const push = () => sessionOf('Push', [done('Warmup'), done('Bench'), done('Dip'), done('Curl')]);
+
+    expect(await nextAfter('Bench', push(), push())).toEqual(['dip', 'curl']);
+  });
+
+  it('leaves out what came after it once, or was skipped', async () => {
+    const once = sessionOf('Once', [done('Bench'), done('Row'), done('Curl')]);
+    const skipped = () => sessionOf('Skipped', [done('Bench'), done('Dip', [undefined]), done('Curl')]);
+
+    expect(await nextAfter('Bench', once, skipped(), skipped())).toEqual(['curl']);
   });
 });
 

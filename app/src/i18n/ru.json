@@ -59,6 +59,7 @@
   "exercise.remove_from_workout.confirm.body": "Упражнение <em>{exercise}</em> будет удалено из <em>{session}</em>.",
   "exercise.reps.label": "Повторения",
   "exercise.resistance.label": "Сопротивление",
+  "exercise.search.placeholder": "Поиск",
   "exercise.select_reps.title": "Выбрать повторения",
   "exercise.sets.label": "Подходы",
   "exercise.target_distance.label": "Целевая дистанция",

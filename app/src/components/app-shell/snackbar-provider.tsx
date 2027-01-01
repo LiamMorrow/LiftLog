@@ -1,10 +1,10 @@
 import { AppText } from '@/components/foundation/app-text';
+import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector } from '@/store';
 import { SnackbarDescriptor, setCurrentSnackbar } from '@/store/app';
-import { withAlpha } from '@/utils/color';
 import { ReactNode, useEffect, useState } from 'react';
-import { Animated, Platform, Pressable, useAnimatedValue, View } from 'react-native';
+import { Animated, useAnimatedValue, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 
@@ -93,22 +93,21 @@ function Snackbar({
           {descriptor.text}
         </AppText>
         {descriptor.action && (
-          <Pressable
+          <TouchableRipple
             role="button"
             onPress={runAction}
-            android_ripple={{ color: withAlpha(colors.inversePrimary, 0.12) }}
-            style={({ pressed }) => ({
+            style={{
               marginRight: spacing[2],
               paddingHorizontal: spacing[3],
               paddingVertical: 10,
               borderRadius: 20,
-              opacity: Platform.OS === 'ios' && pressed ? 0.6 : 1,
-            })}
+              overflow: 'hidden',
+            }}
           >
             <AppText variant="labelLarge" color="inversePrimary">
               {descriptor.action}
             </AppText>
-          </Pressable>
+          </TouchableRipple>
         )}
       </View>
     </Animated.View>

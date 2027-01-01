@@ -13,6 +13,8 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import KeyboardArrowUpIcon from '@expo/material-symbols/keyboard_arrow_up.xml';
 import KeyboardArrowDownIcon from '@expo/material-symbols/keyboard_arrow_down.xml';
 
+const EXAMPLE_SEARCHES = ['rdl', 'ohp', 'db curl', 'press incline'];
+
 export default function ExerciseSearchAndFilters({
   searchText,
   setSearchText,
@@ -28,6 +30,9 @@ export default function ExerciseSearchAndFilters({
 }) {
   const { t } = useTranslate();
   const [filtersExpanded, setFiltersExpanded] = useState(false);
+  // Android selects the text on the layout that follows focus, which an empty field only gets once typed in
+  const [startsFilled] = useState(!!searchText);
+  const [example] = useState(() => EXAMPLE_SEARCHES[Math.floor(Math.random() * EXAMPLE_SEARCHES.length)]!);
   const selectedFiltersSubtitle =
     muscleFilters.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') ||
     t('exercise.filters.none_applied.label');
@@ -36,7 +41,8 @@ export default function ExerciseSearchAndFilters({
     <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
       <SearchField
         value={searchText}
-        selectTextOnFocus
+        placeholder={t('exercise.search.placeholder', { example })}
+        selectTextOnFocus={startsFilled}
         autoFocus={autoFocus}
         onChangeText={setSearchText}
         autoCapitalize={'words'}

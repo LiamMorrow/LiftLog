@@ -11,6 +11,11 @@ export interface ExerciseDescriptor {
   instructions: string;
   category: string;
 }
+
+export function newExerciseDescriptor(name: string, muscles: string[] = []): ExerciseDescriptor {
+  return { name, muscles, category: '', equipment: null, force: null, instructions: '', level: '', mechanic: '' };
+}
+
 export function fromExerciseDescriptorJSON(json: ExerciseDescriptorJSON): ExerciseDescriptor {
   return { ...json };
 }

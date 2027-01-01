@@ -9,14 +9,13 @@ import { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
 
-export function getSessionExerciseEditorHref(sessionId: string, index: number, opts?: { isNew?: boolean }): Href {
-  return `/exercise-editor?sessionId=${encodeURIComponent(sessionId)}&index=${index}${opts?.isNew ? '&isNew=1' : ''}`;
+export function getSessionExerciseEditorHref(sessionId: string, index: number): Href {
+  return `/exercise-editor?sessionId=${encodeURIComponent(sessionId)}&index=${index}`;
 }
 
-export function SessionExerciseEditor(props: { sessionId: string; index: number; isNew?: boolean }) {
+export function SessionExerciseEditor(props: { sessionId: string; index: number }) {
   const { t } = useTranslate();
   const exerciseIndex = props.index;
-  const isNew = props.isNew;
   const useImperialUnits = useAppSelector((x) => x.settings.useImperialUnits);
   const session = useAppSelectorWithArg(selectSession, props.sessionId);
   const dispatch = useDispatch();
@@ -53,7 +52,7 @@ export function SessionExerciseEditor(props: { sessionId: string; index: number;
   }, [hasExercise, dismiss]);
 
   return (
-    <FormPage title={isNew ? t('exercise.add.title') : t('exercise.edit.title')} avoidKeyboard>
+    <FormPage title={t('exercise.edit.title')} avoidKeyboard>
       {exercise && <ExerciseEditor exercise={exercise} updateExercise={saveExercise} />}
     </FormPage>
   );
