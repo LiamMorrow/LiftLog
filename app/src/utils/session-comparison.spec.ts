@@ -24,7 +24,7 @@ function session(...exercises: RecordedWeightedExercise[]) {
 }
 
 const changeOf = (current: Session, previous: Session | undefined, inProgress = false) =>
-  compareExercises(current, previous, inProgress).map((x) => x.change);
+  compareExercises(current, previous, inProgress, 'kilograms').map((x) => x.change);
 
 describe('compareExercises', () => {
   it('reports a volume increase as a percentage', () => {
@@ -46,6 +46,7 @@ describe('compareExercises', () => {
       session(lift('Pullups', [9, 9, 8], kg(0), 'bodyweight')),
       session(lift('Pullups', [8, 8, 8], kg(0), 'bodyweight')),
       false,
+      'kilograms',
     );
 
     expect(comparison?.measure).toEqual({ kind: 'reps', current: 26, previous: 24 });
@@ -65,6 +66,13 @@ describe('compareExercises', () => {
     expect(
       changeOf(session(lift('Wrist Rotations', [12], kg(6))), session(lift('Wrist Rotations', [undefined], kg(6)))),
     ).toEqual([{ kind: 'new' }]);
+  });
+
+  it('shows the volume in the given unit when the same exercise mixes units', () => {
+    const current = session(lift('Row', [10], new Weight(220.462, 'pounds')), lift('Row', [10], kg(100)));
+    const [comparison] = compareExercises(current, undefined, false, 'kilograms');
+
+    expect(comparison?.measure).toEqual({ kind: 'volume', current: kg(2000), previous: undefined });
   });
 
   it('compares across units', () => {

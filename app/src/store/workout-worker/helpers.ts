@@ -7,16 +7,17 @@ import {
 } from '@liftlog/models/session-models';
 import { toDurationJSON, toInstantJson } from '@liftlog/models/storage/versions/latest';
 import { CardioTimerInfo, CurrentExerciseDetails, RestTimerInfo } from '@liftlog/models/workout-worker-messages';
+import { WeightUnit } from '@liftlog/models/weight';
 import { Duration } from '@js-joda/core';
 
-export function workoutUpdatedEvent(session: Session, restTimersEnabled: boolean) {
+export function workoutUpdatedEvent(session: Session, restTimersEnabled: boolean, mixedUnit: WeightUnit) {
   return {
     type: 'WorkoutUpdatedEvent',
     workout: session.toJSON(),
     restTimerInfo: restTimersEnabled ? getTimerInfo(session) : undefined,
     cardioTimerInfo: getCardioTimerInfo(session),
     currentExerciseDetails: getCurrentExerciseDetails(session),
-    totalWeightLifted: session.totalWeightLifted.toJSON(),
+    totalWeightLifted: session.totalWeightLifted(mixedUnit).toJSON(),
     workoutDuration: toDurationJSON(session.duration ?? Duration.ZERO),
     autoFinishAt: toInstantJson(session.autoFinishAt?.toInstant()),
   } as const;

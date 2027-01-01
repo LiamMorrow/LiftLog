@@ -20,12 +20,6 @@ export interface TimeTrackedStatistic<T> {
   value: T;
 }
 
-// We use this to ensure that when showing multiple series with disparate data, we can ensure that the x axis points are properly aligned
-interface OptionalTimeTrackedStatistic<T> {
-  dateTime: OffsetDateTime;
-  value: T | undefined;
-}
-
 export interface RepsBreakdownStatistics {
   breakdown: Record<
     number,
@@ -64,13 +58,6 @@ export interface StatisticOverTime<T> {
 
 export type WeightedStatisticOverTime = StatisticOverTime<Weight>;
 
-export interface OptionalStatisticOverTime<T> {
-  title: string;
-  statistics: OptionalTimeTrackedStatistic<T>[];
-  maxValue: T;
-  minValue: T;
-}
-
 export interface HeaviestLift {
   exerciseName: string;
   weight: Weight;
@@ -83,7 +70,6 @@ export interface GranularStatisticView {
   averageSessionLength: Duration;
   heaviestLift: HeaviestLift | undefined;
   weightedExerciseStats: WeightedExerciseStatistics[];
-  sessionStats: OptionalStatisticOverTime<Weight>[];
   bodyweightStats: WeightedStatisticOverTime;
 }
 

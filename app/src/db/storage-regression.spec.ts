@@ -293,7 +293,6 @@ for (const source of ['migrated', 'restored'] satisfies FixtureSource[]) {
           maxWeightLiftedInAWorkout: plain(stats.maxWeightLiftedInAWorkout),
           heaviestLift: plain(stats.heaviestLift),
           bodyweight: digest(plain(stats.bodyweightStats)),
-          sessions: stats.sessionStats.map((x) => `${x.title} #${digest(plain(x))}`),
           exercises: stats.weightedExerciseStats.map((x) => `${x.exerciseName} #${digest(plain(x))}`),
         },
         'stats',

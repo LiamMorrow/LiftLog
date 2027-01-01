@@ -1,4 +1,4 @@
-import { setRestTimersEnabled } from '@/store/settings';
+import { selectPreferredWeightUnit, setRestTimersEnabled } from '@/store/settings';
 import {
   deleteStoredSession,
   closeSession,
@@ -55,7 +55,11 @@ export function applyWorkoutWorkerEffects(addEffect: AddEffectFn) {
       dispatch(notifySetTimer());
     }
     if (currentValue) {
-      dispatch(broadcastWorkoutEvent(workoutUpdatedEvent(currentValue, restTimersEnabled)));
+      dispatch(
+        broadcastWorkoutEvent(
+          workoutUpdatedEvent(currentValue, restTimersEnabled, selectPreferredWeightUnit(getState())),
+        ),
+      );
     }
     if (previousValue && !currentValue) {
       dispatch(clearSetTimerNotification());
@@ -67,7 +71,11 @@ export function applyWorkoutWorkerEffects(addEffect: AddEffectFn) {
     dispatch(notifySetTimer());
     const activeSession = selectActiveSession(getState());
     if (activeSession) {
-      dispatch(broadcastWorkoutEvent(workoutUpdatedEvent(activeSession, action.payload)));
+      dispatch(
+        broadcastWorkoutEvent(
+          workoutUpdatedEvent(activeSession, action.payload, selectPreferredWeightUnit(getState())),
+        ),
+      );
     }
   });
 

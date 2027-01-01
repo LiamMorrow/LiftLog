@@ -422,12 +422,11 @@ export class Session {
     return this.with({ blueprint: this.blueprint.with({ name }) });
   }
 
-  get totalWeightLifted(): Weight {
-    return this.recordedExercises.reduce(
-      (b, ex) =>
-        b.plus(ex instanceof RecordedWeightedExercise ? ex.totalWeightLiftedWith(this.bodyweight) : Weight.NIL),
-      Weight.NIL,
+  totalWeightLifted(mixedUnit: WeightUnit): Weight {
+    const weights = this.recordedExercises.flatMap((exercise) =>
+      exercise instanceof RecordedWeightedExercise ? exercise.weightsLiftedWith(this.bodyweight) : [],
     );
+    return Weight.sum(weights, mixedUnit);
   }
 
   get isComplete() {

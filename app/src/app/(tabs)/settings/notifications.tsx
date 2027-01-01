@@ -8,6 +8,7 @@ import { setRestNotifications, setRestTimersEnabled } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
 import { Platform } from 'react-native';
 import { useDispatch } from 'react-redux';
+import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
 import { FormPage } from '@/components/layout/form-page';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
@@ -17,6 +18,7 @@ export default function NotificationsPage() {
   const { t } = useTranslate();
   const settings = useAppSelector((state: RootState) => state.settings);
   const currentWorkout = useAppSelector(selectActiveSession);
+  const preferredWeightUnit = usePreferredWeightUnit();
   const dispatch = useDispatch();
   const notificationsText = useNotificationsSettingText();
   return (
@@ -45,7 +47,11 @@ export default function NotificationsPage() {
                   type: value ? 'WorkoutStartedEvent' : 'WorkoutEndedEvent',
                 }),
               );
-              dispatch(broadcastWorkoutEvent(workoutUpdatedEvent(currentWorkout, settings.restTimersEnabled)));
+              dispatch(
+                broadcastWorkoutEvent(
+                  workoutUpdatedEvent(currentWorkout, settings.restTimersEnabled, preferredWeightUnit),
+                ),
+              );
             }
           }}
         />

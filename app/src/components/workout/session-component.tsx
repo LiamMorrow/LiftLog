@@ -247,11 +247,12 @@ export default function SessionComponent(props: {
       </EditDockHost>
     );
 
+  const totalWeightLifted = session.totalWeightLifted(defaultWeightUnit);
   const summaryRow = {
     label: t('workout.summary.label'),
     supportingText:
       [
-        !session.totalWeightLifted.value.isZero() && formatWeight(session.totalWeightLifted, 0),
+        !totalWeightLifted.value.isZero() && formatWeight(totalWeightLifted, 0),
         session.duration && formatDuration(session.duration, 'hours-mins'),
       ]
         .filter(Boolean)

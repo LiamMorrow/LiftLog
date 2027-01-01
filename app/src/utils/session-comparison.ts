@@ -1,6 +1,6 @@
 import { MovementKey } from '@liftlog/models/blueprint-models';
 import { RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
-import { Weight } from '@liftlog/models/weight';
+import { Weight, WeightUnit } from '@liftlog/models/weight';
 import BigNumber from 'bignumber.js';
 
 export type ExerciseMeasure =
@@ -24,11 +24,12 @@ interface ExerciseTotals {
   exercises: RecordedWeightedExercise[];
   usesReps: boolean;
   completedSets: number;
+  weightsLifted: Weight[];
   volume: Weight;
   reps: number;
 }
 
-function totalsOf(session: Session) {
+function totalsOf(session: Session, mixedUnit: WeightUnit) {
   const totals = new Map<MovementKey, ExerciseTotals>();
   for (const exercise of session.recordedExercises) {
     if (!(exercise instanceof RecordedWeightedExercise)) {
@@ -36,12 +37,14 @@ function totalsOf(session: Session) {
     }
     const key = exercise.movementKey();
     const existing = totals.get(key);
+    const weightsLifted = [...(existing?.weightsLifted ?? []), ...exercise.weightsLiftedWith(undefined)];
     totals.set(key, {
       name: existing?.name ?? exercise.blueprint.name,
       exercises: [...(existing?.exercises ?? []), exercise],
       usesReps: existing?.usesReps ?? exercise.blueprint.resistance !== 'external',
       completedSets: (existing?.completedSets ?? 0) + exercise.completedSetCount,
-      volume: (existing?.volume ?? Weight.NIL).plus(exercise.totalWeightLifted),
+      weightsLifted,
+      volume: Weight.sum(weightsLifted, mixedUnit),
       reps: (existing?.reps ?? 0) + exercise.potentialSets.reduce((sum, x) => sum + (x.set?.repsCompleted ?? 0), 0),
     });
   }
@@ -80,9 +83,12 @@ export function compareExercises(
   session: Session,
   previousSession: Session | undefined,
   inProgress: boolean,
+  mixedUnit: WeightUnit,
 ): ExerciseComparison[] {
-  const previousTotals = previousSession ? totalsOf(previousSession) : new Map<MovementKey, ExerciseTotals>();
-  return [...totalsOf(session).entries()].map(([key, current]) => {
+  const previousTotals = previousSession
+    ? totalsOf(previousSession, mixedUnit)
+    : new Map<MovementKey, ExerciseTotals>();
+  return [...totalsOf(session, mixedUnit).entries()].map(([key, current]) => {
     const previous = previousTotals.get(key);
     return {
       key,

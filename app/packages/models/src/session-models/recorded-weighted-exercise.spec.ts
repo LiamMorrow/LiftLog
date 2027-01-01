@@ -180,7 +180,7 @@ describe('RecordedWeightedExercise derived values', () => {
     expect(exercise.currentSetIndex).toBe(1);
   });
 
-  it('totalWeightLifted sums weight times reps completed', () => {
+  it('weightsLiftedWith multiplies the weight of each set by the reps completed', () => {
     const t = tick();
     const exercise = new RecordedWeightedExercise(
       makeWeightedBlueprint(),
@@ -191,7 +191,11 @@ describe('RecordedWeightedExercise derived values', () => {
       ],
       undefined,
     );
-    expect(exercise.totalWeightLifted).toEqual(new Weight(650, 'kilograms'));
+    expect(exercise.weightsLiftedWith(undefined)).toEqual([
+      new Weight(500, 'kilograms'),
+      new Weight(150, 'kilograms'),
+      new Weight(0, 'kilograms'),
+    ]);
   });
 
   it('duration spans the earliest to latest completion time', () => {
@@ -262,9 +266,9 @@ describe('RecordedWeightedExercise bodyweight fold-in', () => {
     expect(ex.effectiveWeight(ex.potentialSets[0]!, bodyweight)).toEqual(new Weight(10, 'kilograms'));
   });
 
-  it('totalWeightLiftedWith folds the bodyweight into every set', () => {
+  it('weightsLiftedWith folds the bodyweight into every set', () => {
     const ex = bodyweightExercise(10, 5); // (80 + 10) × 5
-    expect(ex.totalWeightLiftedWith(bodyweight)).toEqual(new Weight(450, 'kilograms'));
+    expect(ex.weightsLiftedWith(bodyweight)).toEqual([new Weight(450, 'kilograms')]);
   });
 
   it('maxWeightWith reports the heaviest effective load', () => {
@@ -272,9 +276,9 @@ describe('RecordedWeightedExercise bodyweight fold-in', () => {
     expect(ex.maxWeightWith(bodyweight)).toEqual(new Weight(90, 'kilograms'));
   });
 
-  it('the zero-arg totalWeightLifted counts only the added weight', () => {
+  it('weightsLiftedWith counts only the added weight without a bodyweight', () => {
     const ex = bodyweightExercise(10, 5); // 10 × 5, no bodyweight folded in
-    expect(ex.totalWeightLifted).toEqual(new Weight(50, 'kilograms'));
+    expect(ex.weightsLiftedWith(undefined)).toEqual([new Weight(50, 'kilograms')]);
   });
 });
 

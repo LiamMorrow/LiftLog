@@ -64,6 +64,13 @@ export class Weight {
     return this.convertTo(max.unit).value.isGreaterThan(max.value);
   }
 
+  static sum(weights: Weight[], mixedUnit: WeightUnit): Weight {
+    const nonZeroWeights = weights.filter((weight) => !weight.value.isZero());
+    const total = nonZeroWeights.reduce((sum, weight) => sum.plus(weight), Weight.NIL);
+    const units = new Set(nonZeroWeights.map((weight) => weight.unit).filter((unit) => unit !== 'nil'));
+    return units.size === 1 ? total : total.convertTo(mixedUnit);
+  }
+
   static max(...weights: Weight[]): Weight {
     let maxWeight: Weight | undefined;
     for (const weight of weights) {

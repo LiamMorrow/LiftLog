@@ -10,7 +10,6 @@ import { Weight, WeightUnit } from '@liftlog/models/weight';
 import {
   GranularStatisticView,
   HeaviestLift,
-  OptionalStatisticOverTime,
   RepsBreakdownStatistics,
   StatisticOverTime,
   TimeTrackedStatistic,
@@ -48,15 +47,10 @@ export function calculateStats(
       },
       weightedExerciseStats: [],
       heaviestLift: undefined,
-      sessionStats: [],
     };
 
   // Only sessions with at least one exercise
   const sessionsWithExercises = sessions.filter((s) => s.recordedExercises.length > 0);
-  const daysBetween = Enumerable.from(sessionsWithExercises)
-    .select((c) => c.date)
-    .distinct((x) => x.toString())
-    .toArray();
   const workoutCount = sessionsWithExercises.length;
   const totalSets = sessionsWithExercises.reduce(
     (sessionTotal, session) =>
@@ -83,44 +77,6 @@ export function calculateStats(
     .toArray();
   // --- Bodyweight stats over time ---
   const bodyweightStats: WeightedStatisticOverTime = toStatisticOverTime(bodyWeightStatistics, loadOps);
-
-  // --- Session stats grouped by blueprint name, most recently performed first ---
-  const sessionStatGroups: { latestTime: OffsetDateTime; stat: OptionalStatisticOverTime<Weight> }[] = [];
-  const sessionsByBlueprint = new Map<string, Session[]>();
-  for (const session of sessionsWithExercises) {
-    const key = session.blueprint.name;
-    if (!sessionsByBlueprint.has(key)) sessionsByBlueprint.set(key, []);
-    sessionsByBlueprint.get(key)!.push(session);
-  }
-  for (const [name, group] of sessionsByBlueprint.entries()) {
-    const statistics = Enumerable.from(daysBetween)
-      .select((date) => {
-        const session = group.find((s) => s.date.equals(date));
-        return {
-          dateTime: date.atTime(12, 0).atZone(ZoneId.systemDefault()).toOffsetDateTime(),
-          value: session ? session.totalWeightLifted : undefined,
-        } satisfies TimeTrackedStatistic<Weight | undefined>;
-      })
-      .orderBy((x) => x.dateTime.toString())
-      .toArray();
-    const statsWithValue = statistics.filter((x) => x.value !== undefined);
-    const min = statsWithValue.length ? Weight.min(...statsWithValue.map((x) => x.value!)) : Weight.NIL;
-    const max = statsWithValue.length ? Weight.max(...statsWithValue.map((x) => x.value!)) : Weight.NIL;
-    const latestTime = group.reduce(
-      (latest, s) => (s.lastExercise?.latestTime?.isAfter(latest) ? s.lastExercise.latestTime : latest),
-      OffsetDateTime.MIN,
-    );
-    sessionStatGroups.push({ latestTime, stat: { title: name, statistics, minValue: min, maxValue: max } });
-  }
-  const sessionStats: OptionalStatisticOverTime<Weight>[] = sessionStatGroups
-    .sort((a, b) =>
-      a.latestTime.isEqual(b.latestTime)
-        ? a.stat.title.localeCompare(b.stat.title)
-        : a.latestTime.isAfter(b.latestTime)
-          ? -1
-          : 1,
-    )
-    .map((g) => g.stat);
 
   // --- Exercise stats grouped by normalized exercise name ---
   interface ExerciseStatAcc {
@@ -285,20 +241,12 @@ export function calculateStats(
     workoutsPerWeek,
     setsPerWeek,
     maxWeightLiftedInAWorkout: Weight.max(
-      ...Enumerable.from(sessionStats)
-        .defaultIfEmpty({
-          maxValue: Weight.NIL,
-          minValue: Weight.NIL,
-          title: '',
-          statistics: [],
-        })
-        .select((x) => x.maxValue)
-        .toArray(),
+      Weight.NIL,
+      ...sessionsWithExercises.map((session) => session.totalWeightLifted(preferredUnit)),
     ).convertTo(preferredUnit),
     averageSessionLength,
     heaviestLift,
     weightedExerciseStats: exerciseStats,
-    sessionStats,
     bodyweightStats,
   };
 }

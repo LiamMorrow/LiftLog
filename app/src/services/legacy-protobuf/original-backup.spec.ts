@@ -28,13 +28,13 @@ describe('a backup from the original liftlog', () => {
   });
 
   it('totals the same weight and bodyweight', () => {
-    const totalWeightLifted = sessions.map((x) => x.totalWeightLifted).reduce((a, b) => a.plus(b));
+    const totalWeightLifted = sessions.map((x) => x.totalWeightLifted('kilograms')).reduce((a, b) => a.plus(b));
     const bodyweightSum = sessions
       .values()
       .map((x) => x.bodyweight)
       .reduce((a, b) => (a && b ? a.plus(b) : a ? a : b));
 
-    expect(totalWeightLifted).toEqual(new Weight(705959.136, 'nil'));
+    expect(totalWeightLifted).toEqual(new Weight(705959.136, 'kilograms'));
     expect(bodyweightSum).toEqual(new Weight(3065.3, 'nil'));
   });
 

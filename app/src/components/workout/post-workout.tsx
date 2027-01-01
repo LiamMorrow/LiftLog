@@ -15,6 +15,7 @@ import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 import { readPreviousComparableSession } from '@liftlog/database/sessions';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
+import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { useSession } from '@/hooks/useSession';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { Session } from '@liftlog/models/session-models';
@@ -78,7 +79,7 @@ function PostWorkoutContent({ session, previousSession }: { session: Session; pr
   const streakToolbarItem = useStreakToolbarItem(useOwnHistory().streak);
   const { records, scope } = useHistoryRecords(session.id);
   const shownRecords = showAccomplishments ? (records ?? []) : [];
-  const comparisons = compareExercises(session, previousSession, inProgress);
+  const comparisons = compareExercises(session, previousSession, inProgress, usePreferredWeightUnit());
 
   return (
     <>
@@ -139,7 +140,7 @@ function SessionStatTiles(props: { session: Session; recordCount: number; record
   const { t } = useTranslate();
   const { colors } = useAppTheme();
   const { session } = props;
-  const volume = session.totalWeightLifted;
+  const volume = session.totalWeightLifted(usePreferredWeightUnit());
 
   const tiles: (StatTile | false | undefined)[] = [
     session.duration && {

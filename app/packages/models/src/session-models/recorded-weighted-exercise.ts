@@ -206,14 +206,9 @@ export class RecordedWeightedExercise {
     );
   }
 
-  get totalWeightLifted(): Weight {
-    return this.totalWeightLiftedWith(undefined);
-  }
-
-  totalWeightLiftedWith(bodyweight: Weight | undefined): Weight {
-    return this.potentialSets.reduce(
-      (accum, set) => accum.plus(this.effectiveWeight(set, bodyweight).multipliedBy(set.set?.repsCompleted ?? 0)),
-      Weight.NIL,
+  weightsLiftedWith(bodyweight: Weight | undefined): Weight[] {
+    return this.potentialSets.map((set) =>
+      this.effectiveWeight(set, bodyweight).multipliedBy(set.set?.repsCompleted ?? 0),
     );
   }
 

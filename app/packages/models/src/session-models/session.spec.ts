@@ -974,7 +974,42 @@ describe('Session derived values', () => {
       undefined,
       undefined,
     );
-    expect(session.totalWeightLifted).toEqual(new Weight(500, 'kilograms'));
+    expect(session.totalWeightLifted('pounds')).toEqual(new Weight(500, 'kilograms'));
+  });
+
+  it('totalWeightLifted uses the given unit when the lifted weights mix units', () => {
+    const t = tick();
+    const bp = makeWeightedBlueprint();
+    const exercises = [new Weight(100, 'kilograms'), new Weight(220.462, 'pounds')].map(
+      (weight) => new RecordedWeightedExercise(bp, [filledPotentialSet(5, t, weight)], undefined),
+    );
+    const session = new Session(
+      uuid(),
+      new SessionBlueprint('Test', [bp, bp], ''),
+      exercises,
+      LocalDate.of(2025, 4, 5),
+      undefined,
+      undefined,
+    );
+    expect(session.totalWeightLifted('kilograms')).toEqual(new Weight(1000, 'kilograms'));
+    expect(session.totalWeightLifted('pounds')).toEqual(new Weight(2204.62, 'pounds'));
+  });
+
+  it('totalWeightLifted ignores the unit of sets that are not completed', () => {
+    const t = tick();
+    const bp = makeWeightedBlueprint();
+    const session = new Session(
+      uuid(),
+      new SessionBlueprint('Test', [bp, bp], ''),
+      [
+        new RecordedWeightedExercise(bp, [emptyPotentialSet(60)], undefined),
+        new RecordedWeightedExercise(bp, [filledPotentialSet(5, t, new Weight(100, 'pounds'))], undefined),
+      ],
+      LocalDate.of(2025, 4, 5),
+      undefined,
+      undefined,
+    );
+    expect(session.totalWeightLifted('kilograms')).toEqual(new Weight(500, 'pounds'));
   });
 
   it('totalWeightLifted folds the session bodyweight into a bodyweight exercise', () => {
@@ -994,7 +1029,7 @@ describe('Session derived values', () => {
       undefined,
     );
     // (80 + 10) × 5
-    expect(session.totalWeightLifted).toEqual(new Weight(450, 'kilograms'));
+    expect(session.totalWeightLifted('kilograms')).toEqual(new Weight(450, 'kilograms'));
   });
 
   it('isComplete is true only when every exercise is complete', () => {

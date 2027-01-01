@@ -290,7 +290,7 @@ describe('WorkoutMessage JSON schema validation', () => {
           exercise: exercise.toJSON(),
           setIndex: exercise.currentSetIndex,
         },
-        totalWeightLifted: exercise.totalWeightLifted.toJSON(),
+        totalWeightLifted: Weight.sum(exercise.weightsLiftedWith(undefined), 'kilograms').toJSON(),
         workoutDuration: toDurationJSON(Duration.parse('PT5M30S')),
         autoFinishAt: undefined,
       };
