@@ -11,6 +11,8 @@ back at any time. Sets you have already logged stay as they are in both directio
 light sets makes those sets your carry-over numbers, because the workout then counts. When editing a past workout,
 the menu only marks it as a deload or as normal and leaves its numbers alone.
 
+An exercise added during a deload is lightened the same way.
+
 "Normally 102.5kg" under an exercise is the number you would have lifted this week, because a deload starts from
 the workout the plan produced after progression. There are three styles, and cardio is left alone in all of them:
 

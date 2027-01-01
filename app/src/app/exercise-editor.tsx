@@ -2,10 +2,9 @@ import { SessionExerciseEditor } from '@/components/workout/session-exercise-edi
 import { useLocalSearchParams } from 'expo-router';
 
 export default function ExerciseEditorPage() {
-  const { sessionId, index, isNew } = useLocalSearchParams<{
+  const { sessionId, index } = useLocalSearchParams<{
     sessionId: string;
     index: string;
-    isNew?: string;
   }>();
-  return <SessionExerciseEditor sessionId={sessionId} index={Number(index)} isNew={!!isNew} />;
+  return <SessionExerciseEditor sessionId={sessionId} index={Number(index)} />;
 }

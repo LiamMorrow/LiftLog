@@ -17,14 +17,10 @@ appId: com.limajuice.liftlog
     commands:
       - tapOn: 'Replace'
 - tapOn: 'Add exercise'
-- scrollUntilVisible:
-    element:
-      id: 'exercise-type'
-    direction: DOWN
+- inputText: 'Rowing, Stationary'
 - tapOn:
-    id: 'exercise-type'
-- tapOn: 'Cardio/time'
-- back
+    id: 'exercise-search-result'
+    index: 0
 
 # The plan says which metrics the set tracks, so its tiles are there before anything is entered.
 - assertVisible:

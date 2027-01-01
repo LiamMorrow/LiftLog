@@ -2,6 +2,7 @@ import { formatWeight } from '@/utils/format-weight';
 import { showSnackbar } from '@/store/app';
 import { Card, CardContent } from '@/components/foundation/card';
 import { useDispatch } from 'react-redux';
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { useAppTheme, spacing } from '@/hooks/useAppTheme';
@@ -42,7 +43,6 @@ import { AppText } from '@/components/foundation/app-text';
 import { match, P } from 'ts-pattern';
 import WeightFormat from '@/components/foundation/weight-format';
 import { formatDuration } from '@/utils/format-date';
-import { useAddExercise } from '@/hooks/useAddExercise';
 
 export default function SessionComponent(props: {
   session: Session;
@@ -97,7 +97,7 @@ export default function SessionComponent(props: {
       .with(undefined, () => undefined)
       .exhaustive();
   };
-  const addExercise = useAddExercise(editableSessionId);
+  const { push } = useRouter();
   const updateSession = (reducer: (session: Session) => Session) => props.updateSession?.(reducer);
   const saveTimerCheckpoint = (update: (session: Session) => Session) =>
     dispatch(updateStoredSession({ sessionId: session.id, update, isTimerCheckpoint: true }));
@@ -233,7 +233,7 @@ export default function SessionComponent(props: {
     label: t('exercise.add.title'),
     icon: AddIcon,
     systemImage: 'plus',
-    onPress: addExercise,
+    onPress: () => push({ pathname: '/exercise-search', params: { sessionId: session.id } }),
   };
 
   // The timer rides above the action, which keeps the action in place whether or not a rest is running.

@@ -17,9 +17,11 @@ appId: com.limajuice.liftlog
     commands:
       - tapOn: 'Replace'
 
-# Add an exercise (defaults to "New Exercise", 3 sets x 10 reps) and leave it as-is
+# Create an exercise (defaults to 3 sets x 10 reps). A fresh name, so no weight carries over from an earlier run
 - tapOn: 'Add exercise'
-- back
+- inputRandomText
+- tapOn:
+    id: 'create-exercise'
 
 # Log the first set, which starts the rest timer
 - tapOn:

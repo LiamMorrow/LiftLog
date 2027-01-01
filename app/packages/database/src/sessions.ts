@@ -6,7 +6,7 @@ import {
   sessionsSchema,
   weightedSetsSchema,
 } from './schema';
-import { MovementKey, ProgressionKey } from '@liftlog/models/blueprint-models';
+import { MovementKey, normalizeExerciseName, ProgressionKey } from '@liftlog/models/blueprint-models';
 import { TemporalComparer } from '@liftlog/models/comparers';
 import {
   freeformSessionName,
@@ -36,8 +36,10 @@ import { fromLocalDateJSON, toLocalDateJSON } from '@liftlog/models/storage/vers
 import { Duration, LocalDate, OffsetDateTime } from '@js-joda/core';
 import {
   and,
+  count,
   desc,
   eq,
+  exists,
   getTableColumns,
   gt,
   gte,
@@ -460,6 +462,47 @@ export function readExerciseHistory(db: Database, movementKey: MovementKey): Rec
     .where((exercise) => exercise.isStarted)
     .orderByDescending((exercise) => exercise.latestTime, TemporalComparer)
     .toArray();
+}
+
+export interface ExerciseUsage {
+  name: string;
+  count: number;
+  lastCompletedAtMs: number;
+  progressionKey: ProgressionKey;
+}
+
+/** How often each exercise was performed and which lineage it was last performed as, by normalized name. */
+export function readExerciseUsage(db: Database): Record<string, ExerciseUsage> {
+  const exercises = recordedExercisesSchema;
+  const isStartedCardio = exists(
+    db
+      .select({ ord: cardioSetsSchema.ord })
+      .from(cardioSetsSchema)
+      .where(and(ofExercise(cardioSetsSchema), isNotNull(cardioSetsSchema.completedAtMs))),
+  );
+  // SQLite takes the bare columns from the row that holds the max, which is the latest performance.
+  // A cross join keeps it reading session by session: grouping along the movement index is three times slower.
+  const rows = db
+    .select({
+      name: exercises.name,
+      count: count(),
+      lastCompletedAtMs: sql<number>`max(${sessionsSchema.lastCompletedAtMs})`.as('lastCompletedAtMs'),
+      progressionKey: exercises.progressionKey,
+    })
+    .from(sessionsSchema)
+    .crossJoin(exercises)
+    .where(
+      and(
+        eq(exercises.sessionId, sessionsSchema.id),
+        isFinished,
+        isNotDeload,
+        or(isNotNull(exercises.totalReps), isStartedCardio),
+      ),
+    )
+    .groupBy(exercises.movementKey)
+    .orderBy(sql`max(${sessionsSchema.lastCompletedAtMs})`)
+    .all();
+  return Object.fromEntries(rows.map((row) => [normalizeExerciseName(row.name), row]));
 }
 
 /** Each started exercise picked out by `where`, which may filter on the session and recorded exercise tables. */

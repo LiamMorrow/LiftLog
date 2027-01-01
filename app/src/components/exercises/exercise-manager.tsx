@@ -150,13 +150,7 @@ export default function ExerciseManager() {
       estimatedItemSize={64}
       recycleItems
       keyExtractor={(id) => id}
-      header={
-        <ExerciseFilterer
-          exerciseName=""
-          onFilteredExerciseIdsChange={setFilteredExerciseIds}
-          onSuggestedNewExercise={() => {}}
-        />
-      }
+      header={<ExerciseFilterer onFilteredExerciseIdsChange={setFilteredExerciseIds} />}
       renderItem={({ item }) => <ExerciseListItem exerciseId={item} onDelete={() => deleteExercise(item)} />}
       floatingChildren={
         <PageActions
