@@ -43,7 +43,9 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
   );
   const keyValueStore = new KeyValueStore();
   const sessionService = new SessionService(db, store.getState);
-  const notificationService = new NotificationService(store.getState, store.dispatch);
+  const preferenceService = new PreferenceService(keyValueStore);
+  const tolgee = getTolgee(preferenceService);
+  const notificationService = new NotificationService(store.getState, store.dispatch, tolgee);
   const encryptionService = new EncryptionService();
   const feedApiService = new FeedApiService(store.getState);
   const feedIdentityService = new FeedIdentityService(feedApiService, encryptionService);
@@ -57,10 +59,8 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
   });
   const deviceSyncHubService = new DeviceSyncHubService(deviceSyncHubConnection, store.getState);
   const stringSharer = new StringSharer();
-  const fileExportService = new FileExportService();
+  const fileExportService = new FileExportService(tolgee);
   const filePickerService = new FilePickerService();
-  const preferenceService = new PreferenceService(keyValueStore);
-  const aiChatService = new AiChatServiceV2(new HubConnectionFactory(), store.getState);
   const feedHubService = new FeedHubService(new HubConnectionFactory(), store.getState);
   feedHubService.setListener({
     connected: () => store.dispatch(feedHubConnected()),
@@ -68,7 +68,7 @@ export function createServices(store: Store<RootState>, db: ExpoSQLiteDatabase, 
     liveEnded: (userId, eventId) => store.dispatch(liveFrameEnded({ userId, eventId })),
     inboxNudge: () => store.dispatch(inboxNudged()),
   });
-  const tolgee = getTolgee(preferenceService);
+  const aiChatService = new AiChatServiceV2(new HubConnectionFactory(), store.getState, tolgee);
   const workoutWorkerService = new WorkoutWorker(store.dispatch, store.getState, tolgee);
   const healthExportService: HES = new HealthExportService();
   const databaseMigrationService = new DatabaseMigrationService(

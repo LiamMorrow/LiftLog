@@ -1,9 +1,11 @@
 import { useTranslate } from '@tolgee/react';
 import BigNumber from 'bignumber.js';
 import { useState } from 'react';
-import { NativeButton } from '@/components/foundation/native-button';
-import { shortFormatWeightUnit, Weight } from '@liftlog/models/weight';
-import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
+import { View } from 'react-native';
+import { Weight } from '@liftlog/models/weight';
+import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
+import TouchableRipple from '@/components/foundation/touchable-ripple';
+import WeightFormat from '@/components/foundation/weight-format';
 import { DockedEditor } from '@/components/foundation/edit-dock';
 import { WeightEditor } from '@/components/foundation/editors/weight-editor';
 
@@ -26,37 +28,53 @@ type WeightDisplayProps = {
 );
 export default function WeightDisplay(props: WeightDisplayProps) {
   const { t } = useTranslate();
+  const { colors } = useAppTheme();
   const [editorOpen, setEditorOpen] = useState(false);
-  const value = localeDisplayFormatBigNumber(props.weight?.value.decimalPlaces(4)) || '-';
-  const label = `${value} ${shortFormatWeightUnit(props.weight?.unit)}`.trim();
+
+  if (props.isReadonly) {
+    return <WeightFormat variant="bodyLarge" weight={props.weight} />;
+  }
 
   return (
     <>
-      <NativeButton testID="weight-display" variant="text" label={label} onPress={() => setEditorOpen(true)} />
-      {props.isReadonly ? null : (
-        <DockedEditor
-          open={editorOpen}
-          onClose={() => setEditorOpen(false)}
-          title={props.label ?? t('weight.weight.label')}
+      <View
+        style={{
+          backgroundColor: colors.tileBackgroundHigh,
+          borderRadius: rounding.roundedRectangleRadius,
+          overflow: 'hidden',
+        }}
+      >
+        <TouchableRipple
+          testID="weight-display"
+          accessibilityRole="button"
+          onPress={() => setEditorOpen(true)}
+          style={{ paddingHorizontal: spacing[4], paddingVertical: spacing[2] }}
         >
-          {props.allowNull ? (
-            <WeightEditor
-              allowNull
-              weight={props.weight}
-              updateWeight={props.updateWeight}
-              increment={props.increment}
-              allowNegative={props.allowNegative}
-            />
-          ) : (
-            <WeightEditor
-              weight={props.weight}
-              updateWeight={props.updateWeight}
-              increment={props.increment}
-              allowNegative={props.allowNegative}
-            />
-          )}
-        </DockedEditor>
-      )}
+          <WeightFormat variant="bodyLarge" weight={props.weight} />
+        </TouchableRipple>
+      </View>
+      <DockedEditor
+        open={editorOpen}
+        onClose={() => setEditorOpen(false)}
+        title={props.label ?? t('weight.weight.label')}
+      >
+        {props.allowNull ? (
+          <WeightEditor
+            allowNull
+            weight={props.weight}
+            updateWeight={props.updateWeight}
+            increment={props.increment}
+            allowNegative={props.allowNegative}
+          />
+        ) : (
+          <WeightEditor
+            weight={props.weight}
+            updateWeight={props.updateWeight}
+            increment={props.increment}
+            allowNegative={props.allowNegative}
+          />
+        )}
+      </DockedEditor>
     </>
   );
 }

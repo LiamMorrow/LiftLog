@@ -18,7 +18,7 @@ export default function SessionSummary({
   showSets,
   color = 'onSurface',
 }: SessionSummaryProps) {
-  const { colors, colorScheme } = useAppTheme();
+  const { colors } = useAppTheme();
   const rowGap = showSets ? spacing[2] : spacing[1];
   const groups = groupSupersets(session.recordedExercises)
     .map((group) => ({
@@ -35,7 +35,7 @@ export default function SessionSummary({
           style={
             showSets && {
               borderBottomWidth: groupIndex !== groups.length - 1 ? 1 : 0,
-              borderColor: colorScheme === 'light' ? colors.outlineVariant : colors.outline,
+              borderColor: colors.surfaceContainerHighest,
               paddingTop: groupIndex === 0 ? spacing[2] : 0,
               paddingBottom: spacing[2],
             }

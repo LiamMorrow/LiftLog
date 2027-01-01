@@ -147,11 +147,11 @@ async function fetchOnce(
   ]);
 
   if (!feedResponse.isSuccess()) {
-    dispatch(feedApiError({ message: 'Failed to fetch feed items', error: feedResponse.error!, action }));
+    dispatch(feedApiError({ messageKey: 'feed.error.load_feed.message', error: feedResponse.error!, action }));
     return undefined;
   }
   if (!usersResponse.isSuccess()) {
-    dispatch(feedApiError({ message: 'Failed to fetch users', error: usersResponse.error!, action }));
+    dispatch(feedApiError({ messageKey: 'feed.error.load_friends.message', error: usersResponse.error!, action }));
     return undefined;
   }
 

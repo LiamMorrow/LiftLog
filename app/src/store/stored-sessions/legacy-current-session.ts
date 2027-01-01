@@ -10,6 +10,7 @@ import { copyLogs, showSnackbar } from '@/store/app';
 import { selectPreferredWeightUnit } from '@/store/settings';
 import { putStoredSession, setActiveSessionId, upsertStoredSessions } from '@/store/stored-sessions';
 import { AppDispatch, RootState } from '@/store/store';
+import { TolgeeInstance } from '@tolgee/react';
 
 /**
  * Before the session table owned the in-progress workout, it lived in its own key-value file. This
@@ -23,6 +24,7 @@ export async function migrateLegacyCurrentSession(
   getState: () => RootState,
   keyValueStore: KeyValueStore,
   logger: Logger,
+  tolgee: TolgeeInstance,
 ) {
   try {
     const version = await keyValueStore.getItem(`${storageKey}-Version`);
@@ -50,8 +52,8 @@ export async function migrateLegacyCurrentSession(
     logger.error('Failed to migrate the legacy current session', e);
     dispatch(
       showSnackbar({
-        text: 'Failed to load current session. Please submit a bug report with your logs in settings!',
-        action: 'Copy logs',
+        text: tolgee.t('workout.load_current_failed.message'),
+        action: tolgee.t('settings.copy_logs.title'),
         dispatchAction: copyLogs(),
       }),
     );

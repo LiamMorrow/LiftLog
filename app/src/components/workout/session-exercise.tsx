@@ -10,9 +10,12 @@ import WeightedExercise from '@/components/workout/weighted/weighted-exercise';
 import { CardioExercise } from '@/components/workout/cardio/cardio-exercise';
 import { SupersetBadge } from '@/components/workout/superset-group';
 import { getSessionExerciseEditorHref } from '@/components/workout/session-exercise-editor';
+import { showSnackbar } from '@/store/app';
 import { LocalDate, LocalTime, OffsetDateTime, ZoneId } from '@js-joda/core';
+import { useTranslate } from '@tolgee/react';
 import { useRouter } from 'expo-router';
 import { memo } from 'react';
+import { useDispatch } from 'react-redux';
 import { match, P } from 'ts-pattern';
 
 export type SessionUpdater = (update: (session: Session) => Session) => void;
@@ -61,11 +64,23 @@ interface SessionExerciseProps {
 export const SessionExercise = memo(function SessionExercise(props: SessionExerciseProps) {
   const { index, updateSession, editableSessionId, isReadonly } = props;
   const { push } = useRouter();
+  const { t } = useTranslate();
+  const dispatch = useDispatch();
   const titleLeading = props.supersetLabel && <SupersetBadge label={props.supersetLabel} />;
   const onEditExercise = editableSessionId
     ? () => push(getSessionExerciseEditorHref(editableSessionId, index))
     : undefined;
-  const onRemoveExercise = () => updateSession((s) => s.withRemovedExercise(index));
+  const onRemoveExercise = () => {
+    const removedExercise = props.exercise;
+    updateSession((s) => s.withRemovedExercise(index));
+    dispatch(
+      showSnackbar({
+        text: t('exercise.removed.message', { name: removedExercise.blueprint.name }),
+        action: t('generic.undo.button'),
+        onAction: () => updateSession((s) => s.withInsertedExercise(index, removedExercise)),
+      }),
+    );
+  };
   const onMoveExerciseUp =
     !isReadonly && index > 0 ? () => updateSession((s) => s.withExerciseMovedUp(index)) : undefined;
   const onMoveExerciseDown =

@@ -1,42 +1,26 @@
 # CLI
 
-`@liftlog/cli` (`app/packages/cli/`) is the `liftlog` command. It joins [device sync](./DeviceSync.md) as one more device, and keeps a
-copy of the workouts, plans and exercises on the computer. The [device sync guide](./DeviceSyncGuide.md) has the steps for users.
+`@liftlog/cli` (`app/packages/cli/`) joins [device sync](./DeviceSync.md) as one more device, and keeps a copy of the workouts, plans and
+exercises on the computer. The [device sync guide](./DeviceSyncGuide.md) has the steps for users.
 
 ## Running it
 
-The CLI needs Node 22.16 or later. Users run `npx @liftlog/cli <command>`.
-
-For development, run these from `app/`. `scripts/build-cli.mjs` builds `packages/cli/dist/liftlog.cjs`, and `npx liftlog` runs that file:
-
-```bash
-node scripts/build-cli.mjs
-npx liftlog get workouts --latest 5
-```
-
-`npm run cli -- <command>` does both, but npm prints two extra lines to stdout. Don't use `npm run cli` in a pipe.
-
-The build has the source of the other `@liftlog` packages and most dependencies in `liftlog.cjs`. jq is in `jq-worker.cjs`, which `liftlog mcp` runs in a worker thread. A dependency that is `external` in
-`build-cli.mjs` has to be in `dependencies` in `package.json`, and every other dependency belongs in `devDependencies`.
-
-The specs run with `npx vitest run packages/cli`. `TestDevices` pairs a phone with the computer through a fake server in memory, and the specs
-call the commands and the MCP server directly. `build.spec.ts` builds the CLI into `dist/` and starts it. The `pair` command has no spec,
-because it needs a terminal and a hub connection. Test it by hand after you change it.
+The CLI needs Node 22.16 or later. Run it with `npx @liftlog/cli <command>`.
 
 ## Commands
 
-| Command        | What it does                                                                    |
-| -------------- | ------------------------------------------------------------------------------- |
-| `pair`         | Shows a QR code for the device that has the data, and receives the initial sync |
-| `sync`         | Fetches changes, sends unsent changes, and runs the daily drift check. The other commands do this too           |
-| `get <type>`   | Prints `workouts`, `plans` or `exercises` as JSON, with filters such as `--exercise` |
-| `edit <type>` | Opens records in a text editor, then applies the changes. Has the same filters as `get` |
-| `apply <file>` | Shows what the records in a file will change, asks, then saves and sends the changes |
-| `undo` | Reverts the last `apply` or `edit` |
-| `unpair` | Sends the last changes, and stops syncing this computer |
-| `mcp` | Runs an [MCP server](#mcp-server) for AI apps |
+| Command        | What it does                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `pair`         | Shows a QR code for the device that has the data, and receives the initial sync                       |
+| `sync`         | Fetches changes, sends unsent changes, and runs the daily drift check. The other commands do this too |
+| `get <type>`   | Prints `workouts`, `plans` or `exercises` as JSON, with filters such as `--exercise`                  |
+| `edit <type>`  | Opens records in a text editor, then applies the changes. Has the same filters as `get`               |
+| `apply <file>` | Shows what the records in a file will change, asks, then saves and sends the changes                  |
+| `undo`         | Reverts the last `apply` or `edit`                                                                    |
+| `unpair`       | Sends the last changes, and stops syncing this computer                                               |
+| `mcp`          | Runs an [MCP server](#mcp-server) for AI apps                                                         |
 
-`liftlog <command> --help` has the options and examples for each command. The help is in `main.ts`, which uses
+`npx @liftlog/cli <command> --help` has the options and examples for each command. The help is in `main.ts`, which uses
 [Commander](https://github.com/tj/commander.js).
 
 - **Pairing needs a terminal.** The user has to [confirm](./DeviceSync.md#what-protects-pairing) that the other device shows this computer
@@ -57,7 +41,12 @@ because it needs a terminal and a hub connection. Test it by hand after you chan
 opens in the editor.
 
 ```json
-{ "type": "workout", "id": "...", "revision": "61f59753a335", "value": { "version": 7, "date": "2026-12-28" } }
+{
+  "type": "workout",
+  "id": "...",
+  "revision": "61f59753a335",
+  "value": { "version": 7, "date": "2026-12-28" }
+}
 ```
 
 The `value` is the JSON of the [latest version](./Migrations.md) of the model. The schemas are in
@@ -67,9 +56,9 @@ The `value` is the JSON of the [latest version](./Migrations.md) of the model. T
 This renames an exercise in every workout:
 
 ```bash
-liftlog get workouts --exercise "pull ups" \
+npx @liftlog/cli get workouts --exercise "pull ups" \
   | jq -c '(.value.recordedExercises[].blueprint | select(.name == "Pull ups") | .name) = "Pull-ups"' > pullups.jsonl
-liftlog apply pullups.jsonl
+npx @liftlog/cli apply pullups.jsonl
 ```
 
 - **Confirming.** `apply` needs a terminal to ask in. In a script, add `--yes`. `--dry-run` only shows the changes.
@@ -91,16 +80,16 @@ liftlog apply pullups.jsonl
 
 ## MCP server
 
-`liftlog mcp` lets an AI app, such as Claude, read and edit the data. The app starts the command and talks to it over stdin and stdout. The
-code is in `src/mcp/`, and uses the same functions as the other commands.
+`npx @liftlog/cli mcp` lets an AI app, such as Claude, read and edit the data. The app starts the command and talks to it over stdin and
+stdout. The code is in `src/mcp/`, and uses the same functions as the other commands.
 
-| Tool              | What it does                                                                  |
-| ----------------- | ----------------------------------------------------------------------------- |
-| `get_schema`      | Returns the JSON schema of a workout, plan or exercise                        |
-| `query`           | Runs a [jq](https://jqlang.org) program on every record of a type             |
-| `propose_changes` | Checks changes, and describes them without saving                             |
-| `apply_changes`   | Saves a proposal, and sends the changes. Asks the user first                  |
-| `undo`            | The same as the `undo` command. Asks the user first                           |
+| Tool              | What it does                                                      |
+| ----------------- | ----------------------------------------------------------------- |
+| `get_schema`      | Returns the JSON schema of a workout, plan or exercise            |
+| `query`           | Runs a [jq](https://jqlang.org) program on every record of a type |
+| `propose_changes` | Checks changes, and describes them without saving                 |
+| `apply_changes`   | Saves a proposal, and sends the changes. Asks the user first      |
+| `undo`            | The same as the `undo` command. Asks the user first               |
 
 - **Why jq.** A history of a few hundred workouts is several megabytes of JSON, which is too much for a model to read or write. With jq, the
   model writes one short program that counts records or changes all of them. jq runs in WebAssembly, and can't read files or environment
@@ -109,12 +98,6 @@ code is in `src/mcp/`, and uses the same functions as the other commands.
   support elicitation, only the app's own prompt for running a tool protects the data.
 - **Proposals.** The server keeps proposals in memory until the app closes. A proposal is refused if a record has changed since.
 - **stdout.** Only the protocol can write to stdout. Functions that the server uses return their text, and the commands print it.
-
-To try a development build in Claude Code, run this from `app/`:
-
-```bash
-claude mcp add liftlog-dev -- npx liftlog mcp
-```
 
 ## What the CLI leaves out
 
@@ -139,3 +122,23 @@ The tables aren't part of the CLI's interface, because they change with the app.
 ## Troubleshooting
 
 Set `NODE_DEBUG=liftlog` to print the details of failed requests and messages that can't be read.
+
+## Development
+
+Run these from `app/`. `scripts/build-cli.mjs` builds `packages/cli/dist/liftlog.cjs`, and `npx liftlog` runs that file:
+
+```bash
+node scripts/build-cli.mjs
+npx liftlog get workouts --latest 5
+```
+
+To try the build in Claude Code, add it as a separate MCP server:
+
+```bash
+claude mcp add liftlog-dev -- npx liftlog mcp
+```
+
+`npm run cli -- <command>` builds and runs the CLI in one step, but npm prints two extra lines to stdout. Don't use `npm run cli` in a pipe.
+
+The build puts the other `@liftlog` packages and most dependencies in `liftlog.cjs`. A dependency that is `external` in `build-cli.mjs` has
+to be in `dependencies` in `package.json`, and every other dependency belongs in `devDependencies`.

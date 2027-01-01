@@ -6,17 +6,18 @@ import LinkIcon from '@expo/material-symbols/link.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
 import NotificationsIcon from '@expo/material-symbols/notifications.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
-import Form from '@/components/foundation/form';
 import { NativeButton } from '@/components/foundation/native-button';
 import { Pager } from '@/components/foundation/pager';
 import { SelectPickerOption } from '@/components/foundation/select-picker';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
+import { usePageWidthStyle } from '@/components/layout/page-width';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import ThemeChooser from '@/components/settings/theme-chooser';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
 import { LanguageLink } from '@/components/settings/language-link';
 import { useAppSelector } from '@/store';
 import {
@@ -46,6 +47,7 @@ import { useRouter } from 'expo-router';
 import { HealthExportSwitch, useCanExportHealth } from '@/components/settings/health-export-switch';
 
 export function WelcomeWizard() {
+  const notificationsText = useNotificationsSettingText();
   const notificationsEnabled = useAppSelector((x) => x.settings.restNotifications);
   const formatDate = useFormatDate();
   const daysOfWeekOptions: SelectPickerOption<DayOfWeek>[] = [
@@ -190,10 +192,9 @@ export function WelcomeWizard() {
       <AppText variant="titleMedium">{t('settings.notifications.title')}</AppText>
       <SegmentedGroup>
         <SegmentedListSwitch
-          label={t('rest.notifications.title')}
+          {...notificationsText}
           icon={NotificationsIcon}
           systemImage="bell"
-          supportingText={t('rest.notifications.subtitle')}
           value={settings.restNotifications}
           onValueChange={(value) => dispatch(setRestNotifications(value))}
         />
@@ -235,7 +236,7 @@ export function WelcomeWizard() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBackground }}>
       <View style={[styles.container]}>
         <Pager fill page={currentPage} onPageChange={setCurrentPage}>
           {renderCrashReportsPage()}
@@ -264,8 +265,9 @@ export function WelcomeWizard() {
 }
 
 function WizardPage({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const pageWidthStyle = usePageWidthStyle({ narrow: true });
   return (
-    <ScrollView contentContainerStyle={styles.pageContent}>
+    <ScrollView contentContainerStyle={[pageWidthStyle, styles.pageContent]}>
       <View style={styles.headerSection}>
         <AppText variant="headlineMedium" style={styles.pageTitle}>
           {title}
@@ -274,7 +276,7 @@ function WizardPage({ title, subtitle, children }: { title: string; subtitle: st
           {subtitle}
         </AppText>
       </View>
-      <Form>{children}</Form>
+      {children}
     </ScrollView>
   );
 }
@@ -285,9 +287,10 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     paddingVertical: spacing.pageVerticalMargin,
+    gap: spacing.sectionGap,
   },
   headerSection: {
-    marginBottom: spacing[8],
+    marginBottom: spacing[4],
     alignItems: 'center',
   },
   pageTitle: {

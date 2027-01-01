@@ -1,4 +1,4 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { Card, CardContent } from '@/components/foundation/card';
 import { NativeButton } from '@/components/foundation/native-button';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
@@ -6,7 +6,7 @@ import { latestWhatsNewId, whatsNewEntries, WhatsNewEntry } from '@/models/whats
 import { useAppSelector } from '@/store';
 import { selectHasUnseenWhatsNew, setLastSeenWhatsNewId } from '@/store/settings';
 import { T, useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
@@ -27,14 +27,13 @@ export default function WhatsNew() {
   const entries = [...whatsNewEntries].reverse();
 
   return (
-    <FullHeightScrollView scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}>
-      <Stack.Screen options={{ title: t('whats_new.title') }} />
-      <View style={{ gap: spacing[3], paddingTop: spacing[4] }}>
+    <FormPage title={t('whats_new.title')}>
+      <View style={{ gap: spacing[2] }}>
         {entries.map((entry) => (
           <WhatsNewCard key={entry.id} entry={entry} />
         ))}
       </View>
-    </FullHeightScrollView>
+    </FormPage>
   );
 }
 

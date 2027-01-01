@@ -17,6 +17,7 @@ import { useEffect } from 'react';
 import { useDeviceSyncInbox } from '@/hooks/useDeviceSyncInbox';
 import { useDeviceSyncUpdatePrompt } from '@/hooks/useDeviceSyncUpdatePrompt';
 import { useSystemLanguageSync } from '@/hooks/useSystemLanguageSync';
+import { useIsRailShown } from '@/hooks/useWindowLayout';
 import { featureFlags } from 'react-native-screens';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -62,9 +63,15 @@ export default function RootLayout() {
   );
 }
 
+// The navigation rail clears the side inset, and the title bars beside the rail would add the same inset again.
+const railSideInsetProps = {
+  headerConfig: I18nManager.isRTL ? { disableRightInsetApplication: true } : { disableLeftInsetApplication: true },
+};
+
 function Layout() {
   const { colors } = useAppTheme();
   const router = useRouter();
+  const isRailShown = useIsRailShown();
   useSystemLanguageSync();
   useDeviceSyncInbox();
   useDeviceSyncUpdatePrompt();
@@ -76,7 +83,10 @@ function Layout() {
   }, []);
   return (
     <StackWithHeader>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false, unstable_nativeProps: isRailShown ? railSideInsetProps : undefined }}
+      />
       <Stack.Screen name="exercise-search" options={{ presentation: 'modal' }} />
       <Stack.Screen name="cardio-set-editor" options={{ presentation: 'modal' }} />
       <Stack.Screen name="copy-exercise" options={{ presentation: 'modal' }} />
@@ -102,7 +112,7 @@ function Layout() {
           sheetAllowedDetents: [0.6, 0.95],
           sheetGrabberVisible: true,
           sheetCornerRadius: 28,
-          contentStyle: { backgroundColor: colors.surface },
+          contentStyle: { backgroundColor: colors.pageBackground },
           headerShown: false,
         }}
       />

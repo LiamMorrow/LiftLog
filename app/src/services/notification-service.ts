@@ -1,6 +1,7 @@
 import { RootState } from '@/store';
 import { OffsetDateTime } from '@js-joda/core';
 import { Dispatch } from '@reduxjs/toolkit';
+import { TolgeeInstance } from '@tolgee/react';
 import { PermissionsAndroid } from 'react-native';
 
 /**
@@ -11,6 +12,7 @@ export class NotificationService {
   constructor(
     readonly getState: () => RootState,
     readonly dispatch: Dispatch,
+    readonly tolgee: TolgeeInstance,
   ) {}
 
   async requestPermission(): Promise<void> {

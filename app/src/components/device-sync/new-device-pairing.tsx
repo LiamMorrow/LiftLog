@@ -9,7 +9,7 @@ import { PageActions } from '@/components/foundation/page-actions';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListOption } from '@/components/foundation/segmented-list-option';
 import { TitledSection } from '@/components/foundation/titled-section';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useAppSelector } from '@/store';
@@ -24,7 +24,7 @@ import ShareIcon from '@expo/material-symbols/share.xml';
 import { useTranslate } from '@tolgee/react';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useState } from 'react';
-import { Image, useWindowDimensions } from 'react-native';
+import { Image } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { match } from 'ts-pattern';
 
@@ -77,9 +77,9 @@ export function NewDevicePairing() {
     }));
 
   return (
-    <SettingsPage title={t('device_sync.new_device.title')} caption={caption} actions={actions} centered={centered}>
+    <FormPage title={t('device_sync.new_device.title')} caption={caption} actions={actions} centered={centered}>
       {content}
-    </SettingsPage>
+    </FormPage>
   );
 }
 
@@ -154,7 +154,6 @@ function ShowCodeActions({ deviceName, keepsWorkouts }: { deviceName: string; ke
 function PairingCode() {
   const { t } = useTranslate();
   const { colors } = useAppTheme();
-  const { width } = useWindowDimensions();
   const link = useAppSelector(selectPairingUrl);
   const name = useAppSelector((x) => x.deviceSync.identity?.name);
   useKeepAwake();
@@ -169,7 +168,6 @@ function PairingCode() {
       themeColor: colors.primary,
       errorCorrectionLevel: 'M',
     });
-  const displayWidth = Math.min(width - spacing.pageHorizontalMargin * 2, MAX_CODE_WIDTH);
 
   return (
     <>
@@ -180,8 +178,9 @@ function PairingCode() {
           source={{ uri: `data:image/png;base64,${image.encodeToBase64()}` }}
           style={{
             alignSelf: 'center',
-            width: displayWidth,
-            height: (displayWidth * image.height()) / image.width(),
+            width: '100%',
+            maxWidth: MAX_CODE_WIDTH,
+            aspectRatio: image.width() / image.height(),
             borderRadius: spacing[6],
           }}
         />

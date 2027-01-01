@@ -48,7 +48,7 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
   // Dispatched AFTER settings, so we can safely access settings
   addEffect(
     initializeStoredSessionsStateSlice,
-    async (_, { cancelActiveListeners, getState, dispatch, extra: { keyValueStore, db, logger } }) => {
+    async (_, { cancelActiveListeners, getState, dispatch, extra: { keyValueStore, db, logger, tolgee } }) => {
       cancelActiveListeners();
       if (!getState().settings.isHydrated) {
         throw new Error('Settings must be hydrated before stored sessions');
@@ -72,7 +72,7 @@ export function applyStoredSessionsEffects(addEffect: AddEffectFn) {
         }
       });
 
-      await migrateLegacyCurrentSession(dispatch, getState, keyValueStore, logger);
+      await migrateLegacyCurrentSession(dispatch, getState, keyValueStore, logger, tolgee);
 
       const savedExercises = (await db.select().from(exercisesSchema)).reduce(
         toRecord(

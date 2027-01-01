@@ -1,14 +1,14 @@
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { PageList } from '@/components/layout/page-list';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import DeleteIcon from '@expo/material-symbols/delete.xml';
 import { ListItem } from '@/components/foundation/list-item';
 import { PageActions } from '@/components/foundation/page-actions';
 import AddIcon from '@expo/material-symbols/add.xml';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { useScroll } from '@/hooks/useScrollListener';
 import {
   deleteExercise as deleteExerciseAction,
   restoreExercise,
@@ -24,9 +24,7 @@ import { SwipeRow, type SwipeRowRef } from 'react-native-swipe-list-view';
 import { showSnackbar } from '@/store/app';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import ExerciseFilterer from '@/components/exercises/exercise-filterer';
-import { LegendList } from '@legendapp/list/react-native';
 import { translateExerciseMeta } from '@/utils/exercise-meta';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getExerciseDescriptorEditorHref } from '@/components/exercises/exercise-descriptor-editor';
 
@@ -51,7 +49,6 @@ function ExerciseListItem({ exerciseId, onDelete }: { exerciseId: string; onDele
           alignItems: 'flex-end',
           justifyContent: 'center',
           flex: 1,
-          paddingVertical: 4,
         }}
       >
         <TouchableRipple
@@ -74,7 +71,7 @@ function ExerciseListItem({ exerciseId, onDelete }: { exerciseId: string; onDele
         // Otherwise delete button can show through when there is no desc
         description={exercise.muscles.map((m) => translateExerciseMeta(t, 'muscle', m)).join(', ') || ' '}
         descriptionNumberOfLines={1}
-        style={{ backgroundColor: colors.surface }}
+        style={{ backgroundColor: colors.cardBackground }}
         onPress={() => {
           if (!rowRef.current?.isOpen) {
             push(getExerciseDescriptorEditorHref(exerciseId));
@@ -100,9 +97,6 @@ export default function ExerciseManager() {
   useMountEffect(() => {
     setFilteredExerciseIds(Object.keys(exercises));
   });
-  const insets = useSafeAreaInsets();
-  const [floatingBottomSize, setFloatingBottomSize] = useState(0);
-  const bottomInsetHeight = floatingBottomSize + (Platform.select({ ios: insets.bottom }) ?? 0);
 
   const addExercise = () => {
     const newId = uuid();
@@ -110,7 +104,7 @@ export default function ExerciseManager() {
       updateExercise({
         id: newId,
         exercise: {
-          name: 'New exercise',
+          name: t('exercise.new_default_name.label'),
           category: '',
           equipment: null,
           force: null,
@@ -148,43 +142,23 @@ export default function ExerciseManager() {
     );
   };
 
-  const flatListItems = useMemo(() => ['filter', ...filteredExerciseIds], [filteredExerciseIds]);
-  const { handleScroll } = useScroll();
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={{ left: 'additive', right: 'additive', top: 'off', bottom: 'off' }}>
-      <LegendList
-        onScroll={handleScroll}
-        contentContainerStyle={{
-          paddingTop: spacing.pageVerticalMargin,
-          paddingBottom: bottomInsetHeight + spacing.pageVerticalMargin,
-        }}
-        style={{ flex: 1 }}
-        data={flatListItems}
-        estimatedItemSize={64}
-        recycleItems
-        getItemType={(_, index) => (index === 0 ? 'filters' : 'exercise')}
-        keyExtractor={(item, index) => (index === 0 ? 'filters' : item)}
-        renderItem={({ item, index }) => {
-          if (index === 0) {
-            return (
-              <ExerciseFilterer
-                exerciseName=""
-                onFilteredExerciseIdsChange={setFilteredExerciseIds}
-                onSuggestedNewExercise={() => {}}
-              />
-            );
-          }
-          return <ExerciseListItem exerciseId={item} onDelete={() => deleteExercise(item)} />;
-        }}
-      />
-      <View
-        onLayout={(event) => setFloatingBottomSize(event.nativeEvent.layout.height)}
-        style={{
-          position: 'absolute',
-          bottom: Platform.select({ ios: insets.bottom }) ?? 0,
-          width: '100%',
-        }}
-      >
+    <PageList
+      narrow
+      rows="segmented"
+      data={filteredExerciseIds}
+      estimatedItemSize={64}
+      recycleItems
+      keyExtractor={(id) => id}
+      header={
+        <ExerciseFilterer
+          exerciseName=""
+          onFilteredExerciseIdsChange={setFilteredExerciseIds}
+          onSuggestedNewExercise={() => {}}
+        />
+      }
+      renderItem={({ item }) => <ExerciseListItem exerciseId={item} onDelete={() => deleteExercise(item)} />}
+      floatingChildren={
         <PageActions
           primary={{
             label: t('exercise.add.button'),
@@ -193,7 +167,7 @@ export default function ExerciseManager() {
             onPress: addExercise,
           }}
         />
-      </View>
-    </SafeAreaView>
+      }
+    />
   );
 }

@@ -1,10 +1,10 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import { ExerciseEditor } from '@/components/exercise-editor/exercise-editor';
 import { ExerciseBlueprint } from '@liftlog/models/blueprint-models';
 import { useAppSelector, useAppSelectorWithArg } from '@/store';
 import { selectSession, updateStoredSession } from '@/store/stored-sessions';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { useOnDismiss } from '@/hooks/useOnDismiss';
@@ -23,8 +23,6 @@ export function SessionExerciseEditor(props: { sessionId: string; index: number;
   const { dismiss } = useRouter();
 
   const exercise = session?.exerciseBlueprintToEdit(exerciseIndex);
-
-  const title = isNew ? t('exercise.add.title') : t('exercise.edit.title');
 
   // Hold the edited exercise locally and only apply it to the session when the route is dismissed
   const draftRef = useRef<ExerciseBlueprint | undefined>(undefined);
@@ -55,9 +53,8 @@ export function SessionExerciseEditor(props: { sessionId: string; index: number;
   }, [hasExercise, dismiss]);
 
   return (
-    <FullHeightScrollView avoidKeyboard modal>
-      <Stack.Screen options={{ title }} />
+    <FormPage title={isNew ? t('exercise.add.title') : t('exercise.edit.title')} avoidKeyboard>
       {exercise && <ExerciseEditor exercise={exercise} updateExercise={saveExercise} />}
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

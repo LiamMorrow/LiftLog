@@ -31,14 +31,16 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
     initializeProgramStateSlice,
     async (
       _,
-      { getState, cancelActiveListeners, dispatch, extra: { keyValueStore, logger, db }, throwIfCancelled },
+      { getState, cancelActiveListeners, dispatch, extra: { keyValueStore, logger, db, tolgee }, throwIfCancelled },
     ) => {
       const start = performance.now();
       cancelActiveListeners();
 
       let activePlanId: string | undefined;
       const dbPrograms = await db.select().from(programsSchema);
-      const programs = (dbPrograms.length ? dbPrograms : [getEmptyInitialProgram()]).reduce(
+      const programs = (
+        dbPrograms.length ? dbPrograms : [getEmptyInitialProgram(tolgee.t('plan.first_plan_name.label'))]
+      ).reduce(
         toRecord(
           (x) => x.id,
           (row) => {
@@ -172,14 +174,14 @@ function findChangedRecords(before: ProgramRow[], after: ProgramRow[]): SyncedRe
   return [...toRecordIds('programs', changedIds), ...(isActiveChanged ? [activeProgramRecord] : [])];
 }
 
-function getEmptyInitialProgram(): ProgramRow {
+function getEmptyInitialProgram(name: string): ProgramRow {
   return {
     id: uuid(),
     active: true,
     payload: {
       version: 3,
       lastEdited: toLocalDateJSON(LocalDate.now()),
-      name: 'My Plan',
+      name,
       sessions: [],
     },
   };

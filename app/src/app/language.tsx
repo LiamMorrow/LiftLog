@@ -1,4 +1,4 @@
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListOption } from '@/components/foundation/segmented-list-option';
 import { supportedLanguages } from '@/services/tolgee';
@@ -19,7 +19,7 @@ export default function LanguagePage() {
   };
 
   return (
-    <SettingsPage title={t('settings.set_language.button')} modal>
+    <FormPage title={t('settings.set_language.button')}>
       <SegmentedGroup>
         <SegmentedListOption
           testID="language-system-default"
@@ -40,6 +40,6 @@ export default function LanguagePage() {
           />
         ))}
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

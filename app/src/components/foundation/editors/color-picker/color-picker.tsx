@@ -1,4 +1,5 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { Card, CardContent } from '@/components/foundation/card';
+import { FormPage } from '@/components/layout/form-page';
 import { NativeButton } from '@/components/foundation/native-button';
 import { ColorSliders } from '@/components/foundation/editors/color-sliders';
 import { AppText } from '@/components/foundation/app-text';
@@ -20,8 +21,7 @@ export function ColorPicker(props: { initialSeed: ColorSchemeSeed; onSave: (seed
   const save = () => props.onSave(draft);
 
   return (
-    <FullHeightScrollView modal>
-      <Stack.Screen options={{ title: t('settings.theme.custom.title') }} />
+    <FormPage title={t('settings.theme.custom.title')}>
       <Stack.Toolbar placement="right">
         {Platform.OS === 'ios' ? (
           <Stack.Toolbar.Button onPress={save}>
@@ -39,17 +39,15 @@ export function ColorPicker(props: { initialSeed: ColorSchemeSeed; onSave: (seed
           </Stack.Toolbar.View>
         )}
       </Stack.Toolbar>
-      <View style={{ gap: spacing[5], paddingHorizontal: spacing.pageHorizontalMargin }}>
-        <ColorSliders value={draft} onChange={setDraft} />
-        <PalettePreview seed={draft} />
-      </View>
-    </FullHeightScrollView>
+      <ColorSliders value={draft} onChange={setDraft} />
+      <PalettePreview seed={draft} />
+    </FormPage>
   );
 }
 
 /** Shows the palette the seed generates, so its effect is visible before committing. */
 function PalettePreview({ seed }: { seed: HexColor }) {
-  const { colors, colorScheme } = useAppTheme();
+  const { colorScheme } = useAppTheme();
   const scheme = createMaterial3Theme(seed)[colorScheme];
   const swatches = [
     scheme.primary,
@@ -61,22 +59,17 @@ function PalettePreview({ seed }: { seed: HexColor }) {
   ];
 
   return (
-    <View
-      style={{
-        backgroundColor: colors.surfaceContainer,
-        borderRadius: spacing[3],
-        padding: spacing[4],
-        gap: spacing[3],
-      }}
-    >
-      <AppText variant="labelLarge" color="onSurfaceVariant">
-        <T keyName="settings.theme.custom.preview" />
-      </AppText>
-      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-        {swatches.map((color, i) => (
-          <View key={i} style={{ flex: 1, height: spacing[10], borderRadius: spacing[2], backgroundColor: color }} />
-        ))}
-      </View>
-    </View>
+    <Card>
+      <CardContent style={{ gap: spacing[3] }}>
+        <AppText variant="labelLarge" color="onSurfaceVariant">
+          <T keyName="settings.theme.custom.preview" />
+        </AppText>
+        <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+          {swatches.map((color, i) => (
+            <View key={i} style={{ flex: 1, height: spacing[10], borderRadius: spacing[2], backgroundColor: color }} />
+          ))}
+        </View>
+      </CardContent>
+    </Card>
   );
 }

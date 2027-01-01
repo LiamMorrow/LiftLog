@@ -28,7 +28,7 @@ export function ShareProgramButton({ disabled }: { disabled: boolean }) {
 
   return (
     <NativeIconButton
-      variant="outlined"
+      variant="tonal"
       icon={AssignmentIcon}
       systemImage="doc.text"
       label={t('ai.share_program.button')}

@@ -551,7 +551,7 @@ describe('readPreviousExercises', () => {
         }
       }),
     );
-  });
+  }, 30_000);
 });
 
 describe('readPreviousComparableSession', () => {

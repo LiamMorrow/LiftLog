@@ -1,6 +1,6 @@
 import { SegmentedPickerProps, SegmentedPickerValue } from './segmented-picker-props';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import { Host, Icon, Row, Text, ToggleButton } from '@expo/ui/jetpack-compose';
+import { FlowRow, Host, Icon, Row, Text, ToggleButton } from '@expo/ui/jetpack-compose';
 import { fillMaxWidth, testID as testIDModifier, weight } from '@expo/ui/jetpack-compose/modifiers';
 
 export default function SegmentedPicker<T extends SegmentedPickerValue>({
@@ -12,6 +12,7 @@ export default function SegmentedPicker<T extends SegmentedPickerValue>({
 }: SegmentedPickerProps<T>) {
   const { colors } = useAppTheme();
 
+  const OptionRow = equalWidth ? Row : FlowRow;
   return (
     <Host
       matchContents={{ vertical: true }}
@@ -19,7 +20,7 @@ export default function SegmentedPicker<T extends SegmentedPickerValue>({
       seedColor={colors.seedColor}
       colorScheme={colors.scheme}
     >
-      <Row horizontalArrangement={{ spacedBy: spacing[1] }} modifiers={[fillMaxWidth()]}>
+      <OptionRow horizontalArrangement={{ spacedBy: spacing[1] }} modifiers={[fillMaxWidth()]}>
         {options.map((option) => {
           const checked = option.value === value;
           return (
@@ -27,6 +28,7 @@ export default function SegmentedPicker<T extends SegmentedPickerValue>({
               key={String(option.value)}
               checked={checked}
               enabled={enabled}
+              colors={{ containerColor: colors.surfaceContainerHighest }}
               onCheckedChange={(isChecked) => {
                 if (isChecked) {
                   onChange(option.value);
@@ -44,7 +46,7 @@ export default function SegmentedPicker<T extends SegmentedPickerValue>({
             </ToggleButton>
           );
         })}
-      </Row>
+      </OptionRow>
     </Host>
   );
 }

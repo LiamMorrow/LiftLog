@@ -44,7 +44,7 @@ export default function FixedIncrementer(props: FixedIncrementerProps) {
           borderTopEndRadius: capRadius,
           borderBottomStartRadius: betweenRadius,
           borderBottomEndRadius: betweenRadius,
-          backgroundColor: colors.surfaceVariant,
+          backgroundColor: colors.tileBackground,
           overflow: 'hidden',
         }}
       >
@@ -126,7 +126,7 @@ function ContainedSegmentIconButton(props: ContainedSegmentIconButtonProps) {
           overflow: 'hidden',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.surfaceVariant,
+          backgroundColor: colors.tileBackgroundHigh,
         },
       ]}
     >

@@ -3,7 +3,7 @@ import { formatRepsTarget, Resistance, RepsTarget } from '@liftlog/models/bluepr
 import { ReactNode, useEffect } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, useAnimatedValue, View, ViewStyle } from 'react-native';
 import WeightFormat from '@/components/foundation/weight-format';
-import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { type ColorChoice, rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { AppText } from '@/components/foundation/app-text';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { NativeIcon } from '@/components/foundation/native-icon';
@@ -35,14 +35,23 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
   const isFilled = repCountValue !== undefined;
   const showsWeight = props.resistance !== 'none';
   const isNext = !isFilled && !!props.isNext;
-  const isLater = !isFilled && !props.isNext;
-  const setColors = match({ isFilled, isNext: !!props.isNext })
-    .returnType<{ background: string; text: string }>()
-    .with({ isFilled: true }, () => ({ background: colors.primary, text: colors.onPrimary }))
-    .with({ isNext: true }, () => ({ background: colors.secondaryContainer, text: colors.onSecondaryContainer }))
-    .with({}, () => ({ background: colors.surfaceContainerHighest, text: colors.onSurfaceVariant + '99' }))
-    .exhaustive();
-  const weightBackground = isLater ? colors.surfaceContainerHigh : colors.secondaryContainer + 'AA';
+  const { reps: repsColors, weight: weightColors } = match({ isFilled, isNext })
+    .returnType<{
+      reps: { background: string; text: string };
+      weight: { background: string; text: ColorChoice };
+    }>()
+    .with({ isFilled: true }, () => ({
+      reps: { background: colors.primary, text: colors.onPrimary },
+      weight: { background: colors.secondaryContainer, text: 'onSecondaryContainer' },
+    }))
+    .with({ isNext: true }, () => ({
+      reps: { background: colors.secondaryContainer, text: colors.onSecondaryContainer },
+      weight: { background: colors.secondaryContainer, text: 'onSecondaryContainer' },
+    }))
+    .otherwise(() => ({
+      reps: { background: colors.tileBackground, text: colors.onSurfaceVariant + 'CC' },
+      weight: { background: colors.tileBackgroundHigh, text: 'onSurfaceVariant' },
+    }));
 
   const repsShape = {
     borderRadius: rounding.roundedRectangleRadius,
@@ -64,24 +73,24 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
           testID="repcount"
           style={{
             flexShrink: 0,
-            height: spacing[15],
+            minHeight: spacing[15],
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: setColors.background,
+            backgroundColor: repsColors.background,
             paddingHorizontal: spacing[2],
           }}
         >
           <View style={{ alignItems: 'center' }}>
-            <AppText variant="titleLarge" style={{ color: setColors.text }}>
+            <AppText variant="titleLarge" style={{ color: repsColors.text }}>
               <Text style={{ fontWeight: isFilled ? 'bold' : undefined }}>{repCountValue ?? '-'}</Text>
-              <AppText variant="bodyLarge" style={{ color: setColors.text, verticalAlign: 'top' }}>
+              <AppText variant="bodyLarge" style={{ color: repsColors.text, verticalAlign: 'top' }}>
                 /{formatRepsTarget(props.repsTarget)}
               </AppText>
             </AppText>
             {props.previousRepCount !== undefined && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[0.5] }}>
-                <NativeIcon icon={HistoryIcon} systemImage="clock.arrow.circlepath" size={12} color={setColors.text} />
-                <Text style={{ color: setColors.text }}>{props.previousRepCount}</Text>
+                <NativeIcon icon={HistoryIcon} systemImage="clock.arrow.circlepath" size={12} color={repsColors.text} />
+                <Text style={{ color: repsColors.text }}>{props.previousRepCount}</Text>
               </View>
             )}
           </View>
@@ -97,13 +106,12 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
       {showsWeight && (
         <View
           style={{
-            backgroundColor: weightBackground,
+            backgroundColor: weightColors.background,
             borderTopLeftRadius: rounding.segmentedBetweenRadius,
             borderTopRightRadius: rounding.segmentedBetweenRadius,
             borderBottomLeftRadius: rounding.roundedRectangleRadius,
             borderBottomRightRadius: rounding.roundedRectangleRadius,
             overflow: 'hidden',
-            padding: spacing[2],
             width: '100%',
           }}
         >
@@ -112,12 +120,13 @@ export function PotentialSetDisplay(props: PotentialSetDisplayProps) {
             testID="repcount-weight"
             style={{
               alignItems: 'center',
-              margin: -spacing[2],
-              padding: spacing[2],
+              paddingVertical: spacing[2],
+              paddingHorizontal: spacing[1],
             }}
           >
             <WeightFormat
               variant="bodyMedium"
+              color={weightColors.text}
               weight={props.set.weight}
               usesBodyweight={props.resistance === 'bodyweight'}
             />

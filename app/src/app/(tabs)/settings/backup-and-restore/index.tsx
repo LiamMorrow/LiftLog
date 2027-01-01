@@ -3,7 +3,7 @@ import CloudUploadIcon from '@expo/material-symbols/cloud_upload.xml';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
 import DownloadIcon from '@expo/material-symbols/download.xml';
 import HistoryIcon from '@expo/material-symbols/history.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { useActionEffect } from '@/hooks/useActionEffect';
@@ -44,7 +44,7 @@ export default function BackupAndRestorePage() {
     });
   const canExportHealth = useCanExportHealth();
   return (
-    <SettingsPage title={t('backup.export_backup_restore.title')} caption={t('backup.export_backup_restore.subtitle')}>
+    <FormPage title={t('backup.export_backup_restore.title')} caption={t('backup.export_backup_restore.subtitle')}>
       <SegmentedGroup>
         <SegmentListFormElement
           label={t('backup.backup_data.title')}
@@ -94,6 +94,6 @@ export default function BackupAndRestorePage() {
           <HealthExportSwitch />
         </SegmentedGroup>
       ) : undefined}
-    </SettingsPage>
+    </FormPage>
   );
 }

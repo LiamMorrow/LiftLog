@@ -25,7 +25,9 @@ need changing** to add app features - only touch it when the task is explicitly 
     `session-summary/`, `history/`, `calendar/`, `feed/`, `stats/`, `muscles/`, `ai-planner/`,
     `settings/`, `onboarding/`. Feature folders may import from each other.
   - `app-shell/` - the providers and gates mounted by the root layout.
-  - `layout/` - page scaffolding (`stack-with-header.tsx`, scroll containers).
+  - `layout/` - page scaffolding, which owns the insets, the page margins, the space between sections and the window size:
+    `FormPage` for settings and editors, `PageList` for one virtualized list, `FullHeightScrollView` for any other page,
+    and `TwoPane` and `PinnedPane` for tablets.
 - `store/` - Redux Toolkit slices, thunks, and the app store.
 - `services/` - business logic and platform integrations (sessions, feed, sync, etc.).
 - `models/` - models that only the app uses: `whats-new.ts` and `blueprint-diff.ts`. The domain models are in the
@@ -101,6 +103,9 @@ the wizard is how new users get the chance to enable it.
   files use defaults. Don't bulk-convert existing files.
 - **Prefer foundation components** (`components/foundation/`) over raw React Native
   primitives or one-off controls. Text, cards, buttons, icons, list rows and inputs all have one.
+- **Pages say what goes where, and layout components decide the spacing.** Give the sections of a page straight to a
+  layout component, without a page margin, a bottom inset or a check of the window size. Lint rejects those imports
+  outside `components/layout/`.
 - If the task needs a control that has no foundation component, **stop and ask** whether one should be
   made for it, rather than building a one-off in the feature code.
 - Native controls are built on **expo-ui** (SwiftUI on iOS / Jetpack Compose on Android) using a

@@ -1,7 +1,8 @@
 import EmptyInfo from '@/components/foundation/empty-info';
+import LimitedHtml from '@/components/foundation/limited-html';
 import { Card, CardContent } from '@/components/foundation/card';
 import { PersonAvatar } from '@/components/feed/person-avatar';
-import { AppText } from '@/components/foundation/app-text';
+import { AppText, textVariants } from '@/components/foundation/app-text';
 import SessionComponent from '@/components/workout/session-component';
 import { ReactionBar } from '@/components/feed/reaction-bar';
 import { ReactionSummary } from '@/components/feed/reaction-summary';
@@ -67,7 +68,7 @@ export function FeedItem({ eventId }: { eventId: string }) {
         session={session}
         showBodyweight={showBodyweight && !!session.bodyweight}
         header={
-          <Card style={{ margin: spacing.pageHorizontalMargin }}>
+          <Card>
             <CardContent>
               <View style={{ gap: spacing[2] }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
@@ -82,7 +83,14 @@ export function FeedItem({ eventId }: { eventId: string }) {
                   ) : (
                     <View style={{ gap: spacing[1], flexShrink: 1 }}>
                       <AppText variant="bodyLarge">
-                        <AppText variant="titleMedium">{userName}</AppText> completed a workout
+                        <LimitedHtml
+                          value={
+                            isOwnItem
+                              ? t('feed.you_completed_workout.message')
+                              : t('feed.user_completed_workout.message', { userName })
+                          }
+                          emStyles={textVariants.titleMedium}
+                        />
                       </AppText>
                       <AppText variant="bodyMedium" color="onSurfaceVariant">
                         {formattedDate}
@@ -91,7 +99,9 @@ export function FeedItem({ eventId }: { eventId: string }) {
                   )}
                 </View>
                 <PrRecordList {...records} />
-                <View style={{ paddingTop: spacing[2], borderTopWidth: 1, borderTopColor: colors.outlineVariant }}>
+                <View
+                  style={{ paddingTop: spacing[2], borderTopWidth: 1, borderTopColor: colors.surfaceContainerHighest }}
+                >
                   {isOwnItem ? (
                     <ReactionSummary eventId={feedItem.eventId} animateOnMount />
                   ) : (

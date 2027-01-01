@@ -874,6 +874,17 @@ describe('Session structural mutations', () => {
     expect(result.recordedExercises[0]!.blueprint.name).toBe('Bench');
   });
 
+  it('withInsertedExercise restores a removed exercise with its recorded sets', () => {
+    const session = makeSession([
+      makeWeightedBlueprint({ name: 'Squat' }),
+      makeWeightedBlueprint({ name: 'Bench' }),
+    ]).withCycledExerciseReps(0, 0, tick());
+
+    const result = session.withRemovedExercise(0).withInsertedExercise(0, session.recordedExercises[0]!);
+
+    expect(result.toJSON()).toEqual(session.toJSON());
+  });
+
   describe('withExerciseMovedUp/Down', () => {
     it('moving up keeps recordedExercises and blueprint exercises in lockstep', () => {
       const session = makeSession([

@@ -1,6 +1,7 @@
 import { RootState } from '@/store';
 import { convert, OffsetDateTime } from '@js-joda/core';
 import { Dispatch } from '@reduxjs/toolkit';
+import { TolgeeInstance } from '@tolgee/react';
 import {
   cancelScheduledNotificationAsync,
   requestPermissionsAsync,
@@ -26,6 +27,7 @@ export class NotificationService {
   constructor(
     readonly getState: () => RootState,
     readonly dispatch: Dispatch,
+    readonly tolgee: TolgeeInstance,
   ) {}
 
   async requestPermission(): Promise<void> {
@@ -38,8 +40,8 @@ export class NotificationService {
       await requestPermissionsAsync();
       await scheduleNotificationAsync({
         content: {
-          title: 'Rest Over',
-          body: 'Start your next set!',
+          title: this.tolgee.t('rest.notifications.rest_over.title'),
+          body: this.tolgee.t('rest.notifications.rest_over.body'),
           sound: true,
         },
         trigger: {

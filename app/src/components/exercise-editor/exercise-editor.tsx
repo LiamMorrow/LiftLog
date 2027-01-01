@@ -1,6 +1,5 @@
 import FitnessCenterIcon from '@expo/material-symbols/fitness_center.xml';
 import DirectionsRunIcon from '@expo/material-symbols/directions_run.xml';
-import Form from '@/components/foundation/form';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { CardioExerciseEditor } from '@/components/exercise-editor/cardio-exercise-editor';
@@ -64,7 +63,7 @@ export function ExerciseEditor(props: ExerciseEditorProps) {
     .exhaustive();
 
   return (
-    <Form>
+    <>
       <ExerciseSearcher currentExercise={exercise} onSelectExercise={selectExerciseFromSearch} />
       {exerciseEditor}
       <SegmentedGroup>
@@ -86,6 +85,6 @@ export function ExerciseEditor(props: ExerciseEditorProps) {
           <ResistanceSelect key="resistance" exercise={exercise} updateExercise={updateExercise} />
         ) : undefined}
       </SegmentedGroup>
-    </Form>
+    </>
   );
 }

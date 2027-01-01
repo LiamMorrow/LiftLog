@@ -5,6 +5,7 @@ import SpeedIcon from '@expo/material-symbols/speed.xml';
 import StepsIcon from '@expo/material-symbols/steps.xml';
 import TrailLengthIcon from '@expo/material-symbols/trail_length.xml';
 import WeightIcon from '@expo/material-symbols/weight.xml';
+import { Card, CardContent } from '@/components/foundation/card';
 import RestFormat from '@/components/foundation/rest-format';
 import SelectPicker from '@/components/foundation/select-picker';
 import SegmentedPicker from '@/components/foundation/segmented-picker';
@@ -289,32 +290,34 @@ function CardioTargetEditor(props: { target: CardioTarget; onValueChange: (t: Ca
   };
   return (
     <TitledSection title={t('exercise.target.title')}>
-      <SegmentedPicker
-        value={target.type}
-        onChange={handleTypeChange}
-        options={[
-          {
-            value: 'distance',
-            label: t('exercise.distance.label'),
-            icon: StraightenIcon,
-            systemImage: 'ruler',
-            testID: 'distance-button',
-          },
-          {
-            value: 'time',
-            label: t('generic.time.label'),
-            icon: TimerIcon,
-            systemImage: 'timer',
-            testID: 'time-button',
-          },
-        ]}
-      />
-      <SegmentedGroup>
-        {matchCardioTarget(target, {
-          distance: (t) => <DistanceTargetEditor target={t} onValueChange={onValueChange} />,
-          time: (t) => <TimeTargetEditor target={t} onValueChange={onValueChange} />,
-        })}
-      </SegmentedGroup>
+      <Card>
+        <CardContent style={{ gap: spacing[4] }}>
+          <SegmentedPicker
+            value={target.type}
+            onChange={handleTypeChange}
+            options={[
+              {
+                value: 'distance',
+                label: t('exercise.distance.label'),
+                icon: StraightenIcon,
+                systemImage: 'ruler',
+                testID: 'distance-button',
+              },
+              {
+                value: 'time',
+                label: t('generic.time.label'),
+                icon: TimerIcon,
+                systemImage: 'timer',
+                testID: 'time-button',
+              },
+            ]}
+          />
+          {matchCardioTarget(target, {
+            distance: (t) => <DistanceTargetEditor target={t} onValueChange={onValueChange} />,
+            time: (t) => <TimeTargetEditor target={t} onValueChange={onValueChange} />,
+          })}
+        </CardContent>
+      </Card>
     </TitledSection>
   );
 }
@@ -364,8 +367,6 @@ function TargetRow(props: { label: string; children: ReactNode }) {
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: spacing[2],
-        paddingHorizontal: spacing[4],
-        paddingVertical: spacing[3],
       }}
     >
       <AppText variant="labelLarge" style={{ flex: 1 }}>

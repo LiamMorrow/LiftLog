@@ -1,6 +1,6 @@
 import CloudUploadIcon from '@expo/material-symbols/cloud_upload.xml';
 import VpnKeyIcon from '@expo/material-symbols/vpn_key.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import { useAppSelector } from '@/store';
 import { executeRemoteBackup, setBackupIncludeFeedAccount } from '@/store/settings';
 import { useTranslate } from '@tolgee/react';
@@ -21,7 +21,7 @@ export default function RemoteBackupPage() {
   const assignedBackend = useAppSelector((s) => s.backends.assignments.backup);
 
   return (
-    <SettingsPage
+    <FormPage
       title={t('backup.automatic_remote.title')}
       caption={t('backup.remote.explanation')}
       docs="RemoteBackup.md"
@@ -61,6 +61,6 @@ export default function RemoteBackupPage() {
           onValueChange={(value) => dispatch(setBackupIncludeFeedAccount(value))}
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }

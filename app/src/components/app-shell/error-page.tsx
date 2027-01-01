@@ -21,7 +21,7 @@ export function ErrorPage() {
       style={[
         StyleSheet.absoluteFill,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.pageBackground,
           alignItems: 'center',
           justifyContent: 'center',
           padding: spacing[6],

@@ -1,5 +1,6 @@
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { hexToHsv, hsvToHex, type HexColor } from '@/utils/color';
+import { useTranslate } from '@tolgee/react';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, type LayoutChangeEvent, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -17,6 +18,7 @@ interface ColorSlidersProps {
 }
 
 export function ColorSliders({ value, onChange }: ColorSlidersProps) {
+  const { t } = useTranslate();
   const [hsv, setHsv] = useState(() => hexToHsv(value));
 
   // Reflect external changes (e.g. reopening the picker on a saved color) without fighting live drags.
@@ -64,21 +66,21 @@ export function ColorSliders({ value, onChange }: ColorSlidersProps) {
   return (
     <View style={{ gap: THUMB / 2 }}>
       <ChannelSlider
-        accessibilityLabel="Hue"
+        accessibilityLabel={t('settings.theme.custom.hue.label')}
         fraction={hsv.h / 360}
         stops={hueStops}
         thumbColor={thumbColor}
         onChange={(f) => update({ h: f * 360 })}
       />
       <ChannelSlider
-        accessibilityLabel="Saturation"
+        accessibilityLabel={t('settings.theme.custom.saturation.label')}
         fraction={hsv.s}
         stops={satStops}
         thumbColor={thumbColor}
         onChange={(f) => update({ s: f })}
       />
       <ChannelSlider
-        accessibilityLabel="Brightness"
+        accessibilityLabel={t('settings.theme.custom.brightness.label')}
         fraction={hsv.v}
         stops={valStops}
         thumbColor={thumbColor}

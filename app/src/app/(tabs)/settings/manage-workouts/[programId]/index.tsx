@@ -1,6 +1,6 @@
 import AccessibilityNewIcon from '@expo/material-symbols/accessibility_new.xml';
 import ShareIcon from '@expo/material-symbols/share.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
 import EmptyInfo from '@/components/foundation/empty-info';
 import LimitedHtml from '@/components/foundation/limited-html';
 import { PageActions } from '@/components/foundation/page-actions';
@@ -68,7 +68,7 @@ export default function ManageWorkouts() {
   );
 
   return (
-    <SettingsPage title={program.name} actions={actions}>
+    <FormPage title={program.name} actions={actions}>
       <Stack.Toolbar placement="right">{reorderToolbarItem}</Stack.Toolbar>
       <SegmentedGroup>
         <SegmentedListTextInput
@@ -126,6 +126,6 @@ export default function ManageWorkouts() {
           />
         </SegmentedGroup>
       ) : undefined}
-    </SettingsPage>
+    </FormPage>
   );
 }

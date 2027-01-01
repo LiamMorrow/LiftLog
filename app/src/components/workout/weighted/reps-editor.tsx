@@ -9,7 +9,7 @@ import AddIcon from '@expo/material-symbols/add.xml';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { NumberInput } from '@/components/foundation/editors/number-inputs';
 import { useDerivedState } from '@/hooks/useDerivedState';
-import { useIsLandscape } from '@/hooks/useWindowLayout';
+import { useIsEditorInRow } from '@/components/foundation/edit-dock';
 
 const quickRepsPerRow = 7;
 const maxQuickRepsRows = 4;
@@ -21,7 +21,7 @@ export function RepsEditor(props: {
   onPick: (reps: number) => void;
 }) {
   const { t } = useTranslate();
-  const isLandscape = useIsLandscape();
+  const isInRow = useIsEditorInRow();
   const [text, setText] = useDerivedState(props.reps, (reps) => reps?.toString() ?? '');
 
   const changeText = (next: string) => {
@@ -41,7 +41,7 @@ export function RepsEditor(props: {
 
   return (
     <View style={{ gap: spacing[4] }}>
-      {isLandscape ? undefined : <QuickReps reps={props.reps} repTarget={props.repTarget} onPick={props.onPick} />}
+      {isInRow ? undefined : <QuickReps reps={props.reps} repTarget={props.repTarget} onPick={props.onPick} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <NativeIconButton
           icon={RemoveIcon}

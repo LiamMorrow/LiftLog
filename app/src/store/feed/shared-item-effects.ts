@@ -53,7 +53,7 @@ export function addSharedItemEffects(addEffect: AddEffectFn) {
       if (!result.isSuccess()) {
         dispatch(
           feedApiError({
-            message: 'Failed to share feed item',
+            messageKey: 'feed.error.share_item.message',
             error: result.error!,
             action: {
               ...action,

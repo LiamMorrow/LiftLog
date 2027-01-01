@@ -1,27 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { fn } from 'storybook/test';
 import { AppText } from '@/components/foundation/app-text';
-import { CardContent } from '@/components/foundation/card';
-import CardList from '@/components/foundation/card-list';
+import { CardGrid } from '@/components/foundation/card-grid';
 import EmptyInfo from '@/components/foundation/empty-info';
 import { NativeButton } from '@/components/foundation/native-button';
 
 const workouts = ['Push', 'Pull', 'Legs'];
 
 const meta = {
-  title: 'Foundation/CardList',
-  component: CardList<string>,
+  title: 'Foundation/CardGrid',
+  component: CardGrid<string>,
   args: {
     items: workouts,
     keySelector: (item: string) => item,
-    renderItemContent: (item: string) => (
-      <CardContent>
-        <AppText variant="titleMedium">{item}</AppText>
-      </CardContent>
-    ),
+    renderItemContent: (item: string) => <AppText variant="titleMedium">{item}</AppText>,
     emptyTemplate: <EmptyInfo>No workouts yet</EmptyInfo>,
   },
-} satisfies Meta<typeof CardList<string>>;
+} satisfies Meta<typeof CardGrid<string>>;
 
 export default meta;
 

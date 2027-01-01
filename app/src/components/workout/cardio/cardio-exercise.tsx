@@ -123,119 +123,114 @@ function CardioExerciseSet(props: CardioExerciseSetProps) {
   return (
     <View style={{ gap: spacing[4] }}>
       <CardioTargetHandler target={blueprint.target} />
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: spacing[2],
-        }}
-      >
-        {set.tracksDuration && (
-          <CardioDurationTile
-            editorSubtitle={props.editorSubtitle}
-            duration={liveDuration}
-            isReadonly={isReadonly}
-            isTimerRunning={set.isTimerRunning}
-            onChange={(duration) => updateSet((s) => s.with({ duration }))}
-          />
-        )}
-        {set.tracksDistance && (
-          <CardioDistanceTile
-            editorSubtitle={props.editorSubtitle}
-            distance={set.distance}
-            isReadonly={isReadonly}
-            emptyValue={emptyDistance}
-            onChange={(distance) => updateSet((s) => s.with({ distance }))}
-          />
-        )}
-        {blueprint.trackIncline && (
-          <CardioValueTile
-            isReadonly={isReadonly}
-            editorSubtitle={props.editorSubtitle}
-            value={set.incline}
-            emptyValue={BigNumber(0)}
-            format={localeDisplayFormatBigNumber}
-            label={t('exercise.incline.label')}
-            testID="cardio-incline-tile"
-            onChange={(incline) => updateSet((s) => s.with({ incline }))}
-          >
-            {(value, setValue) => (
-              <DecimalInput
-                size="large"
-                autoFocus
-                flex={1}
-                value={value}
-                onChange={setValue}
-                accessibilityLabel={t('exercise.incline.label')}
-              />
-            )}
-          </CardioValueTile>
-        )}
-        {blueprint.trackResistance && (
-          <CardioValueTile
-            isReadonly={isReadonly}
-            editorSubtitle={props.editorSubtitle}
-            value={set.resistance}
-            emptyValue={BigNumber(0)}
-            format={localeDisplayFormatBigNumber}
-            label={t('exercise.resistance.label')}
-            testID="cardio-resistance-tile"
-            onChange={(resistance) => updateSet((s) => s.with({ resistance }))}
-          >
-            {(value, setValue) => (
-              <DecimalInput
-                size="large"
-                autoFocus
-                flex={1}
-                value={value}
-                onChange={setValue}
-                accessibilityLabel={t('exercise.resistance.label')}
-              />
-            )}
-          </CardioValueTile>
-        )}
-        {blueprint.trackWeight && (
-          <CardioValueTile
-            isReadonly={isReadonly}
-            editorSubtitle={props.editorSubtitle}
-            value={set.weight}
-            emptyValue={new Weight(0, preferredWeightUnit)}
-            format={(weight) => formatWeight(weight)}
-            label={t('weight.weight.label')}
-            testID="cardio-weight-tile"
-            editorStyle={{ flexDirection: 'column', alignItems: 'stretch' }}
-            onChange={(weight) => updateSet((s) => s.with({ weight }))}
-            actions={(value, setValue) => <NegateWeightButton weight={value} onChange={setValue} />}
-          >
-            {(value, setValue) => (
-              <WeightEditor increment={BigNumber(2.5)} updateWeight={setValue} weight={value} allowNegative />
-            )}
-          </CardioValueTile>
-        )}
-        {blueprint.trackSteps && (
-          <CardioValueTile
-            isReadonly={isReadonly}
-            editorSubtitle={props.editorSubtitle}
-            value={set.steps}
-            emptyValue={0}
-            format={(steps) => steps.toString()}
-            label={t('exercise.steps.label')}
-            testID="cardio-steps-tile"
-            onChange={(steps) => updateSet((s) => s.with({ steps }))}
-          >
-            {(value, setValue) => (
-              <IntegerInput
-                size="large"
-                autoFocus
-                flex={1}
-                value={value}
-                onChange={setValue}
-                accessibilityLabel={t('exercise.steps.label')}
-              />
-            )}
-          </CardioValueTile>
-        )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+        <View style={{ flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
+          {set.tracksDuration && (
+            <CardioDurationTile
+              editorSubtitle={props.editorSubtitle}
+              duration={liveDuration}
+              isReadonly={isReadonly}
+              isTimerRunning={set.isTimerRunning}
+              onChange={(duration) => updateSet((s) => s.with({ duration }))}
+            />
+          )}
+          {set.tracksDistance && (
+            <CardioDistanceTile
+              editorSubtitle={props.editorSubtitle}
+              distance={set.distance}
+              isReadonly={isReadonly}
+              emptyValue={emptyDistance}
+              onChange={(distance) => updateSet((s) => s.with({ distance }))}
+            />
+          )}
+          {blueprint.trackIncline && (
+            <CardioValueTile
+              isReadonly={isReadonly}
+              editorSubtitle={props.editorSubtitle}
+              value={set.incline}
+              emptyValue={BigNumber(0)}
+              format={localeDisplayFormatBigNumber}
+              label={t('exercise.incline.label')}
+              testID="cardio-incline-tile"
+              onChange={(incline) => updateSet((s) => s.with({ incline }))}
+            >
+              {(value, setValue) => (
+                <DecimalInput
+                  size="large"
+                  autoFocus
+                  flex={1}
+                  value={value}
+                  onChange={setValue}
+                  accessibilityLabel={t('exercise.incline.label')}
+                />
+              )}
+            </CardioValueTile>
+          )}
+          {blueprint.trackResistance && (
+            <CardioValueTile
+              isReadonly={isReadonly}
+              editorSubtitle={props.editorSubtitle}
+              value={set.resistance}
+              emptyValue={BigNumber(0)}
+              format={localeDisplayFormatBigNumber}
+              label={t('exercise.resistance.label')}
+              testID="cardio-resistance-tile"
+              onChange={(resistance) => updateSet((s) => s.with({ resistance }))}
+            >
+              {(value, setValue) => (
+                <DecimalInput
+                  size="large"
+                  autoFocus
+                  flex={1}
+                  value={value}
+                  onChange={setValue}
+                  accessibilityLabel={t('exercise.resistance.label')}
+                />
+              )}
+            </CardioValueTile>
+          )}
+          {blueprint.trackWeight && (
+            <CardioValueTile
+              isReadonly={isReadonly}
+              editorSubtitle={props.editorSubtitle}
+              value={set.weight}
+              emptyValue={new Weight(0, preferredWeightUnit)}
+              format={(weight) => formatWeight(weight)}
+              label={t('weight.weight.label')}
+              testID="cardio-weight-tile"
+              editorStyle={{ flexDirection: 'column', alignItems: 'stretch' }}
+              onChange={(weight) => updateSet((s) => s.with({ weight }))}
+              actions={(value, setValue) => <NegateWeightButton weight={value} onChange={setValue} />}
+            >
+              {(value, setValue) => (
+                <WeightEditor increment={BigNumber(2.5)} updateWeight={setValue} weight={value} allowNegative />
+              )}
+            </CardioValueTile>
+          )}
+          {blueprint.trackSteps && (
+            <CardioValueTile
+              isReadonly={isReadonly}
+              editorSubtitle={props.editorSubtitle}
+              value={set.steps}
+              emptyValue={0}
+              format={(steps) => steps.toString()}
+              label={t('exercise.steps.label')}
+              testID="cardio-steps-tile"
+              onChange={(steps) => updateSet((s) => s.with({ steps }))}
+            >
+              {(value, setValue) => (
+                <IntegerInput
+                  size="large"
+                  autoFocus
+                  flex={1}
+                  value={value}
+                  onChange={setValue}
+                  accessibilityLabel={t('exercise.steps.label')}
+                />
+              )}
+            </CardioValueTile>
+          )}
+        </View>
         {set.tracksDuration && !isReadonly && (
           <CardioTimerButton
             isTimerRunning={set.isTimerRunning}

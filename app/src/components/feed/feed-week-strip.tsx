@@ -35,7 +35,7 @@ export function FeedWeekStrip() {
   const overflow = friendRows.length - visibleFriendRows.length;
 
   return (
-    <TitledSection title={t('feed.this_week.title')} style={{ marginBottom: spacing[6] }}>
+    <TitledSection title={t('feed.this_week.title')}>
       <ActivityCalendar
         density="week"
         rows={[ownRow!, ...visibleFriendRows]}

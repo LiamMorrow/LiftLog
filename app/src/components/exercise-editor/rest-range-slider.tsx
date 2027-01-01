@@ -23,9 +23,9 @@ export type RestThumbStyle = { fill: string; border: string };
 export function useRestThumbStyles(): Record<RestKey, RestThumbStyle> {
   const { colors } = useAppTheme();
   return {
-    minRest: { fill: colors.surface, border: colors.green },
-    maxRest: { fill: colors.amber, border: colors.surface },
-    failureRest: { fill: colors.red, border: colors.surface },
+    minRest: { fill: colors.cardBackground, border: colors.green },
+    maxRest: { fill: colors.amber, border: colors.cardBackground },
+    failureRest: { fill: colors.red, border: colors.cardBackground },
   };
 }
 

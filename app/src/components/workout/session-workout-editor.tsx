@@ -1,9 +1,8 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
-import { spacing } from '@/hooks/useAppTheme';
+import { FormPage } from '@/components/layout/form-page';
 import { useAppSelectorWithArg } from '@/store';
 import { selectSession, updateStoredSession } from '@/store/stored-sessions';
 import { useTranslate } from '@tolgee/react';
-import { Href, Stack, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListTextInput } from '@/components/foundation/segmented-list-text-input';
@@ -19,8 +18,6 @@ export function SessionWorkoutEditor(props: { sessionId: string }) {
   const workout = useAppSelectorWithArg(selectSession, props.sessionId);
   const dispatch = useDispatch();
   const { dismiss } = useRouter();
-
-  const title = t('workout.edit.button');
 
   // Hold edits locally and only apply them to the session when the route is dismissed
   const [name, setName] = useState(workout?.blueprint.name ?? '');
@@ -53,8 +50,7 @@ export function SessionWorkoutEditor(props: { sessionId: string }) {
   }, [hasWorkout, dismiss]);
 
   return (
-    <FullHeightScrollView avoidKeyboard modal scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}>
-      <Stack.Screen options={{ title }} />
+    <FormPage title={t('workout.edit.button')} avoidKeyboard>
       {workout ? (
         <SegmentedGroup>
           <SegmentedListTextInput
@@ -72,6 +68,6 @@ export function SessionWorkoutEditor(props: { sessionId: string }) {
           />
         </SegmentedGroup>
       ) : null}
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

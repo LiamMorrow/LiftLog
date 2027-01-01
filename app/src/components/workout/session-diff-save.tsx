@@ -1,4 +1,4 @@
-import FullHeightScrollView from '@/components/layout/full-height-scroll-view';
+import { FormPage } from '@/components/layout/form-page';
 import LimitedHtml from '@/components/foundation/limited-html';
 import { SegmentedGroup } from '@/components/foundation/segmented-list';
 import { SegmentedListSwitch } from '@/components/foundation/segmented-list-switch';
@@ -6,7 +6,6 @@ import { PageActions } from '@/components/foundation/page-actions';
 import SaveIcon from '@expo/material-symbols/save.xml';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import SessionDiffView from '@/components/session-summary/session-diff-view';
-import { spacing } from '@/hooks/useAppTheme';
 import {
   diffSessionBlueprints,
   EmptySessionBlueprintDiff,
@@ -23,7 +22,7 @@ import {
   setPendingPlanDiff,
 } from '@/store/program';
 import { useTranslate } from '@tolgee/react';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AppText } from '@/components/foundation/app-text';
 import { useDispatch } from 'react-redux';
@@ -119,7 +118,7 @@ export function SessionDiffSaveEditor() {
     dismiss();
   };
 
-  const floatingBottomContainer = (
+  const saveActions = (
     <PageActions
       primaryKind="commit"
       primary={{
@@ -140,18 +139,8 @@ export function SessionDiffSaveEditor() {
   );
 
   return (
-    <FullHeightScrollView
-      modal
-      floatingChildren={floatingBottomContainer}
-      scrollStyle={{ paddingHorizontal: spacing.pageHorizontalMargin }}
-    >
-      <Stack.Screen options={{ title: t('plan.diff.dialog.title') }} />
-      <AppText
-        style={{
-          paddingBlockEnd: spacing[2],
-        }}
-        variant="bodyMedium"
-      >
+    <FormPage title={t('plan.diff.dialog.title')} actions={saveActions}>
+      <AppText variant="bodyMedium">
         {currentPlanDiff?.type === 'diff' ? (
           <LimitedHtml
             value={t('plan.diff.dialog_update.body', {
@@ -163,7 +152,7 @@ export function SessionDiffSaveEditor() {
         )}
       </AppText>
       {canEditExistingWorkout && (
-        <SegmentedGroup style={{ marginBlockEnd: spacing[2] }}>
+        <SegmentedGroup>
           <SegmentedListSwitch
             value={isCreatingNewWorkout}
             supportingText={<LimitedHtml value={getSwitchSubtitle()} />}
@@ -176,6 +165,6 @@ export function SessionDiffSaveEditor() {
         diff={currentPlanDiff?.diff ?? EmptySessionBlueprintDiff}
         onSelectedDiffChange={setSelectedDiff}
       />
-    </FullHeightScrollView>
+    </FormPage>
   );
 }

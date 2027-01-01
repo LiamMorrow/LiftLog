@@ -1,3 +1,14 @@
+import ProgramListPage from '@/app/(tabs)/settings/program-list';
+import ExerciseManagerPage from '@/app/(tabs)/settings/manage-exercises';
+import AppConfigurationPage from '@/app/(tabs)/settings/app-configuration';
+import WorkoutConfigurationPage from '@/app/(tabs)/settings/workout-configuration';
+import LocalizationPage from '@/app/(tabs)/settings/localization';
+import NotificationsPage from '@/app/(tabs)/settings/notifications';
+import FeedSettingsPage from '@/app/(tabs)/settings/feed';
+import DeviceSyncPage from '@/app/(tabs)/settings/device-sync/index';
+import BackendsPage from '@/app/(tabs)/settings/backends/index';
+import BackupAndRestorePage from '@/app/(tabs)/settings/backup-and-restore/index';
+import WhatsNew from '@/app/(tabs)/settings/whats-new';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
 import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
@@ -18,12 +29,13 @@ import SettingsIcon from '@expo/material-symbols/settings.xml';
 import StarIcon from '@expo/material-symbols/star.xml';
 import TerminalIcon from '@expo/material-symbols/terminal.xml';
 import TranslateIcon from '@expo/material-symbols/translate.xml';
-import { SettingsPage } from '@/components/layout/settings-page';
+import { FormPage } from '@/components/layout/form-page';
+import { TwoPane } from '@/components/layout/two-pane';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, View } from 'react-native';
 import * as Application from 'expo-application';
 import { useDispatch } from 'react-redux';
@@ -32,12 +44,48 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { copyLogs } from '@/store/app';
 import { useAppSelector } from '@/store';
 import { selectHasUnseenWhatsNew } from '@/store/settings';
-import { getFeedSettingsHref } from '@/components/feed/feed-settings';
+
+const panePages = {
+  'program-list': ProgramListPage,
+  'manage-exercises': ExerciseManagerPage,
+  'app-configuration': AppConfigurationPage,
+  'workout-configuration': WorkoutConfigurationPage,
+  localization: LocalizationPage,
+  notifications: NotificationsPage,
+  feed: FeedSettingsPage,
+  'device-sync': DeviceSyncPage,
+  backends: BackendsPage,
+  'backup-and-restore': BackupAndRestorePage,
+  'whats-new': WhatsNew,
+};
+
+type PanePageName = keyof typeof panePages;
+
+function isPanePageName(name: string | undefined): name is PanePageName {
+  return name !== undefined && Object.hasOwn(panePages, name);
+}
 
 export default function SettingsPageIndex() {
+  const { page } = useLocalSearchParams<{ page?: string }>();
+  const selectedPage = isPanePageName(page) ? page : 'program-list';
+  const SelectedPage = panePages[selectedPage];
+
+  return (
+    <TwoPane
+      side={<SettingsMenu selectedPage={selectedPage} />}
+      main={(isSplit) => (isSplit ? <SelectedPage /> : <SettingsMenu />)}
+    />
+  );
+}
+
+function SettingsMenu({ selectedPage }: { selectedPage?: PanePageName }) {
   const { t } = useTranslate();
   const { colors } = useAppTheme();
-  const { push } = useRouter();
+  const { push, setParams } = useRouter();
+  const linkTo = (page: PanePageName) => ({
+    isSelected: page === selectedPage,
+    onPress: () => (selectedPage ? setParams({ page }) : push(`/settings/${page}`)),
+  });
   const confirm = useConfirm();
   const dispatch = useDispatch();
   const hasUnseenWhatsNew = useAppSelector(selectHasUnseenWhatsNew);
@@ -53,19 +101,19 @@ export default function SettingsPageIndex() {
   const externalLink = <NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />;
 
   return (
-    <SettingsPage title={t('settings.settings.title')}>
+    <FormPage title={selectedPage ? undefined : t('settings.settings.title')}>
       <SegmentedGroup>
         <SegmentedListLink
           label={t('plan.manage.title')}
           icon={AssignmentIcon}
           systemImage="doc.text"
-          onPress={() => push('/settings/program-list')}
+          {...linkTo('program-list')}
         />
         <SegmentedListLink
           label={t('exercise.manage.button')}
           icon={DirectionsRunIcon}
           systemImage="figure.run"
-          onPress={() => push('/settings/manage-exercises')}
+          {...linkTo('manage-exercises')}
         />
         <SegmentedListLink
           label={t('ai.planner.title')}
@@ -81,33 +129,33 @@ export default function SettingsPageIndex() {
           label={t('settings.app_configuration.title')}
           icon={SettingsIcon}
           systemImage="gearshape"
-          onPress={() => push('/settings/app-configuration')}
+          {...linkTo('app-configuration')}
         />
         <SegmentedListLink
           testID="workoutConfiguration"
           label={t('settings.workout_configuration.title')}
           icon={FitnessCenterIcon}
           systemImage="dumbbell"
-          onPress={() => push('/settings/workout-configuration')}
+          {...linkTo('workout-configuration')}
         />
         <SegmentedListLink
           testID="localization"
           label={t('settings.localisation.title')}
           icon={LanguageIcon}
           systemImage="globe"
-          onPress={() => push('/settings/localization')}
+          {...linkTo('localization')}
         />
         <SegmentedListLink
           label={t('settings.notifications.title')}
           icon={NotificationsIcon}
           systemImage="bell"
-          onPress={() => push('/settings/notifications')}
+          {...linkTo('notifications')}
         />
         <SegmentedListLink
           label={t('settings.feed.title')}
           icon={ForumIcon}
           systemImage="bubble.left.and.bubble.right"
-          onPress={() => push(getFeedSettingsHref({ fromSettings: true }))}
+          {...linkTo('feed')}
         />
       </SegmentedGroup>
 
@@ -117,19 +165,19 @@ export default function SettingsPageIndex() {
           label={t('device_sync.title')}
           icon={DevicesIcon}
           systemImage="ipad.and.iphone"
-          onPress={() => push('/settings/device-sync')}
+          {...linkTo('device-sync')}
         />
         <SegmentedListLink
           label={t('backends.title')}
           icon={DnsIcon}
           systemImage="server.rack"
-          onPress={() => push('/settings/backends')}
+          {...linkTo('backends')}
         />
         <SegmentedListLink
           label={t('backup.export_backup_restore.title')}
           icon={SettingsBackupRestoreIcon}
           systemImage="clock.arrow.circlepath"
-          onPress={() => push('/settings/backup-and-restore')}
+          {...linkTo('backup-and-restore')}
         />
       </SegmentedGroup>
 
@@ -168,7 +216,7 @@ export default function SettingsPageIndex() {
           label={t('whats_new.title')}
           icon={CampaignIcon}
           systemImage="megaphone"
-          onPress={() => push('/settings/whats-new')}
+          {...linkTo('whats-new')}
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
               {hasUnseenWhatsNew ? (
@@ -191,7 +239,7 @@ export default function SettingsPageIndex() {
           onPress={() =>
             confirm({
               title: t('settings.app_info.title'),
-              message: `LiftLog is an entirely open source app, licensed under the AGPL-3.0 license.\n\nLiftLog is currently version ${appVersion}`,
+              message: t('settings.app_info.body', { version: appVersion }),
               okText: 'GitHub',
               cancelText: t('generic.close.button'),
               onOk: () => openUrl('https://github.com/LiamMorrow/LiftLog'),
@@ -199,6 +247,6 @@ export default function SettingsPageIndex() {
           }
         />
       </SegmentedGroup>
-    </SettingsPage>
+    </FormPage>
   );
 }
