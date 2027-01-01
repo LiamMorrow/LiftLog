@@ -1,6 +1,6 @@
 import { importBackupData, importFromExternal, ExternalImportFormat } from '@/store/settings';
 import { addImportExternalEffects } from '@/store/settings/import-external-effects';
-import { getImportForFitNotes, getImportForStrongLifts } from '@/services/csv-import';
+import { getImportForFitNotes, getImportForJefit, getImportForStrongLifts } from '@/services/csv-import';
 import { csvImportFixtureBytes } from '@/services/csv-import/__test__/fixtures';
 import { createAddEffectTestBed } from '@/utils/__test__/add-effect-testbed';
 import { createTestDb } from '@/utils/__test__/test-db';
@@ -81,6 +81,12 @@ describe('import-external-effects', () => {
       format: 'StrongLifts' as const,
       bytes: () => csvImportFixtureBytes('stronglifts-export-kg.csv'),
       backup: () => getImportForStrongLifts(csvImportFixtureBytes('stronglifts-export-kg.csv')),
+    },
+    {
+      name: 'Jefit',
+      format: 'Jefit' as const,
+      bytes: () => csvImportFixtureBytes('jefit-export-lbs.csv'),
+      backup: () => getImportForJefit(csvImportFixtureBytes('jefit-export-lbs.csv')),
     },
   ] as const)('skips import when all $name sessions already exist', async ({ format, bytes, backup }) => {
     const existing = backup().workouts;
@@ -170,6 +176,22 @@ describe('import-external-effects', () => {
     expect(imported.payload.workouts[0]!.recordedExercises).toHaveLength(3);
     expect(imported.payload.programs).toEqual({});
     expect(imported.payload.successMessage).toBe('Imported 5 workout(s)');
+    expect(testBed.getDispatchedAction(setStatsIsDirty).payload).toBe(true);
+  });
+
+  it('picks a JEFIT CSV and dispatches importBackupData', async () => {
+    const testBed = await makeExternalImportBed({
+      format: 'Jefit',
+      bytes: csvImportFixtureBytes('jefit-export-lbs.csv'),
+    });
+    await testBed.dispatchHandled(importFromExternal({ format: 'Jefit' }));
+
+    const imported = testBed.getDispatchedAction(importBackupData);
+    expect(imported.payload.workouts).toHaveLength(2);
+    expect(imported.payload.workouts[0]!.blueprint.name).toBe('Imported from JEFIT');
+    expect(imported.payload.workouts[0]!.recordedExercises).toHaveLength(2);
+    expect(imported.payload.programs).toEqual({});
+    expect(imported.payload.successMessage).toBe('Imported 2 workout(s)');
     expect(testBed.getDispatchedAction(setStatsIsDirty).payload).toBe(true);
   });
 });

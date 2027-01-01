@@ -1,0 +1,105 @@
+
+### SETTING ##########################################
+
+row_id,USERID,TIMESTAMP,gender,currentRoutine,DOB,name,length,mass,dbversion,vibration,alarm,timer,sets,targetrep,age,zonedifference,location,use_location,screenon,auto_lock,lastlogs,preloadreps,exp_level,fit_goal,audio_reminder,audio_exercise_tips,audio_personal_tips,week_start
+100,42,"2026-08-21 12:00:00",M,2,1990-01-01,," cm"," kg",,,,120,4,5,0,0,"",0,1,0,0,0,2,0,0,0,0,1
+
+
+######################################################
+
+### PROFILE ##########################################
+
+row_id,USERID,TIMESTAMP,_id,mydate,weight,fatpercent,chest,arms,waist,calves,height,hips,thighs,shoulders,neck,forearms,logTime
+200,42,"2026-08-21 08:30:00",1,2026-08-21,82.5,0,0,0,0,0,178,0,0,0,0,0,1787297400
+
+
+######################################################
+
+### ROUTINES #########################################
+
+row_id,USERID,TIMESTAMP,_id,name,difficulty,focus,dayaweek,description,daytype,tags,rdb_id,bannerCode,progression_flag
+300,42,"2026-08-01 12:00:00",2,"Two-a-Day Strength",2,0,2,"AM squat, PM bench",0," ",0,,0
+
+row_id,USERID,TIMESTAMP,package,_id,name,day,dayIndex,interval_mode,rest_day,week,sort_order,day_completed_timestamp
+301,42,"2026-08-01 12:00:00",2,20,"AM Squat",5,5,0,0,0,0,
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+310,42,"2026-08-21 09:00:00",1,0,3001,12,20,"Barbell Squat",2,180,"100x5,100x5",8,0,5,0,1787299200,0,sec,1,0,1
+
+
+row_id,USERID,TIMESTAMP,package,_id,name,day,dayIndex,interval_mode,rest_day,week,sort_order,day_completed_timestamp
+302,42,"2026-08-01 12:00:00",2,21,"PM Bench",5,5,0,0,0,1,
+
+row_id,USERID,TIMESTAMP,belongSys,superset,_id,exercise_id,belongplan,exercisename,setcount,timer,logs,bodypart,mysort,targetrep,setdone,setdonetime,interval_time,interval_unit,rest_time_enabled,interval_time_enabled,is_tier_primary
+311,42,"2026-08-21 17:00:00",1,0,3002,2,21,"Barbell Bench Press",2,180,"80x5,80x5",3,0,5,0,1787328000,0,sec,1,0,1
+
+
+######################################################
+
+### WORKOUT SESSIONS #################################
+
+rowid,_id,USERID,edit_time,day_id,total_time,workout_time,rest_time,wasted_time,total_exercise,total_weight,recordbreak,starttime,endtime,workout_mode,TIMESTAMP,calories,avg_heart_rate
+400,10,42,1787301000,20,1800,600,1200,0,1,1000,0,1787299200,1787301000,0,"2026-08-21 09:30:00",0,
+401,11,42,1787329800,21,1800,600,1200,0,1,800,0,1787328000,1787329800,0,"2026-08-21 17:30:00",0,
+
+
+######################################################
+
+### EXERCISE LOGS ####################################
+
+USERID,TIMESTAMP,belongSys,logs,_id,record,mydate,eid,ename,day_item_id,belongsession,logTime,interval_logs,auto_generated
+42,"2026-08-21 09:00:00",1,"100x5,100x5",2001,116.6,2026-08-21,12,"Barbell Squat",3001,10,1787299200,,No
+42,"2026-08-21 17:00:00",1,"80x5,80x5",2002,93.3,2026-08-21,2,"Barbell Bench Press",3002,11,1787328000,,No
+
+
+######################################################
+
+### EXERCISE SET LOGS ################################
+
+_id,userid,exercise_log_id,set_index,weight_lbs,reps,calories,distance_mi,speed_mph,laps,duration,set_type,log_time,TIMESTAMP
+1,42,2001,0,220.4620,5,,,,,,default,1787299200,"2026-08-21 09:00:00"
+2,42,2001,1,220.4620,5,,,,,,default,1787299400,"2026-08-21 09:00:00"
+3,42,2002,0,176.3700,5,,,,,,default,1787328000,"2026-08-21 17:00:00"
+4,42,2002,1,176.3700,5,,,,,,default,1787328200,"2026-08-21 17:00:00"
+
+
+######################################################
+
+### EXERCISE RECORDS #################################
+
+row_id,USERID,TIMESTAMP,_id,belongSys,record,eid,target1RM,mydate,goalDate,recordReachTime,sort_order
+500,42,"2026-08-21 09:00:00",1,1,116.6,12,130,,0,1787299200,0
+501,42,"2026-08-21 17:00:00",2,1,93.3,2,100,,0,1787328000,0
+
+
+######################################################
+
+### CARDIO LOGS ######################################
+
+
+
+######################################################
+
+### CARDIO EXERCISE LOGS #############################
+
+
+
+######################################################
+
+### CUSTOM EXERCISES #################################
+
+
+
+######################################################
+
+### FAVORITE EXERCISES ###############################
+
+
+
+######################################################
+
+### NOTES ############################################
+
+
+
+######################################################

@@ -6,7 +6,9 @@ export type CsvImportFixtureName =
   | 'fitnotes-android-export-lbs.csv'
   | 'fitnotes-android-export-lbs-edge-cases.csv'
   | 'stronglifts-export-kg.csv'
-  | 'stronglifts-export-lb.csv';
+  | 'stronglifts-export-lb.csv'
+  | 'jefit-export-kg.csv'
+  | 'jefit-export-lbs.csv';
 
 function fixturePath(name: CsvImportFixtureName): string {
   return join(__dirname, '../../../../../tests/csv-import-test-files', name);

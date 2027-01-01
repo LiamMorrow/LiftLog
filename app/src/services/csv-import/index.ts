@@ -4,7 +4,7 @@ export {
   type ExternalImportFormat,
   type ExternalImportFormatEntry,
 } from './external-import-formats';
-export { getImportForFitNotes, getImportForStrongLifts } from './importers';
+export { getImportForFitNotes, getImportForJefit, getImportForStrongLifts } from './importers';
 export {
   sessionIdFromCsvContent,
   CSV_IMPORT_SESSION_NAMESPACE,
