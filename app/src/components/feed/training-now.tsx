@@ -1,8 +1,7 @@
 import { LiveChip } from '@/components/feed/live-chip';
 import { Card } from '@/components/foundation/card';
 import { PersonAvatar } from '@/components/feed/person-avatar';
-import { NativeIcon } from '@/components/foundation/native-icon';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import { LinkChevron } from '@/components/foundation/link-chevron';
 import { AppText } from '@/components/foundation/app-text';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { TitledSection } from '@/components/foundation/titled-section';
@@ -83,7 +82,7 @@ function TrainingNowRow({ item, divided }: { item: LiveSessionUserEvent; divided
           </AppText>
         </View>
         <LiveChip label={liveLabel} />
-        <NativeIcon icon={ChevronRightIcon} systemImage="chevron.right" size={20} color={colors.onSurfaceVariant} />
+        <LinkChevron />
       </View>
     </TouchableRipple>
   );

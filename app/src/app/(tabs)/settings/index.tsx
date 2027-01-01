@@ -11,7 +11,7 @@ import BackupAndRestorePage from '@/app/(tabs)/settings/backup-and-restore/index
 import WhatsNew from '@/app/(tabs)/settings/whats-new';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import { LinkChevron } from '@/components/foundation/link-chevron';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
 import BoltIcon from '@expo/material-symbols/bolt.xml';
 import BugReportIcon from '@expo/material-symbols/bug_report.xml';
@@ -222,13 +222,7 @@ function SettingsMenu({ selectedPage }: { selectedPage?: PanePageName }) {
               {hasUnseenWhatsNew ? (
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.error }} />
               ) : undefined}
-              <NativeIcon
-                icon={ChevronRightIcon}
-                systemImage="chevron.right"
-                size={20}
-                mirrored
-                color={colors.onSurfaceVariant}
-              />
+              <LinkChevron />
             </View>
           }
         />

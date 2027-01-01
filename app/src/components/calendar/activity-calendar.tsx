@@ -5,7 +5,7 @@ import { ActivityCell, ActivityRow } from '@/store/activity';
 import { getDateOnDay } from '@/utils/format-date';
 import { DayOfWeek, LocalDate } from '@js-joda/core';
 import { ReactNode } from 'react';
-import { I18nManager, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { ActivityDayCell, TILE_HEIGHT } from '@/components/calendar/activity-day-cell';
 import { ActivityWeekCell } from '@/components/calendar/activity-week-cell';
 
@@ -123,5 +123,5 @@ export function ActivityMonthRows({ rows, selectedDate, onCellPress }: ActivityM
 }
 
 function ForceLTRRow({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[{ flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }, style]}>{children}</View>;
+  return <View style={[{ direction: 'ltr', flexDirection: 'row' }, style]}>{children}</View>;
 }

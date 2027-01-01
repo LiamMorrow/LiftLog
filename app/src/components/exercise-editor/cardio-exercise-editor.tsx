@@ -17,8 +17,7 @@ import StraightenIcon from '@expo/material-symbols/straighten.xml';
 import TimerIcon from '@expo/material-symbols/timer.xml';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { DecimalInput, DurationInput } from '@/components/foundation/editors/number-inputs';
-import { NativeIcon } from '@/components/foundation/native-icon';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { formatCardioTarget } from '@/utils/format-cardio-target';
 import {
@@ -59,7 +58,6 @@ export function CardioExerciseEditor({
   updateExercise: (ex: Partial<CardioExerciseBlueprint | WeightedExerciseBlueprint>) => void;
 }) {
   const { t } = useTranslate();
-  const { colors } = useAppTheme();
   const { push } = useRouter();
   const dispatch = useDispatch();
   const [requestId] = useState(() => uuid());
@@ -114,23 +112,13 @@ export function CardioExerciseEditor({
         <SegmentedGroup>
           {[
             ...exercise.sets.map((set, index) => (
-              <SegmentListFormElement
+              <SegmentedListLink
                 key={`set-${index}`}
                 testID={`cardio-set-${index}`}
                 label={t('exercise.set_number.label', { number: index + 1 })}
                 supportingText={trackedLabels(set)}
                 onPress={() => openSet(index, set, exercise.sets.length)}
-                right={
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-                    <AppText variant="labelLarge">{formatCardioTarget(set.target)}</AppText>
-                    <NativeIcon
-                      icon={ChevronRightIcon}
-                      systemImage="chevron.right"
-                      size={20}
-                      color={colors.onSurfaceVariant}
-                    />
-                  </View>
-                }
+                value={formatCardioTarget(set.target)}
               />
             )),
             <SegmentListFormElement

@@ -1,7 +1,15 @@
 import { LegendListRef } from '@legendapp/list/react-native';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, StyleProp, View, ViewStyle } from 'react-native';
+import {
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 interface InfinitePagerProps {
@@ -69,13 +77,14 @@ export function InfinitePager({
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => settleTo(e.nativeEvent.contentOffset.x);
 
   return (
-    <View style={style} onLayout={onLayout}>
+    <View style={[styles.leftToRight, style]} onLayout={onLayout}>
       <Animated.View style={[{ overflow: 'hidden' }, heightStyle]}>
         {width > 0 && (
           <AnimatedLegendList
             key={width}
             ref={listRef}
             horizontal
+            rtl={false}
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             data={pages}
@@ -93,3 +102,9 @@ export function InfinitePager({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  leftToRight: {
+    direction: 'ltr',
+  },
+});

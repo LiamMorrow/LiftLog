@@ -61,7 +61,6 @@ export function HistoryActivityCalendar({
           systemImage="chevron.left"
           variant="filled"
           colors={{ container: colors.surfaceVariant, content: colors.primary }}
-          mirrored
           label={t('generic.previous.button')}
           onPress={() => onMonthChange(currentYearMonth.minusMonths(1))}
         />
@@ -71,7 +70,6 @@ export function HistoryActivityCalendar({
           systemImage="chevron.right"
           variant="filled"
           colors={{ container: colors.surfaceVariant, content: colors.primary }}
-          mirrored
           label={t('generic.next.button')}
           onPress={() => onMonthChange(currentYearMonth.plusMonths(1))}
           disabled={isCurrentMonth}

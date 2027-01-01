@@ -1,10 +1,10 @@
-import { NativeIcon, NativeIconProps } from '@/components/foundation/native-icon';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import type { NativeIconProps } from '@/components/foundation/native-icon';
+import { LinkChevron } from '@/components/foundation/link-chevron';
 import { SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { AppText } from '@/components/foundation/app-text';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 export function SegmentedListLink(props: {
   label: ReactNode;
@@ -14,6 +14,7 @@ export function SegmentedListLink(props: {
   systemImage?: NativeIconProps['systemImage'];
   onPress: () => void;
   isSelected?: boolean;
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   const { colors } = useAppTheme();
@@ -26,6 +27,7 @@ export function SegmentedListLink(props: {
       systemImage={props.systemImage}
       onPress={props.onPress}
       isSelected={props.isSelected}
+      style={props.style}
       right={
         <View style={styles.right}>
           {props.value ? (
@@ -33,13 +35,7 @@ export function SegmentedListLink(props: {
               {props.value}
             </AppText>
           ) : undefined}
-          <NativeIcon
-            icon={ChevronRightIcon}
-            systemImage="chevron.right"
-            size={20}
-            mirrored
-            color={colors.onSurfaceVariant}
-          />
+          <LinkChevron />
         </View>
       }
     />

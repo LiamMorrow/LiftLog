@@ -1,6 +1,5 @@
 import { formatWeight } from '@/utils/format-weight';
-import { NativeIcon } from '@/components/foundation/native-icon';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import { LinkChevron } from '@/components/foundation/link-chevron';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { WeightedExerciseStatistics } from '@/store/stats';
@@ -48,7 +47,7 @@ export function WeightedExerciseStatSummary({
             </AppText>
           </View>
         </View>
-        <NativeIcon icon={ChevronRightIcon} systemImage="chevron.right" size={24} />
+        <LinkChevron />
       </View>
     </TouchableRipple>
   );
