@@ -1,5 +1,5 @@
 import { AesKey } from '@liftlog/models/encryption-models';
-import { fromSharedItemJSON } from '@liftlog/models/feed-models';
+import { fromSharedItemJSON, SharedItem } from '@liftlog/models/feed-models';
 import { RemoteData } from '@liftlog/models/remote';
 import { AnyVersionSharedItemJSON } from '@liftlog/models/storage/versions/any';
 import { sharedItemMigrations } from '@liftlog/models/storage/versions/migrations';
@@ -8,6 +8,10 @@ import { encryptAndShare, feedApiError, fetchSharedItem, setSharedItem } from '@
 import { AddEffectFn } from '@/store/store';
 import { createAndStoreFeedIdentity } from '@/store/feed/create-feed-identity';
 import { toSharedItemKeyFragment } from '@/utils/shared-item-key';
+
+function withoutBodyweight(item: SharedItem): SharedItem {
+  return item.type === 'SharedSession' ? item.with({ session: item.session.with({ bodyweight: undefined }) }) : item;
+}
 
 export function addSharedItemEffects(addEffect: AddEffectFn) {
   addEffect(
@@ -34,7 +38,9 @@ export function addSharedItemEffects(addEffect: AddEffectFn) {
       }
 
       const aesKey = await encryptionService.generateAesKey('AES-GCM');
-      const payload = action.payload.item.toJSON();
+      const publishBodyweight = identity.publishBodyweight && getState().settings.showBodyweight;
+      const item = publishBodyweight ? action.payload.item : withoutBodyweight(action.payload.item);
+      const payload = item.toJSON();
       const payloadBytes = toJsonBytes(payload);
 
       const encrypted = await encryptionService.signAndEncryptAsync(
