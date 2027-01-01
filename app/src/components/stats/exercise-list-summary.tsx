@@ -2,6 +2,7 @@ import { NativeButton } from '@/components/foundation/native-button';
 import { SegmentedList } from '@/components/foundation/segmented-list';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { WeightedExerciseStatSummary } from '@/components/stats/weighted-exercise-stat-summary';
+import { flushTextButton } from '@/components/foundation/native-button/flush-text-button';
 import { useOpenExerciseStats } from '@/hooks/useOpenExerciseStats';
 import { GranularStatisticView } from '@/store/stats';
 import { useTranslate } from '@tolgee/react';
@@ -19,7 +20,7 @@ export function ExerciseListSummary(props: { stats: GranularStatisticView; selec
       trailing={
         <NativeButton
           variant="text"
-          style={{ alignSelf: 'flex-end' }}
+          style={flushTextButton()}
           label={t('stats.see_more.button')}
           onPress={() => push('/stats/exercise-list')}
         />

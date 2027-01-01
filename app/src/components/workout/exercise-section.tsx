@@ -57,6 +57,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
       style={{
         flexDirection: 'row',
         justifyContent: 'flex-end',
+        marginEnd: -spacing[3],
       }}
     >
       {props.showPreviousButton ? (

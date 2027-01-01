@@ -12,14 +12,15 @@ import { TwoPane } from '@/components/layout/two-pane';
 import { ExerciseStatistics } from '@/components/stats/exercise-statistics';
 import { ExerciseListSummary } from '@/components/stats/exercise-list-summary';
 import SingleValueStatisticCard from '@/components/stats/single-value-statistic-card';
-import { TimePeriodSelector } from '@/components/stats/time-period-selector';
+import { StatsOverviewHeader } from '@/components/stats/stats-overview-header';
 import { TileGrid } from '@/components/foundation/tile-grid';
 import { TitledSection } from '@/components/foundation/titled-section';
 import { StatisticLineChart } from '@/components/stats/statistic-line-chart';
 import { useLoadAxis } from '@/components/stats/quantity-axis';
+import { spacing } from '@/hooks/useAppTheme';
 import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
-import { fetchOverallStats, GranularStatisticView, selectOverallView, setOverallViewTime } from '@/store/stats';
+import { fetchOverallStats, GranularStatisticView, selectOverallView } from '@/store/stats';
 import { formatDuration } from '@/utils/format-date';
 import { useTranslate } from '@tolgee/react';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -71,18 +72,17 @@ function SelectedExercise({ exerciseName }: { exerciseName: string }) {
 }
 
 function StatsOverview({ selectedExerciseName }: { selectedExerciseName?: string }) {
-  const timePeriod = useAppSelector((x) => x.stats.overallViewTime);
-  const dispatch = useDispatch();
+  const { t } = useTranslate();
   const stats = useAppSelector(selectOverallView);
   return (
     <FullHeightScrollView>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <TimePeriodSelector timePeriod={timePeriod} setTimePeriod={(value) => dispatch(setOverallViewTime(value))} />
+      <View style={{ gap: spacing[2] }}>
+        <StatsOverviewHeader title={t('stats.overview.title')} />
+        <Remote
+          value={stats}
+          success={(stats) => <LoadedStats stats={stats} selectedExerciseName={selectedExerciseName} />}
+        />
       </View>
-      <Remote
-        value={stats}
-        success={(stats) => <LoadedStats stats={stats} selectedExerciseName={selectedExerciseName} />}
-      />
     </FullHeightScrollView>
   );
 }
@@ -95,10 +95,10 @@ function LoadedStats({
   selectedExerciseName: string | undefined;
 }) {
   return (
-    <>
+    <View style={{ gap: spacing.sectionGap }}>
       <OverallStatsGrid stats={stats} />
       <ExerciseListSummary stats={stats} selectedExerciseName={selectedExerciseName} />
-    </>
+    </View>
   );
 }
 
@@ -110,51 +110,49 @@ function OverallStatsGrid({ stats }: { stats: GranularStatisticView }) {
   const canShowBodyweightGraph = showBodyweight && stats.bodyweightStats.statistics.length > 0;
   return (
     <>
-      <TitledSection title={t('stats.overview.title')}>
-        <TileGrid columns={2}>
-          <SingleValueStatisticCard
-            title={t('stats.workouts_per_week.label')}
-            value={formatWeeklyRate(stats.workoutsPerWeek)}
-            icon={AssignmentIcon}
-            systemImage="doc.text"
-          />
-          <SingleValueStatisticCard
-            title={t('stats.sets_per_week.label')}
-            value={formatWeeklyRate(stats.setsPerWeek)}
-            icon={FunctionIcon}
-            systemImage="function"
-          />
-          <SingleValueStatisticCard
-            title={t('stats.max_weight_in_workout.label')}
-            value={stats.maxWeightLiftedInAWorkout ? formatWeight(stats.maxWeightLiftedInAWorkout, 0) : '-'}
-            icon={WeightIcon}
-            systemImage="scalemass"
-          />
-          <SingleValueStatisticCard
-            title={t('workout.average_length.label')}
-            icon={AvgTimeIcon}
-            systemImage="clock"
-            value={formatDuration(stats.averageSessionLength, 'mins')}
-          />
-          <SingleValueStatisticCard
-            title={t('stats.bodyweight_change.label')}
-            icon={MonitorWeightIcon}
-            systemImage="figure"
-            value={<BodyweightStatValue stats={stats} />}
-            onPress={canShowBodyweightGraph ? () => setShowBodyweightGraph((x) => !x) : undefined}
-          />
-          <SingleValueStatisticCard
-            title={t('stats.heaviest_lift.label')}
-            icon={FitnessCenterIcon}
-            systemImage="dumbbell"
-            value={
-              stats.heaviestLift
-                ? stats.heaviestLift.exerciseName + ' - ' + formatWeight(stats.heaviestLift.weight, 0)
-                : '-'
-            }
-          />
-        </TileGrid>
-      </TitledSection>
+      <TileGrid columns={2}>
+        <SingleValueStatisticCard
+          title={t('stats.workouts_per_week.label')}
+          value={formatWeeklyRate(stats.workoutsPerWeek)}
+          icon={AssignmentIcon}
+          systemImage="doc.text"
+        />
+        <SingleValueStatisticCard
+          title={t('stats.sets_per_week.label')}
+          value={formatWeeklyRate(stats.setsPerWeek)}
+          icon={FunctionIcon}
+          systemImage="function"
+        />
+        <SingleValueStatisticCard
+          title={t('stats.max_weight_in_workout.label')}
+          value={stats.maxWeightLiftedInAWorkout ? formatWeight(stats.maxWeightLiftedInAWorkout, 0) : '-'}
+          icon={WeightIcon}
+          systemImage="scalemass"
+        />
+        <SingleValueStatisticCard
+          title={t('workout.average_length.label')}
+          icon={AvgTimeIcon}
+          systemImage="clock"
+          value={formatDuration(stats.averageSessionLength, 'mins')}
+        />
+        <SingleValueStatisticCard
+          title={t('stats.bodyweight_change.label')}
+          icon={MonitorWeightIcon}
+          systemImage="figure"
+          value={<BodyweightStatValue stats={stats} />}
+          onPress={canShowBodyweightGraph ? () => setShowBodyweightGraph((x) => !x) : undefined}
+        />
+        <SingleValueStatisticCard
+          title={t('stats.heaviest_lift.label')}
+          icon={FitnessCenterIcon}
+          systemImage="dumbbell"
+          value={
+            stats.heaviestLift
+              ? stats.heaviestLift.exerciseName + ' - ' + formatWeight(stats.heaviestLift.weight, 0)
+              : '-'
+          }
+        />
+      </TileGrid>
 
       {showBodyweightGraph && canShowBodyweightGraph && (
         <TitledSection title={t('exercise.bodyweight.label')}>

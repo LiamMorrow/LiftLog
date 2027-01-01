@@ -309,7 +309,6 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: spacing.pageHorizontalMargin,
-    paddingBottom: spacing[8],
   },
   buttonRow: {
     flexDirection: 'row',

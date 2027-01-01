@@ -1,13 +1,10 @@
 import { AppText } from '@/components/foundation/app-text';
+import { flushTextButton } from '@/components/foundation/native-button/flush-text-button';
 import { NativeButton } from '@/components/foundation/native-button';
 import { spacing } from '@/hooks/useAppTheme';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTranslate } from '@tolgee/react';
 import { Platform, View } from 'react-native';
-
-const flushMaterialTextButton = Platform.select({
-  android: { marginEnd: -spacing[2], marginVertical: -spacing[2] },
-});
 
 /** Marks a deload session. `onSwitchToNormal` is given only while the workout can still switch back. */
 export function DeloadNotice({ onSwitchToNormal }: { onSwitchToNormal: (() => void) | undefined }) {
@@ -35,7 +32,7 @@ export function DeloadNotice({ onSwitchToNormal }: { onSwitchToNormal: (() => vo
             compact
             label={t('workout.deload.switch_to_normal.button')}
             onPress={switchToNormal}
-            style={flushMaterialTextButton}
+            style={[flushTextButton({ compact: true }), Platform.OS === 'android' && { marginVertical: -spacing[2] }]}
           />
         ) : undefined}
       </View>
