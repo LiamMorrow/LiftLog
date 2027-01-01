@@ -1,6 +1,5 @@
 import {
   muscleMapBack,
-  muscleMapFace,
   muscleMapFigureHeight,
   muscleMapFigureWidth,
   muscleMapFront,
@@ -11,11 +10,12 @@ import { toKeySegment } from '@/utils/exercise-meta';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
-const figureGap = 10;
+const figureGap = 30;
 const width = muscleMapFigureWidth * 2 + figureGap;
+/** Keeps a barely trained muscle distinguishable from an untrained one. */
+const minTrainedOpacity = 0.3;
 
 export function MuscleMap(props: { intensities: Partial<Record<string, number>>; style?: StyleProp<ViewStyle> }) {
-  const { colors } = useAppTheme();
   const intensities = new Map(
     Object.entries(props.intensities).map(([muscle, intensity]) => [
       toKeySegment(muscle),
@@ -27,9 +27,6 @@ export function MuscleMap(props: { intensities: Partial<Record<string, number>>;
     <View style={[{ width: '100%', aspectRatio: width / muscleMapFigureHeight }, props.style]}>
       <Svg viewBox={`0 0 ${width} ${muscleMapFigureHeight}`} width="100%" height="100%">
         <Figure regions={muscleMapFront} intensities={intensities} />
-        {muscleMapFace.map((d) => (
-          <Path key={d} d={d} fill={colors.surfaceContainerHighest} />
-        ))}
         <G transform={`translate(${muscleMapFigureWidth + figureGap}, 0)`}>
           <Figure regions={muscleMapBack} intensities={intensities} />
         </G>
@@ -55,12 +52,31 @@ function Figure({ regions, intensities }: { regions: MuscleMapRegion[]; intensit
   );
 }
 
-function Region({ region, intensity }: { region: MuscleMapRegion; intensity: number }) {
+function Region({ region: { tone, d }, intensity }: { region: MuscleMapRegion; intensity: number }) {
   const { colors } = useAppTheme();
-  return (
-    <>
-      <Path d={region.d} fill={region.tone === 'muscle' ? colors.surfaceContainerHighest : colors.outlineVariant} />
-      {intensity > 0 && <Path d={region.d} fill={colors.primary} fillOpacity={intensity} />}
-    </>
-  );
+  if (tone === 'line') {
+    return <Path d={d} fill="none" stroke={colors.pageBackground} strokeWidth={1.3} />;
+  }
+  if (tone === 'muscle') {
+    const outline = { stroke: colors.pageBackground, strokeWidth: 3.2, strokeLinejoin: 'round' } as const;
+    return (
+      <>
+        <Path d={d} fill={colors.surfaceContainerHighest} {...outline} />
+        {intensity > 0 && (
+          <Path
+            d={d}
+            fill={colors.primary}
+            fillOpacity={minTrainedOpacity + (1 - minTrainedOpacity) * intensity}
+            {...outline}
+          />
+        )}
+      </>
+    );
+  }
+  const fills = {
+    body: colors.outlineVariant,
+    gap: colors.pageBackground,
+    hair: colors.scheme === 'dark' ? colors.surfaceContainerHighest : colors.outline,
+  };
+  return <Path d={d} fill={fills[tone]} />;
 }
