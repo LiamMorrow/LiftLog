@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatExerciseSummary, formatSessionVolume } from '@/components/session-summary/format-exercise-summary';
+import {
+  formatExerciseSummary,
+  formatSessionAsText,
+  formatSessionVolume,
+} from '@/components/session-summary/format-exercise-summary';
 import { PotentialSet, RecordedSet, RecordedWeightedExercise, Session } from '@liftlog/models/session-models';
 import { SessionBlueprint } from '@liftlog/models/blueprint-models';
 import { Weight } from '@liftlog/models/weight';
@@ -40,6 +44,65 @@ function sessionOf(exercise: RecordedWeightedExercise) {
     undefined,
   );
 }
+
+describe('formatSessionAsText', () => {
+  const options = { date: 'Saturday, April 5, 2025', bodyweightLabel: 'BW', footer: 'Powered by LiftLog' };
+  const linesOf = (exercise: RecordedWeightedExercise) => formatSessionAsText(sessionOf(exercise), options).split('\n');
+
+  it('lists every set by weight, without the exercises never started', () => {
+    const bench = exerciseOf(
+      [
+        { reps: 7, weight: 86 },
+        { reps: 7, weight: 86 },
+        { reps: 8, weight: 86 },
+        { reps: 7, weight: 35 },
+        { reps: 8, weight: 35 },
+        { reps: undefined, weight: 35 },
+      ],
+      makeWeightedBlueprint({ name: 'Bench Press' }),
+    );
+    const skipped = exerciseOf([{ reps: undefined, weight: 40 }], makeWeightedBlueprint({ name: 'Curl' }));
+    const session = sessionOf(bench).with({ recordedExercises: [bench, skipped] });
+
+    expect(formatSessionAsText(session, options)).toBe(
+      'Test\nSaturday, April 5, 2025\n\nBench Press: 7/7/8 @ 86 kg, 7/8 @ 35 kg\n\nPowered by LiftLog',
+    );
+  });
+
+  it('shows the load on top of bodyweight', () => {
+    const pullUp = exerciseOf(
+      [
+        { reps: 8, weight: 0 },
+        { reps: 6, weight: 10 },
+        { reps: 9, weight: -20 },
+      ],
+      makeWeightedBlueprint({ name: 'Pull Up', resistance: 'bodyweight' }),
+    );
+
+    expect(linesOf(pullUp)).toContain('Pull Up: 8 @ BW, 6 @ BW +10 kg, 9 @ BW -20 kg');
+  });
+
+  it('lists only reps when there is no weight', () => {
+    const crunch = exerciseOf(
+      [
+        { reps: 20, weight: 0 },
+        { reps: 15, weight: 0 },
+      ],
+      makeWeightedBlueprint({ name: 'Crunch', resistance: 'none' }),
+    );
+
+    expect(linesOf(crunch)).toContain('Crunch: 20/15');
+  });
+
+  it('has no exercise list when nothing was done', () => {
+    expect(linesOf(exerciseOf([{ reps: undefined, weight: 40 }]))).toEqual([
+      'Test',
+      'Saturday, April 5, 2025',
+      '',
+      'Powered by LiftLog',
+    ]);
+  });
+});
 
 describe('formatExerciseSummary', () => {
   it('collapses identical sets into a multiplier', () => {
