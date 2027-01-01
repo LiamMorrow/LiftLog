@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { Weight } from '@liftlog/models/weight';
 import { LocalDate, OffsetDateTime, ZoneOffset } from '@js-joda/core';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
@@ -317,6 +318,32 @@ describe('stored-sessions effects', () => {
       await testBed.dispatchHandled(sessionFinished(session.id));
       expect(exportWorkout).toHaveBeenCalledTimes(1);
     });
+
+    it.each([true, false])(
+      'exports bodyweight only when it is tracked (showBodyweight: %s)',
+      async (showBodyweight) => {
+        const bodyweight = new Weight(80, 'kilograms');
+        const session = Session.freeformSession(LocalDate.of(2026, 4, 10), bodyweight);
+        const exportWorkout = vi.fn<(workout: Session) => void>();
+        const testBed = createAddEffectTestBed({
+          initialState: {
+            settings: { isHydrated: true, exportToHealthAggregator: true, showBodyweight },
+            storedSessions: { openSessions: { [session.id]: session }, activeSessionId: session.id },
+          },
+          services: {
+            db,
+            logger,
+            keyValueStore: makeKvStore(),
+            healthExportService: { canExport: () => true, exportWorkout },
+          },
+        });
+        applyStoredSessionsEffects(testBed.addEffect);
+
+        await testBed.dispatchHandled(sessionFinished(session.id));
+
+        expect(exportWorkout.mock.calls[0]![0].bodyweight).toEqual(showBodyweight ? bodyweight : undefined);
+      },
+    );
   });
 
   describe('migrating off CurrentSessionStateV1', () => {

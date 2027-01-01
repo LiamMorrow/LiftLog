@@ -13,6 +13,7 @@ import {
   setSavedPlans,
   setUpcomingSessions,
 } from '@/store/program';
+import { setShowBodyweight } from '@/store/settings';
 import { uuid } from '@liftlog/models/utils/uuid';
 import { AsyncStream } from 'data-async-iterators';
 import { Logger } from '@/services/logger';
@@ -126,6 +127,10 @@ export function applyProgramEffects(addEffect: AddEffectFn) {
       logger.info(`fetchUpcomingSessions effect took ${(end - start).toFixed(2)} ms`);
     },
   );
+
+  addEffect(setShowBodyweight, (_, { dispatch }) => {
+    dispatch(fetchUpcomingSessions());
+  });
 }
 // Helper function to yield control back to the event loop
 const yieldToEventLoop = () => new Promise((resolve) => setTimeout(resolve, 5));

@@ -63,6 +63,7 @@ function History() {
   const dispatch = useDispatch();
   const formatDate = useFormatDate();
   const [currentYearMonth, setCurrentYearMonth] = useState(YearMonth.now());
+  const showBodyweight = useAppSelector((x) => x.settings.showBodyweight);
   const latesBodyweight = useAppSelector((x) =>
     x.program.upcomingSessions.map((x) => x.at(0)?.bodyweight).unwrapOr(undefined),
   );
@@ -112,7 +113,11 @@ function History() {
     });
 
   const startWorkout = (session: Session) => {
-    const newSession = session.withNothingCompleted().with({ date: LocalDate.now(), id: uuid() });
+    const newSession = session.withNothingCompleted().with({
+      date: LocalDate.now(),
+      id: uuid(),
+      bodyweight: showBodyweight ? session.bodyweight : undefined,
+    });
     confirmReplaceWorkout(newSession, () => {
       startWorkoutSession(newSession);
       push('/(tabs)/(session)/session', { withAnchor: true });
