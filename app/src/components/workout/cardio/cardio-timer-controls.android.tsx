@@ -1,8 +1,5 @@
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
-import {
-  CardioTimerControlsProps,
-  cardioControlIconSize,
-} from '@/components/workout/cardio/cardio-timer-controls-props';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { CardioTimerControlsProps } from '@/components/workout/cardio/cardio-timer-controls-props';
 import { Host, Icon, IconButton, Row } from '@expo/ui/jetpack-compose';
 import { useTranslate } from '@tolgee/react';
 import StopIcon from '@expo/material-symbols/stop.xml';
@@ -15,7 +12,7 @@ export function CardioTimerControls({ onStop }: CardioTimerControlsProps) {
     <Host matchContents seedColor={colors.seedColor} colorScheme={colors.scheme}>
       <Row horizontalArrangement={{ spacedBy: spacing[1] }} verticalAlignment="center">
         <IconButton onClick={onStop}>
-          <Icon source={StopIcon} size={cardioControlIconSize + 3} contentDescription={t('cardio_timer.stop')} />
+          <Icon source={StopIcon} size={iconSizes.large} contentDescription={t('cardio_timer.stop')} />
         </IconButton>
       </Row>
     </Host>

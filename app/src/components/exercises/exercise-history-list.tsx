@@ -8,7 +8,7 @@ import WeightFormat from '@/components/foundation/weight-format';
 import { usePageBottomInset } from '@/components/layout/inside-tabs';
 import { usePageWidthStyle } from '@/components/layout/page-width';
 import { RepsStrip } from '@/components/workout/reps-strip';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import {
   RecordedCardioExercise,
@@ -246,7 +246,12 @@ function HistoryNotes(props: { notes: string }) {
       onPress={() => setExpanded(!expanded)}
       style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start' }}
     >
-      <NativeIcon icon={NotesIcon} systemImage="text.alignleft" size={14} color={colors.onSurfaceVariant} />
+      <NativeIcon
+        icon={NotesIcon}
+        systemImage="text.alignleft"
+        size={iconSizes.xSmall}
+        color={colors.onSurfaceVariant}
+      />
       <AppText
         variant="bodySmall"
         color="onSurfaceVariant"

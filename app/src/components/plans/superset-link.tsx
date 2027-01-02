@@ -37,7 +37,7 @@ export function SupersetLink(props: { linked: boolean; onToggle: () => void }) {
             justifyContent: 'center',
           }}
         >
-          <NativeIcon icon={LinkIcon} systemImage="link" size={14} color={colors.onTertiaryContainer} />
+          <NativeIcon icon={LinkIcon} systemImage="link" size={iconSizes.xSmall} color={colors.onTertiaryContainer} />
         </Pressable>
       </View>
     );

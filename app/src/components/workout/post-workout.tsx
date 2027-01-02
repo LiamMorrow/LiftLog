@@ -13,7 +13,7 @@ import { PrRecordSegmentedList, useHistoryRecords } from '@/components/exercises
 import { ReactionSummary } from '@/components/feed/reaction-summary';
 import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 import { readPreviousComparableSession } from '@liftlog/database/sessions';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { useSession } from '@/hooks/useSession';
@@ -167,7 +167,7 @@ function SessionStatTiles(props: { session: Session; recordCount: number; record
       label: t('workout.post_workout.records.title'),
       value: (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-          <NativeIcon icon={TrophyIcon} systemImage="trophy" size={22} color={colors.onGoldContainer} />
+          <NativeIcon icon={TrophyIcon} systemImage="trophy" size={iconSizes.large} color={colors.onGoldContainer} />
           <StatValue color="onGoldContainer">{props.recordCount}</StatValue>
         </View>
       ),

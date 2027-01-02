@@ -17,7 +17,7 @@ import SessionSummary from '@/components/session-summary/session-summary';
 import SessionSummaryTitle from '@/components/session-summary/session-summary-title';
 import SplitCardControl from '@/components/foundation/split-card-control';
 import { TitledSection } from '@/components/foundation/titled-section';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Session } from '@liftlog/models/session-models';
 import { useAppSelector, useAppSelectorWhenFocused } from '@/store';
 import { deleteStoredSession, selectActiveSession } from '@/store/stored-sessions';
@@ -223,7 +223,12 @@ function NoUpcomingWorkouts() {
       }}
     >
       <View style={{ alignItems: 'center', gap: spacing[3] }}>
-        <NativeIcon icon={FitnessCenterIcon} systemImage="dumbbell" size={40} color={colors.onSurfaceVariant} />
+        <NativeIcon
+          icon={FitnessCenterIcon}
+          systemImage="dumbbell"
+          size={iconSizes.xxLarge}
+          color={colors.onSurfaceVariant}
+        />
         <AppText variant="titleLarge" style={{ textAlign: 'center' }}>
           {t('plan.no_upcoming_workouts.title')}
         </AppText>

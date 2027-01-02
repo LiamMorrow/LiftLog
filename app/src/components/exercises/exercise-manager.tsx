@@ -1,5 +1,5 @@
 import { PageList } from '@/components/layout/page-list';
-import { useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
@@ -62,7 +62,7 @@ function ExerciseListItem({ exerciseId, onDelete }: { exerciseId: string; onDele
           }}
           testID={`exercise-delete-btn`}
         >
-          <NativeIcon icon={DeleteIcon} systemImage="trash" size={30} color={colors.onError} />
+          <NativeIcon icon={DeleteIcon} systemImage="trash" size={iconSizes.large} color={colors.onError} />
         </TouchableRipple>
       </View>
       <ListItem

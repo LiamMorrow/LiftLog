@@ -64,7 +64,12 @@ function Feature({ entry, onPress }: { entry: WhatsNewEntry; onPress: (route: Hr
     <>
       <View style={styles.featureRow}>
         <View style={[styles.iconWell, { backgroundColor: colors.tertiary }]}>
-          <NativeIcon icon={entry.icon} systemImage={entry.systemImage} size={22} color={colors.onTertiary} />
+          <NativeIcon
+            icon={entry.icon}
+            systemImage={entry.systemImage}
+            size={iconSizes.large}
+            color={colors.onTertiary}
+          />
         </View>
         <AppText variant="titleMedium" style={{ color: colors.onTertiaryContainer, flexShrink: 1 }}>
           <T keyName={entry.titleKey} />

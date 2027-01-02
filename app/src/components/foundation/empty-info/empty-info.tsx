@@ -1,5 +1,5 @@
 import { AppText } from '@/components/foundation/app-text';
-import { spacing } from '@/hooks/useAppTheme';
+import { iconSizes, spacing } from '@/hooks/useAppTheme';
 import { ImageSourcePropType, View, ViewProps } from 'react-native';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import InfoIcon from '@expo/material-symbols/info.xml';
@@ -25,7 +25,7 @@ export default function EmptyInfo(props: ViewProps & EmptyInfoIcon) {
         style,
       ]}
     >
-      <NativeIcon icon={icon ?? InfoIcon} systemImage={systemImage ?? 'info.circle'} size={30} />
+      <NativeIcon icon={icon ?? InfoIcon} systemImage={systemImage ?? 'info.circle'} size={iconSizes.xxLarge} />
       <AppText variant="bodyLarge" color="onSurface" style={{ textAlign: 'center' }}>
         {props.children}
       </AppText>

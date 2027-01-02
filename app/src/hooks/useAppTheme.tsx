@@ -54,6 +54,8 @@ export const iconSizes = {
   medium: 20,
   large: 24,
   xLarge: 28,
+  xxLarge: 40,
+  illustration: 96,
 } as const;
 
 type ColorPair<T extends string> = { [k in T | `on${Capitalize<T>}`]: string };

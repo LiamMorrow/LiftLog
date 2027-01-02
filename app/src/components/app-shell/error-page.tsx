@@ -1,7 +1,7 @@
 import { ReportProblemActions } from '@/components/app-shell/report-problem-actions';
 import { AppText } from '@/components/foundation/app-text';
 import { NativeIcon } from '@/components/foundation/native-icon';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import ErrorIcon from '@expo/material-symbols/error.xml';
 import { useTranslate } from '@tolgee/react';
@@ -29,7 +29,12 @@ export function ErrorPage() {
         },
       ]}
     >
-      <NativeIcon icon={ErrorIcon} systemImage="exclamationmark.triangle" size={48} color={colors.error} />
+      <NativeIcon
+        icon={ErrorIcon}
+        systemImage="exclamationmark.triangle"
+        size={iconSizes.xxLarge}
+        color={colors.error}
+      />
       <AppText variant="headlineSmall" style={{ textAlign: 'center' }}>
         {t('app.error_page.title')}
       </AppText>

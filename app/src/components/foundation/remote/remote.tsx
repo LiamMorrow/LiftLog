@@ -1,6 +1,6 @@
 import { Loader } from '@/components/foundation/loader';
 import { AppText } from '@/components/foundation/app-text';
-import { spacing } from '@/hooks/useAppTheme';
+import { iconSizes, spacing } from '@/hooks/useAppTheme';
 import { RemoteData } from '@liftlog/models/remote';
 import { useTranslate } from '@tolgee/react';
 import { ReactNode } from 'react';
@@ -25,7 +25,7 @@ export function Remote<T>(props: RemoteProps<T>) {
   notAsked ??= loading;
   error ??= (value) => (
     <View style={{ alignItems: 'center', gap: spacing[4] }}>
-      <NativeIcon icon={ErrorIcon} systemImage="exclamationmark.circle" size={30} />
+      <NativeIcon icon={ErrorIcon} systemImage="exclamationmark.circle" size={iconSizes.xxLarge} />
       <View style={{ justifyContent: 'center' }}>
         <AppText variant="bodyLarge" style={{ textAlign: 'center' }}>
           {typeof value === 'string' ? value : t('generic.unknown_error.message')}
