@@ -54,7 +54,6 @@
   "exercise.no_exercises_found.message": "لم يتم العثور على أي تمارين",
   "exercise.previous_sessions_for.title": "التمارين السابقة لـ {exercise}",
   "exercise.progressive_overload.label": "الزيادة التدريجية في الأوزان",
-  "exercise.remove.confirm.body": "سيتم إزالة التمرين من التمرين الحالي، ولن تتأثر التمارين المستقبلية في الخطة.",
   "exercise.remove.confirm.title": "حذف التمرين؟",
   "exercise.remove_from_workout.confirm.body": "سيتم حذف التمرين <em>{exercise}</em> من <em>{session}</em>.",
   "exercise.reps.label": "التكرارات",

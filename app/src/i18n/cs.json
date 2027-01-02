@@ -47,7 +47,6 @@
   "exercise.no_exercises_found.message": "Žádná cvičení nenalezena.",
   "exercise.previous_sessions_for.title": "Předchozí cvičení pro {exercise}",
   "exercise.progressive_overload.label": "Progresivní zátěž",
-  "exercise.remove.confirm.body": "Cvik bude odstraněn z probíhajícího tréningu. Budoucí tréningy tímto nebudou ovlivněny.",
   "exercise.remove.confirm.title": "Odstranit cvik?",
   "exercise.remove_from_workout.confirm.body": "Tímto odstraníte cvik <em>{exercise}</em> z tréningu <em>{session}</em>.",
   "exercise.reps.label": "Opakování",

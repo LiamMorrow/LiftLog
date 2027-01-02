@@ -57,7 +57,6 @@
   "exercise.no_exercises_found.message": "Nenhum exercício encontrado.",
   "exercise.previous_sessions_for.title": "Treinos anteriores de {exercise}",
   "exercise.progressive_overload.label": "Progressão de Sobrecarga",
-  "exercise.remove.confirm.body": "O exercício será removido do treino atual, mas os treinos futuros no plano não serão afetados.",
   "exercise.remove.confirm.title": "Remover exercício?",
   "exercise.remove_from_workout.confirm.body": "Isso removerá o exercício <em>{exercise}</em> de <em>{session}</em>.",
   "exercise.reps.label": "Repetições",

@@ -50,7 +50,6 @@
   "exercise.no_exercises_found.message": "Geen oefeningen gevonden.",
   "exercise.previous_sessions_for.title": "Vorige trainingen voor {exercise}",
   "exercise.progressive_overload.label": "Gewichts progressie",
-  "exercise.remove.confirm.body": "De oefening wordt verwijderd uit de huidige training, toekomstige trainingen in het schema worden niet beïnvloed.",
   "exercise.remove.confirm.title": "Oefening verwijderen?",
   "exercise.remove_from_workout.confirm.body": "De oefening <em>{exercise}</em> zal verwijderd worden uit <em>{session}</em>.",
   "exercise.reps.label": "Reps",
