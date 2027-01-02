@@ -1,5 +1,5 @@
-import ItemTitle from '@/components/foundation/item-title';
-import { spacing } from '@/hooks/useAppTheme';
+import { AppText } from '@/components/foundation/app-text';
+import { iconSizes, spacing } from '@/hooks/useAppTheme';
 import { RecordedExercise, RecordedWeightedExercise } from '@liftlog/models/session-models';
 import { ReactNode, useState } from 'react';
 import { View } from 'react-native';
@@ -64,6 +64,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
           testID="prev-exercise-btn"
           icon={History}
           systemImage="clock.arrow.circlepath"
+          iconSize={iconSizes.medium}
           label={t('workout.previously_completed.label')}
           onPress={showPrevious}
         />
@@ -72,7 +73,8 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
         <NativeIconButton
           testID="exercise-notes-btn"
           icon={StickyNote}
-          systemImage="square.and.pencil"
+          systemImage="doc.text"
+          iconSize={iconSizes.medium}
           label={t('generic.notes.label')}
           onPress={() => setNotesDialogOpen(true)}
         />
@@ -83,6 +85,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
           testID: 'more-exercise-btn',
           icon: MoreHorizIcon,
           systemImage: 'ellipsis',
+          iconSize: iconSizes.medium,
           label: t('generic.more_options.button'),
         }}
         items={[
@@ -120,7 +123,7 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
           {
             label: t('generic.notes.label'),
             icon: StickyNote,
-            systemImage: 'square.and.pencil',
+            systemImage: 'doc.text',
             onPress: () => setNotesDialogOpen(true),
           },
           ...(showStats
@@ -179,11 +182,13 @@ export default function ExerciseSection<T extends RecordedExercise>(props: Exerc
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexShrink: 1 }}>
             {props.titleLeading}
-            <ItemTitle
+            <AppText
               testID="weighted-exercise-title"
-              style={{ marginVertical: spacing[2] }}
-              title={recordedExercise.blueprint.name}
-            />
+              variant="titleMedium"
+              style={{ flexShrink: 1, minWidth: 0, marginVertical: spacing[2] }}
+            >
+              {recordedExercise.blueprint.name}
+            </AppText>
           </View>
           {interactiveButtons}
         </View>

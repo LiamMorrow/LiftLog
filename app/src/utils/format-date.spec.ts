@@ -34,10 +34,10 @@ describe('format-date utilities', () => {
         expect(result).toBe('45 mins');
       });
 
-      it('should format durations < 1 minute in seconds', () => {
+      it('should format durations < 1 minute as 0 minutes', () => {
         const duration = Duration.ofSeconds(30);
         const result = formatDuration(duration, 'hours-mins');
-        expect(result).toBe('30 secs');
+        expect(result).toBe('0 mins');
       });
     });
   });

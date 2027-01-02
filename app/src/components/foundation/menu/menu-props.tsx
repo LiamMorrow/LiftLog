@@ -13,7 +13,7 @@ export interface MenuItem {
 
 export type MenuTrigger = Pick<
   NativeIconButtonProps,
-  'icon' | 'systemImage' | 'label' | 'variant' | 'colors' | 'testID'
+  'icon' | 'systemImage' | 'label' | 'variant' | 'iconSize' | 'colors' | 'testID'
 >;
 
 export interface MenuProps {

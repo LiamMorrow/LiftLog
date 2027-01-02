@@ -15,6 +15,7 @@ export function formatDuration(duration: Duration, truncateTo: 'mins' | 'none' |
       ({ duration, truncateTo }) => duration.toHours() >= 1 && truncateTo === 'hours-mins',
       () => `${duration.toHours()} hrs ${Math.floor(duration.toMinutes() - 60 * duration.toHours())} mins`,
     )
+    .with({ truncateTo: 'hours-mins' }, () => `${duration.toMinutes()} mins`)
     .when(
       ({ duration }) => duration.toHours() >= 1,
       () => `${duration.toHours()} hrs`,

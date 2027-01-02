@@ -2,21 +2,25 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import BigNumber from 'bignumber.js';
 import { useState } from 'react';
 import { View } from 'react-native';
-import WeightDisplay from '@/components/foundation/editors/weight-display';
 import { EditDockHost, EditDockProvider } from '@/components/foundation/edit-dock';
+import { SegmentedGroup } from '@/components/foundation/segmented-list';
+import { SegmentedListWeight } from '@/components/foundation/segmented-list-weight';
 import { Weight } from '@liftlog/models/weight';
 
-function DockedWeightDisplay({ isReadonly }: { isReadonly: boolean }) {
-  const [weight, setWeight] = useState(new Weight(82.5, 'kilograms'));
+function DockedWeightRow({ isReadonly }: { isReadonly: boolean }) {
+  const [weight, setWeight] = useState<Weight | undefined>(new Weight(82.5, 'kilograms'));
   return (
     <EditDockProvider>
       <View style={{ flex: 1, justifyContent: 'space-between' }}>
-        <WeightDisplay
-          weight={weight}
-          updateWeight={setWeight}
-          increment={new BigNumber('2.5')}
-          isReadonly={isReadonly}
-        />
+        <SegmentedGroup>
+          <SegmentedListWeight
+            label="Body weight"
+            weight={weight}
+            updateWeight={setWeight}
+            increment={new BigNumber('0.1')}
+            isReadonly={isReadonly}
+          />
+        </SegmentedGroup>
         <EditDockHost>
           <View style={{ height: 1 }} />
         </EditDockHost>
@@ -26,10 +30,10 @@ function DockedWeightDisplay({ isReadonly }: { isReadonly: boolean }) {
 }
 
 const meta = {
-  title: 'Foundation/Editors/WeightDisplay',
-  component: DockedWeightDisplay,
+  title: 'Foundation/SegmentedListWeight',
+  component: DockedWeightRow,
   args: { isReadonly: false },
-} satisfies Meta<typeof DockedWeightDisplay>;
+} satisfies Meta<typeof DockedWeightRow>;
 
 export default meta;
 

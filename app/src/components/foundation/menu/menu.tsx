@@ -10,9 +10,9 @@ export default function Menu({ trigger, items }: MenuProps) {
   const { colors } = useAppTheme();
 
   return (
-    <InlineHost style={nativeIconButtonHostStyle({})}>
+    <InlineHost style={nativeIconButtonHostStyle(trigger)}>
       <NativeMenu
-        label={<SwiftIconButtonImage {...trigger} boxSize={nativeIconButtonSize()} theme={colors} />}
+        label={<SwiftIconButtonImage {...trigger} boxSize={nativeIconButtonSize(trigger.iconSize)} theme={colors} />}
         modifiers={[
           menuStyle('button'),
           ...swiftIconButtonModifiers(trigger, colors),
