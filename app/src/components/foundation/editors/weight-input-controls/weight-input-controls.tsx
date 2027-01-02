@@ -4,7 +4,7 @@ import { NativeButton } from '@/components/foundation/native-button';
 import RemoveIcon from '@expo/material-symbols/remove.xml';
 import AddIcon from '@expo/material-symbols/add.xml';
 import ExposureIcon from '@expo/material-symbols/exposure.xml';
-import { spacing } from '@/hooks/useAppTheme';
+import { iconSizes, spacing } from '@/hooks/useAppTheme';
 import { shortFormatWeightUnit, Weight, WeightUnit } from '@liftlog/models/weight';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
@@ -27,7 +27,7 @@ export function WeightInputControls(props: {
         icon={RemoveIcon}
         systemImage="minus"
         variant="tonal"
-        iconSize={28}
+        iconSize={iconSizes.xLarge}
         testID="decrement-weight"
         label={t('generic.decrease.button')}
         onPress={props.onDecrement}
@@ -52,7 +52,7 @@ export function WeightInputControls(props: {
         icon={AddIcon}
         systemImage="plus"
         variant="tonal"
-        iconSize={28}
+        iconSize={iconSizes.xLarge}
         testID="increment-weight"
         label={t('generic.increase.button')}
         onPress={props.onIncrement}

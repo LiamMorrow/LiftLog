@@ -1,3 +1,4 @@
+import { iconSizes } from '@/hooks/useAppTheme';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import DescriptionIcon from '@expo/material-symbols/description.xml';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
@@ -16,7 +17,7 @@ export function DocumentationRow(props: { doc: string }) {
         icon={DescriptionIcon}
         systemImage="doc.text"
         onPress={() => openUrl(docsBaseUrl + props.doc)}
-        right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
+        right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={iconSizes.medium} />}
       />
     </SegmentedGroup>
   );

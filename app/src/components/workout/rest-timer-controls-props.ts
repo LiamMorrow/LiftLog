@@ -1,3 +1,4 @@
+import { iconSizes } from '@/hooks/useAppTheme';
 export interface RestTimerControlsProps {
   paused: boolean;
   onRestart: () => void;
@@ -5,4 +6,4 @@ export interface RestTimerControlsProps {
   onDismiss: () => void;
 }
 
-export const restControlIconSize = 20;
+export const restControlIconSize = iconSizes.medium;

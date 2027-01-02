@@ -1,7 +1,7 @@
 import { Card } from '@/components/foundation/card';
 import { NativeIcon, NativeIconProps } from '@/components/foundation/native-icon';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, rounding, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Children, isValidElement, ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { AppText } from '@/components/foundation/app-text';
@@ -88,7 +88,12 @@ export function SegmentListFormElement(props: {
           <View style={styles.labelRow}>
             <View style={styles.label}>
               {props.icon && props.systemImage ? (
-                <NativeIcon icon={props.icon} systemImage={props.systemImage} size={20} color={labelColor} />
+                <NativeIcon
+                  icon={props.icon}
+                  systemImage={props.systemImage}
+                  size={iconSizes.medium}
+                  color={labelColor}
+                />
               ) : (
                 props.leading
               )}

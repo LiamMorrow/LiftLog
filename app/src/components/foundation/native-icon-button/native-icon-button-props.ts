@@ -1,3 +1,4 @@
+import { iconSizes } from '@/hooks/useAppTheme';
 import { I18nManager, ImageSourcePropType, Platform, ViewStyle } from 'react-native';
 import { SFSymbol } from 'sf-symbols-typescript';
 
@@ -22,9 +23,9 @@ export interface NativeIconButtonProps {
 
 const minimumTouchSize = Platform.select({ ios: 44, default: 48 });
 
-export const defaultIconSize = 24;
+export const defaultIconSize = iconSizes.large;
 
-export function nativeIconButtonSize(iconSize = defaultIconSize) {
+export function nativeIconButtonSize(iconSize: number = defaultIconSize) {
   return Math.max(minimumTouchSize, iconSize + 16);
 }
 

@@ -1,5 +1,5 @@
 import { SegmentedPickerProps, SegmentedPickerValue } from './segmented-picker-props';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { FlowRow, Host, Icon, Row, Text, ToggleButton } from '@expo/ui/jetpack-compose';
 import { fillMaxWidth, testID as testIDModifier, weight } from '@expo/ui/jetpack-compose/modifiers';
 
@@ -40,7 +40,7 @@ export default function SegmentedPicker<T extends SegmentedPickerValue>({
               ]}
             >
               <Row horizontalArrangement={{ spacedBy: spacing[2] }} verticalAlignment="center">
-                {option.icon !== undefined && <Icon source={option.icon} size={18} />}
+                {option.icon !== undefined && <Icon source={option.icon} size={iconSizes.small} />}
                 <Text>{option.label}</Text>
               </Row>
             </ToggleButton>

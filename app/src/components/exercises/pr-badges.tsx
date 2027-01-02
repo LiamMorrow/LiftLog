@@ -5,7 +5,7 @@ import { SegmentedList } from '@/components/foundation/segmented-list';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
 import { AppText } from '@/components/foundation/app-text';
 import { getExerciseHistoryHref } from '@/components/exercises/exercise-history';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Weight } from '@liftlog/models/weight';
 import { useAppSelector } from '@/store';
 import { selectFeedPersonalRecords } from '@/store/activity';
@@ -107,7 +107,7 @@ function RecordRows({ records, scope }: { records: PersonalRecord[]; scope: Reco
   const { label, amount, gain } = useRecordFormat(scope);
   return records.map((record) => (
     <View key={record.kind} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-      <NativeIcon {...icons[record.kind]} size={16} color={colors.amber} />
+      <NativeIcon {...icons[record.kind]} size={iconSizes.xSmall} color={colors.amber} />
       <AppText variant="bodyMedium" style={{ flex: 1 }}>
         {label(record)}
       </AppText>
@@ -194,7 +194,7 @@ export function PrStrip({ records, scope }: ScopedRecords) {
                       paddingRight: spacing[3],
                     }}
                   >
-                    <NativeIcon icon={TrophyIcon} systemImage="trophy" size={16} color={colors.amber} />
+                    <NativeIcon icon={TrophyIcon} systemImage="trophy" size={iconSizes.xSmall} color={colors.amber} />
                     <AppText variant="labelLarge" numberOfLines={1} style={{ flexShrink: 1, marginLeft: spacing[0.5] }}>
                       {exerciseName}
                     </AppText>

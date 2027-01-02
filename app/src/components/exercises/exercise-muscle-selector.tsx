@@ -2,7 +2,7 @@ import { NativeIcon } from '@/components/foundation/native-icon';
 import CheckIcon from '@expo/material-symbols/check.xml';
 import ContrastIcon from '@expo/material-symbols/contrast.xml';
 import { MuscleMap } from '@/components/muscles/muscle-map';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector } from '@/store';
 import { selectMuscles } from '@/store/stored-sessions';
 import { T, useTranslate } from '@tolgee/react';
@@ -90,7 +90,12 @@ function KeyItem(props: { icon: ImageSourcePropType; systemImage: SFSymbol; labe
   const { colors } = useAppTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-      <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.onSurfaceVariant} />
+      <NativeIcon
+        icon={props.icon}
+        systemImage={props.systemImage}
+        size={iconSizes.xSmall}
+        color={colors.onSurfaceVariant}
+      />
       <AppText variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
         {props.label}
       </AppText>

@@ -18,7 +18,7 @@ import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 import { DecimalInput, IntegerInput } from '@/components/foundation/editors/number-inputs';
 import { AppText } from '@/components/foundation/app-text';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import ArrowUpwardIcon from '@expo/material-symbols/arrow_upward.xml';
 import ArrowDownwardIcon from '@expo/material-symbols/arrow_downward.xml';
 import DeleteIcon from '@expo/material-symbols/delete.xml';
@@ -410,7 +410,7 @@ export function ProgressionExample(props: { exercise: WeightedExerciseBlueprint 
       <View style={{ gap: spacing[4], alignItems: 'center' }}>
         {rungs.map((rung, index) => (
           <View key={index} style={{ gap: spacing[4], alignItems: 'center' }}>
-            {index > 0 && <NativeIcon icon={ArrowDownwardIcon} systemImage="arrow.down" size={24} />}
+            {index > 0 && <NativeIcon icon={ArrowDownwardIcon} systemImage="arrow.down" size={iconSizes.large} />}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing[2] }}>
               {rung.potentialSets.map((set, setIndex) => (
                 <DummySet

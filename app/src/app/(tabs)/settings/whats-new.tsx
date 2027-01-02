@@ -1,7 +1,7 @@
 import { FormPage } from '@/components/layout/form-page';
 import { Card, CardContent } from '@/components/foundation/card';
 import { NativeButton } from '@/components/foundation/native-button';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { latestWhatsNewId, whatsNewEntries, WhatsNewEntry } from '@/models/whats-new';
 import { useAppSelector } from '@/store';
 import { selectHasUnseenWhatsNew, setLastSeenWhatsNewId } from '@/store/settings';
@@ -60,7 +60,7 @@ function WhatsNewCard({ entry }: { entry: WhatsNewEntry }) {
             <NativeIcon
               icon={entry.icon}
               systemImage={entry.systemImage}
-              size={24}
+              size={iconSizes.large}
               color={colors.onSecondaryContainer}
             />
           </View>

@@ -2,7 +2,7 @@ import { FloatingEmoji, FloatingEmojiLayer } from '@/components/feed/floating-em
 import { PersonAvatar } from '@/components/feed/person-avatar';
 import { REVEAL_DURATION_MS } from '@/components/foundation/reveal';
 import { AppText } from '@/components/foundation/app-text';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { ReceivedReaction } from '@liftlog/models/feed-models';
@@ -62,7 +62,7 @@ export function CheerBanner({ cheers, onDismiss }: { cheers: ReceivedReaction[];
         testID="cheer-banner-dismiss"
         icon={CloseIcon}
         systemImage="xmark"
-        iconSize={18}
+        iconSize={iconSizes.small}
         label={t('generic.close.button')}
         onPress={onDismiss}
       />

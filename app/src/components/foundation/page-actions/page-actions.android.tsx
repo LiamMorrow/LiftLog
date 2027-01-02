@@ -1,4 +1,4 @@
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { PageAction, PageActionsProps } from './page-actions-props';
 import {
   Box,
@@ -42,7 +42,7 @@ export function PageActions({
   // left to name the button, so it carries the description.
   const primaryIcon = (
     <Box modifiers={[size(24, 24)]}>
-      <Icon source={primary.icon} size={24} contentDescription={primary.label} />
+      <Icon source={primary.icon} size={iconSizes.large} contentDescription={primary.label} />
     </Box>
   );
 

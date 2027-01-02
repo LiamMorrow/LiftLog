@@ -23,7 +23,7 @@ import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 import { AppText } from '@/components/foundation/app-text';
 import { SectionHeader } from '@/components/foundation/section-header';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Session } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
 import { OwnHistoryProvider, useOwnHistory } from '@/components/history/own-history-provider';
@@ -307,7 +307,7 @@ function SelectedDayChip({ date, onClear }: { date: LocalDate; onClear: () => vo
               year: date.year() !== LocalDate.now().year() ? 'numeric' : undefined,
             })}
           </AppText>
-          <NativeIcon icon={CloseIcon} systemImage="xmark" size={18} color={colors.onSecondaryContainer} />
+          <NativeIcon icon={CloseIcon} systemImage="xmark" size={iconSizes.small} color={colors.onSecondaryContainer} />
         </View>
       </TouchableRipple>
     </View>

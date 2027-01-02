@@ -48,6 +48,14 @@ export const spacing = {
   64: 256,
 } as const;
 
+export const iconSizes = {
+  xSmall: 16,
+  small: 18,
+  medium: 20,
+  large: 24,
+  xLarge: 28,
+} as const;
+
 type ColorPair<T extends string> = { [k in T | `on${Capitalize<T>}`]: string };
 
 /** Level 0 is the absence of a session, so it has no fill of its own and no entry here. */

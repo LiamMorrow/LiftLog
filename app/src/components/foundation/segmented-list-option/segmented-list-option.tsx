@@ -1,7 +1,7 @@
 import CheckIcon from '@expo/material-symbols/check.xml';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import { SegmentListFormElement } from '@/components/foundation/segmented-list';
-import { useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, useAppTheme } from '@/hooks/useAppTheme';
 import { ReactNode } from 'react';
 
 export function SegmentedListOption(props: {
@@ -20,7 +20,7 @@ export function SegmentedListOption(props: {
       onPress={props.onPress}
       right={
         props.selected ? (
-          <NativeIcon icon={CheckIcon} systemImage="checkmark" size={20} color={colors.primary} />
+          <NativeIcon icon={CheckIcon} systemImage="checkmark" size={iconSizes.medium} color={colors.primary} />
         ) : undefined
       }
     />

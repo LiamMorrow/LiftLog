@@ -4,7 +4,7 @@ import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { PillTextField } from '@/components/foundation/pill-text-field';
 import { TextFieldProps } from '@/components/foundation/text-field';
-import { useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { StyleProp, ViewStyle } from 'react-native';
 
@@ -26,7 +26,14 @@ export function SearchField({ value, onChangeText, ...props }: SearchFieldProps)
       {...props}
       value={value}
       onChangeText={onChangeText}
-      leading={<NativeIcon icon={SearchIcon} systemImage="magnifyingglass" size={24} color={colors.onSurfaceVariant} />}
+      leading={
+        <NativeIcon
+          icon={SearchIcon}
+          systemImage="magnifyingglass"
+          size={iconSizes.large}
+          color={colors.onSurfaceVariant}
+        />
+      }
       trailing={
         value ? (
           <NativeIconButton

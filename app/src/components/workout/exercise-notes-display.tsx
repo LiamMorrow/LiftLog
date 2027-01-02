@@ -1,6 +1,6 @@
 import { AppText } from '@/components/foundation/app-text';
 import { NativeIcon } from '@/components/foundation/native-icon';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useAppSelector } from '@/store';
 import NotesIcon from '@expo/material-symbols/sticky_note_2.xml';
 import { RecordedExercise } from '@liftlog/models/session-models';
@@ -47,7 +47,12 @@ export default function ExerciseNotesDisplay({ exercise, previousExercise }: Exe
       style={{ flexDirection: 'row', gap: spacing[2], paddingTop: spacing[3] }}
     >
       <View style={{ paddingTop: spacing[0.5] }}>
-        <NativeIcon icon={NotesIcon} systemImage="text.alignleft" size={16} color={colors.onSurfaceVariant} />
+        <NativeIcon
+          icon={NotesIcon}
+          systemImage="text.alignleft"
+          size={iconSizes.xSmall}
+          color={colors.onSurfaceVariant}
+        />
       </View>
       <View style={{ flex: 1, gap: spacing[1] }}>
         {(expanded ? notes : notes.slice(0, 1)).map((note) => (

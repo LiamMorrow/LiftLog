@@ -1,4 +1,4 @@
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useDerivedState } from '@/hooks/useDerivedState';
 import {
   DiffChange,
@@ -192,11 +192,16 @@ function DiffChangeRow({ change, selected, onToggle, disabled, variant }: DiffCh
           <NativeIcon
             icon={CheckCircleIcon}
             systemImage="checkmark.circle.fill"
-            size={24}
+            size={iconSizes.large}
             color={theme.colors.primary}
           />
         ) : (
-          <NativeIcon icon={UncheckedIcon} systemImage="circle" size={24} color={theme.colors.onSurfaceVariant} />
+          <NativeIcon
+            icon={UncheckedIcon}
+            systemImage="circle"
+            size={iconSizes.large}
+            color={theme.colors.onSurfaceVariant}
+          />
         )
       }
     />

@@ -16,7 +16,7 @@ import { SegmentedListSwitch } from '@/components/foundation/segmented-list-swit
 import { SegmentedListSelect } from '@/components/foundation/segmented-list-select';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import ThemeChooser from '@/components/settings/theme-chooser';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useNotificationsSettingText } from '@/hooks/useNotificationsSettingText';
 import { LanguageLink } from '@/components/settings/language-link';
 import { useAppSelector } from '@/store';
@@ -138,14 +138,14 @@ export function WelcomeWizard() {
           icon={LinkIcon}
           systemImage="link"
           onPress={() => openUrl('https://github.com/LiamMorrow/LiftLog')}
-          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
+          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={iconSizes.medium} />}
         />
         <SegmentListFormElement
           label={t('onboarding.privacy_policy.button')}
           icon={DescriptionIcon}
           systemImage="doc.text"
           onPress={() => openUrl('https://liftlog.online/privacy.html')}
-          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />}
+          right={<NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={iconSizes.medium} />}
         />
       </SegmentedGroup>
     </WizardPage>

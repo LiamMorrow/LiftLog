@@ -1,7 +1,7 @@
 import { ExpandChevron } from '@/components/foundation/expand-chevron';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import { Card, CardContent } from '@/components/foundation/card';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { ReactNode } from 'react';
 import { ImageSourcePropType, View } from 'react-native';
 import { SFSymbol } from 'sf-symbols-typescript';
@@ -26,7 +26,12 @@ export default function SingleValueStatisticCard(props: {
             gap: spacing[2],
           }}
         >
-          <NativeIcon icon={props.icon} systemImage={props.systemImage} size={16} color={colors.primary} />
+          <NativeIcon
+            icon={props.icon}
+            systemImage={props.systemImage}
+            size={iconSizes.xSmall}
+            color={colors.primary}
+          />
           <AppText variant="labelLarge" numberOfLines={1} style={props.onPress ? { flex: 1 } : undefined}>
             {props.title}
           </AppText>

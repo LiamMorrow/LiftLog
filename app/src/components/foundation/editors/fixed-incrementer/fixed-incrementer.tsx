@@ -3,7 +3,7 @@ import { NativeIcon } from '@/components/foundation/native-icon';
 import AddIcon from '@expo/material-symbols/add.xml';
 import RemoveIcon from '@expo/material-symbols/remove.xml';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { useAppTheme, spacing, rounding } from '@/hooks/useAppTheme';
+import { iconSizes, useAppTheme, spacing, rounding } from '@/hooks/useAppTheme';
 import { ImageSourcePropType, View } from 'react-native';
 import { SFSymbol } from 'sf-symbols-typescript';
 import { AppText } from '@/components/foundation/app-text';
@@ -130,7 +130,12 @@ function ContainedSegmentIconButton(props: ContainedSegmentIconButtonProps) {
         },
       ]}
     >
-      <NativeIcon icon={props.icon} systemImage={props.systemImage} size={24} color={colors.onSurfaceVariant} />
+      <NativeIcon
+        icon={props.icon}
+        systemImage={props.systemImage}
+        size={iconSizes.large}
+        color={colors.onSurfaceVariant}
+      />
     </TouchableRipple>
   );
 }

@@ -1,7 +1,7 @@
 import { useRipple } from './use-ripple';
 import { AppText } from '@/components/foundation/app-text';
 import { NativeIcon, type NativeIconProps } from '@/components/foundation/native-icon';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { navigationRailWidth, useIsShortWindow } from '@/hooks/useWindowLayout';
 import { withAlpha } from '@/utils/color';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,7 @@ const itemVerticalSpace = 6;
 const shortItemVerticalSpace = 2;
 const indicatorWidth = spacing[14];
 const indicatorHeight = spacing[8];
-const iconSize = 24;
+const iconSize = iconSizes.large;
 const badgeSize = spacing[4];
 const stateLayerOpacity = 0.1;
 const maxPressDuration = 60_000;

@@ -2,7 +2,7 @@ import { AppText } from '@/components/foundation/app-text';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import CheckIcon from '@expo/material-symbols/check.xml';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { ImageSourcePropType, View } from 'react-native';
 import { SFSymbol } from 'sf-symbols-typescript';
 
@@ -60,7 +60,7 @@ export function Chip(
           }}
         >
           {icon.icon ? (
-            <NativeIcon icon={icon.icon} systemImage={icon.systemImage} size={18} color={contentColor} />
+            <NativeIcon icon={icon.icon} systemImage={icon.systemImage} size={iconSizes.small} color={contentColor} />
           ) : undefined}
           <AppText variant="labelLarge" style={{ color: contentColor }}>
             {props.children}

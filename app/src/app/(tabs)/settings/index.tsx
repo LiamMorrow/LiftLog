@@ -33,7 +33,7 @@ import { FormPage } from '@/components/layout/form-page';
 import { TwoPane } from '@/components/layout/two-pane';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, View } from 'react-native';
@@ -98,7 +98,9 @@ function SettingsMenu({ selectedPage }: { selectedPage?: PanePageName }) {
 
   const bugReportUrl = `https://github.com/LiamMorrow/LiftLog/issues/new?assignees=&labels=bug&projects=&template=bug_report.yaml&app-version=${encodeURIComponent(appVersion)}&platform=${Platform.OS}&os-version=${Platform.Version}`;
 
-  const externalLink = <NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />;
+  const externalLink = (
+    <NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={iconSizes.medium} />
+  );
 
   return (
     <FormPage title={selectedPage ? undefined : t('settings.settings.title')}>

@@ -1,5 +1,5 @@
 import { NativeButtonProps, NativeButtonVariant } from './native-button-props';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import {
   Box,
   Button,
@@ -23,7 +23,7 @@ const buttonForVariant = {
   error: FilledTonalButton,
 } satisfies Record<NativeButtonVariant, unknown>;
 
-const iconSize = 18;
+const iconSize = iconSizes.small;
 
 type Colors = ReturnType<typeof useAppTheme>['colors'];
 

@@ -1,4 +1,4 @@
-import { spacing } from '@/hooks/useAppTheme';
+import { iconSizes, spacing } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
@@ -47,7 +47,7 @@ export function RepsEditor(props: {
           icon={RemoveIcon}
           systemImage="minus"
           variant="tonal"
-          iconSize={28}
+          iconSize={iconSizes.xLarge}
           testID="decrement-reps"
           label={t('generic.decrease.button')}
           onPress={() => step(-1)}
@@ -67,7 +67,7 @@ export function RepsEditor(props: {
           icon={AddIcon}
           systemImage="plus"
           variant="tonal"
-          iconSize={28}
+          iconSize={iconSizes.xLarge}
           testID="increment-reps"
           label={t('generic.increase.button')}
           onPress={() => step(1)}

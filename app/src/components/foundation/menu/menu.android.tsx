@@ -1,5 +1,5 @@
 import { MenuProps } from './menu-props';
-import { useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, useAppTheme } from '@/hooks/useAppTheme';
 import { DropdownMenu, DropdownMenuItem, Host, Spacer, Text, Icon } from '@expo/ui/jetpack-compose';
 import { useState } from 'react';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
@@ -39,7 +39,7 @@ export default function Menu({ trigger, items }: MenuProps) {
                   >
                     {item.icon !== undefined && typeof item.icon !== 'function' && (
                       <DropdownMenuItem.LeadingIcon>
-                        <Icon source={item.icon} size={24} />
+                        <Icon source={item.icon} size={iconSizes.large} />
                       </DropdownMenuItem.LeadingIcon>
                     )}
                     <DropdownMenuItem.Text>

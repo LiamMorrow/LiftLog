@@ -1,6 +1,6 @@
 import { NativeIcon } from '@/components/foundation/native-icon';
 import LinkIcon from '@expo/material-symbols/link.xml';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { Pressable, View } from 'react-native';
 
@@ -52,7 +52,7 @@ export function SupersetLink(props: { linked: boolean; onToggle: () => void }) {
         {...accessibility}
         style={{ width: spacing[11], height: spacing[6], alignItems: 'center', justifyContent: 'center' }}
       >
-        <NativeIcon icon={LinkIcon} systemImage="link" size={16} color={colors.outline} />
+        <NativeIcon icon={LinkIcon} systemImage="link" size={iconSizes.xSmall} color={colors.outline} />
       </Pressable>
     </View>
   );

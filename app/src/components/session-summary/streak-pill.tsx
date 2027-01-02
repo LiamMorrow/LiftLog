@@ -1,7 +1,7 @@
 import { Popover } from '@/components/foundation/popover';
 import { AppText } from '@/components/foundation/app-text';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { StreakStats } from '@/store/activity';
 import { flameIcon } from '@/components/session-summary/flame-icon';
 import { useStreakCopy } from '@/components/session-summary/streak-copy';
@@ -56,7 +56,7 @@ export function StreakPill({ stats }: StreakPillProps) {
           <AppText variant="titleLarge">{title}</AppText>
           {isSafe ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-              <NativeIcon icon={CheckIcon} systemImage="checkmark" size={16} />
+              <NativeIcon icon={CheckIcon} systemImage="checkmark" size={iconSizes.xSmall} />
               <AppText variant="labelLarge">{safeLabel}</AppText>
             </View>
           ) : (
